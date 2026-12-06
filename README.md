@@ -1,5 +1,3 @@
-\<a id="top">\</a>
-
 # SatuVokasi — Platform Layanan Informasi Akademik Sekolah Vokasi IPB University
 
 SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web** yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop.
@@ -22,7 +20,7 @@ Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, me
 
 # Sekilas Tentang
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 ### Latar Belakang
 
