@@ -61,7 +61,7 @@ SatuVokasi dikembangkan sebagai solusi digital untuk mengintegrasikan berbagai s
 
 # Fitur Utama
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 SatuVokasi menyediakan beberapa fitur utama untuk mendukung kebutuhan informasi akademik mahasiswa.
 
@@ -100,7 +100,7 @@ Menyediakan riwayat pengelolaan dan pelatihan Knowledge Base untuk membantu admi
 
 # Teknologi yang Digunakan
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 SatuVokasi dikembangkan menggunakan kombinasi teknologi web, layanan cloud, database, dan kecerdasan buatan.
 
@@ -122,7 +122,7 @@ SatuVokasi dikembangkan menggunakan kombinasi teknologi web, layanan cloud, data
 
 # Arsitektur Sistem
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 SatuVokasi menggunakan arsitektur berbasis layanan cloud dengan Google Apps Script sebagai backend utama yang menghubungkan antarmuka website dengan berbagai layanan penyimpanan dan kecerdasan buatan.
 
@@ -148,7 +148,7 @@ Secara umum, komunikasi antarkomponen berlangsung melalui tahapan berikut:
 
 # Mekanisme Kerja AI Chatbot
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 AI Chatbot SatuVokasi menggunakan pendekatan **Retrieval-Augmented Generation (RAG)** untuk membantu menghasilkan jawaban berdasarkan informasi yang tersedia dalam Knowledge Base.
 
@@ -188,7 +188,7 @@ Dalam implementasinya, Knowledge Base disimpan pada tabel `knowledge_base` di Su
 
 # Panduan Penggunaan
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 ### Persyaratan Akses
 
@@ -236,7 +236,7 @@ SatuVokasi menyediakan tiga halaman utama:
 
 # Mode Admin
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 Mode Admin merupakan fasilitas khusus administrator untuk mengelola dan memantau sistem SatuVokasi.
 
@@ -280,7 +280,7 @@ Administrator dapat menguji respons AI Chatbot melalui Mode Admin untuk memastik
 
 # Pengembangan Sistem
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 Pengembangan SatuVokasi dilakukan melalui Google Apps Script sebagai lingkungan pengembangan utama.
 
@@ -346,7 +346,7 @@ Repository resmi:
 
 # Struktur Proyek
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 Proyek SatuVokasi disusun menggunakan pendekatan modular untuk memisahkan komponen antarmuka, backend, konfigurasi, dan fungsi pendukung sistem.
 
@@ -376,7 +376,7 @@ Pengembang perlu memahami hubungan antarfile sebelum melakukan perubahan agar fu
 
 # Deployment
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 SatuVokasi dipublikasikan menggunakan fitur Web App pada Google Apps Script.
 
@@ -408,7 +408,7 @@ Meskipun endpoint Web App dapat diakses secara publik, seluruh fungsi administra
 
 # Pemeliharaan dan Keamanan
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 Pemeliharaan diperlukan untuk menjaga ketersediaan, keamanan, dan kualitas layanan SatuVokasi.
 
@@ -450,7 +450,7 @@ Pencadangan sebaiknya dilakukan sebelum perubahan besar, seperti migrasi databas
 
 # Referensi
 
-[\<sup>^ kembali ke atas ^\</sup>](#top)
+[`^ kembali ke atas ^`](#)
 
 Berikut merupakan referensi utama yang digunakan dalam pengembangan dan pengelolaan SatuVokasi.
 
