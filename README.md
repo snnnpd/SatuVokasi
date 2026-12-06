@@ -1,4 +1,5 @@
 <a id="top"></a>
+
 # SatuVokasi — Platform Layanan Informasi Akademik Sekolah Vokasi IPB University
 
 SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web** yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop.
@@ -11,17 +12,19 @@ Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, me
 
 ## Daftar Isi
 
-|                  Navigasi                 |                  Navigasi                 |                  Navigasi                  |                 Navigasi                |
-| :---------------------------------------: | :---------------------------------------: | :----------------------------------------: | :-------------------------------------: |
-|    [Sekilas Tentang](#sekilas-tentang)    |        [Fitur Utama](#fitur-utama)        |   [Teknologi](#teknologi-yang-digunakan)   | [Arsitektur Sistem](#arsitektur-sistem) |
-| [AI Chatbot](#mekanisme-kerja-ai-chatbot) | [Panduan Penggunaan](#panduan-penggunaan) |          [Mode Admin](#mode-admin)         |   [Pengembangan](#pengembangan-sistem)  |
-|    [Struktur Proyek](#struktur-proyek)    |         [Deployment](#deployment)         | [Pemeliharaan](#pemeliharaan-dan-keamanan) |         [Referensi](#referensi)         |
+| Navigasi | Navigasi | Navigasi | Navigasi |
+| :---: | :---: | :---: | :---: |
+| [Sekilas Tentang](#sekilas-tentang) | [Fitur Utama](#fitur-utama) | [Teknologi](#teknologi-yang-digunakan) | [Arsitektur Sistem](#arsitektur-sistem) |
+| [AI Chatbot](#mekanisme-kerja-ai-chatbot) | [Panduan Penggunaan](#panduan-penggunaan) | [Mode Admin](#mode-admin) | [Pengembangan](#pengembangan-sistem) |
+| [Struktur Proyek](#struktur-proyek) | [Deployment](#deployment) | [Pemeliharaan](#pemeliharaan-dan-keamanan) | [Referensi](#referensi) |
 
 ---
 
 # Sekilas Tentang
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 ### Latar Belakang
 
@@ -41,28 +44,30 @@ SatuVokasi dikembangkan sebagai solusi digital untuk mengintegrasikan berbagai s
 
 ### Kelompok Pengguna
 
-| Pengguna      | Deskripsi                                                                                                                 |
-| :------------ | :------------------------------------------------------------------------------------------------------------------------ |
-| Mahasiswa     | Mengakses informasi akademik, menggunakan AI Chatbot, menelusuri FAQ, dan mengakses layanan akademik.                     |
+| Pengguna | Deskripsi |
+| :--- | :--- |
+| Mahasiswa | Mengakses informasi akademik, menggunakan AI Chatbot, menelusuri FAQ, dan mengakses layanan akademik. |
 | Administrator | Mengelola Knowledge Base, memantau aktivitas sistem, mengevaluasi performa chatbot, dan memelihara infrastruktur website. |
 
 ### Informasi Website
 
-| Keterangan              | Deskripsi                                                 |
-| :---------------------- | :-------------------------------------------------------- |
-| Nama Proyek             | SatuVokasi                                                |
-| Jenis Aplikasi          | Mobile Web                                                |
-| Institusi               | Sekolah Vokasi IPB University                             |
-| Platform Backend        | Google Apps Script                                        |
-| Database Knowledge Base | Supabase                                                  |
-| AI Service              | Google Gemini API                                         |
-| Repository              | [GitHub SatuVokasi](https://github.com/snnnpd/SatuVokasi) |
+| Keterangan | Deskripsi |
+| :--- | :--- |
+| Nama Proyek | SatuVokasi |
+| Jenis Aplikasi | Mobile Web |
+| Institusi | Sekolah Vokasi IPB University |
+| Platform Backend | Google Apps Script |
+| Database Knowledge Base | Supabase |
+| AI Service | Google Gemini API |
+| Repository | [GitHub SatuVokasi](https://github.com/snnnpd/SatuVokasi) |
 
 ---
 
 # Fitur Utama
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 SatuVokasi menyediakan beberapa fitur utama untuk mendukung kebutuhan informasi akademik mahasiswa.
 
@@ -101,29 +106,33 @@ Menyediakan riwayat pengelolaan dan pelatihan Knowledge Base untuk membantu admi
 
 # Teknologi yang Digunakan
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 SatuVokasi dikembangkan menggunakan kombinasi teknologi web, layanan cloud, database, dan kecerdasan buatan.
 
-| Teknologi          | Fungsi                                                            |
-| :----------------- | :---------------------------------------------------------------- |
-| HTML5              | Menyusun struktur antarmuka website.                              |
-| CSS3               | Mengatur tampilan dan desain antarmuka.                           |
-| JavaScript         | Mengelola interaksi pengguna dan logika frontend.                 |
-| Google Apps Script | Menangani backend, pemrosesan data, dan integrasi layanan.        |
-| Google Spreadsheet | Menyimpan data pendukung dan aktivitas sistem.                    |
-| Google Drive       | Menyimpan dokumen dan materi pendukung.                           |
-| Supabase           | Menyimpan Knowledge Base dan embedding untuk Semantic Search.     |
-| PostgreSQL         | Menjadi basis data relasional pada Supabase.                      |
-| pgvector           | Mendukung penyimpanan dan pencarian embedding berbasis vektor.    |
-| Google Gemini API  | Mendukung pemahaman pertanyaan dan penyusunan jawaban AI Chatbot. |
-| Git & GitHub       | Mengelola kode sumber dan version control proyek.                 |
+| Teknologi | Fungsi |
+| :--- | :--- |
+| HTML5 | Menyusun struktur antarmuka website. |
+| CSS3 | Mengatur tampilan dan desain antarmuka. |
+| JavaScript | Mengelola interaksi pengguna dan logika frontend. |
+| Google Apps Script | Menangani backend, pemrosesan data, dan integrasi layanan. |
+| Google Spreadsheet | Menyimpan data pendukung dan aktivitas sistem. |
+| Google Drive | Menyimpan dokumen dan materi pendukung. |
+| Supabase | Menyimpan Knowledge Base dan embedding untuk Semantic Search. |
+| PostgreSQL | Menjadi basis data relasional pada Supabase. |
+| pgvector | Mendukung penyimpanan dan pencarian embedding berbasis vektor. |
+| Google Gemini API | Mendukung pemahaman pertanyaan dan penyusunan jawaban AI Chatbot. |
+| Git & GitHub | Mengelola kode sumber dan version control proyek. |
 
 ---
 
 # Arsitektur Sistem
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 SatuVokasi menggunakan arsitektur berbasis layanan cloud dengan Google Apps Script sebagai backend utama yang menghubungkan antarmuka website dengan berbagai layanan penyimpanan dan kecerdasan buatan.
 
@@ -149,7 +158,9 @@ Secara umum, komunikasi antarkomponen berlangsung melalui tahapan berikut:
 
 # Mekanisme Kerja AI Chatbot
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 AI Chatbot SatuVokasi menggunakan pendekatan **Retrieval-Augmented Generation (RAG)** untuk membantu menghasilkan jawaban berdasarkan informasi yang tersedia dalam Knowledge Base.
 
@@ -189,7 +200,9 @@ Dalam implementasinya, Knowledge Base disimpan pada tabel `knowledge_base` di Su
 
 # Panduan Penggunaan
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 ### Persyaratan Akses
 
@@ -210,11 +223,11 @@ Untuk menggunakan SatuVokasi, pengguna memerlukan:
 
 SatuVokasi menyediakan tiga halaman utama:
 
-| Halaman | Fungsi                                                                            |
-| :------ | :-------------------------------------------------------------------------------- |
-| Beranda | Menampilkan informasi umum, portal layanan akademik, dan akses fitur website.     |
+| Halaman | Fungsi |
+| :--- | :--- |
+| Beranda | Menampilkan informasi umum, portal layanan akademik, dan akses fitur website. |
 | Chatbot | Memungkinkan pengguna memperoleh informasi akademik melalui percakapan dengan AI. |
-| FAQ     | Menyediakan kumpulan pertanyaan dan jawaban berdasarkan kategori informasi.       |
+| FAQ | Menyediakan kumpulan pertanyaan dan jawaban berdasarkan kategori informasi. |
 
 ### Penggunaan AI Chatbot
 
@@ -237,7 +250,9 @@ SatuVokasi menyediakan tiga halaman utama:
 
 # Mode Admin
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 Mode Admin merupakan fasilitas khusus administrator untuk mengelola dan memantau sistem SatuVokasi.
 
@@ -281,7 +296,9 @@ Administrator dapat menguji respons AI Chatbot melalui Mode Admin untuk memastik
 
 # Pengembangan Sistem
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 Pengembangan SatuVokasi dilakukan melalui Google Apps Script sebagai lingkungan pengembangan utama.
 
@@ -329,11 +346,11 @@ Beberapa tanggung jawab backend meliputi:
 
 Pengelolaan data dilakukan melalui beberapa layanan:
 
-| Layanan            | Penggunaan                                           |
-| :----------------- | :--------------------------------------------------- |
-| Supabase           | Penyimpanan Knowledge Base dan embedding.            |
+| Layanan | Penggunaan |
+| :--- | :--- |
+| Supabase | Penyimpanan Knowledge Base dan embedding. |
 | Google Spreadsheet | Penyimpanan data pendukung dan pencatatan aktivitas. |
-| Google Drive       | Penyimpanan dokumen pendukung.                       |
+| Google Drive | Penyimpanan dokumen pendukung. |
 
 ### Version Control
 
@@ -347,21 +364,23 @@ Repository resmi:
 
 # Struktur Proyek
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 Proyek SatuVokasi disusun menggunakan pendekatan modular untuk memisahkan komponen antarmuka, backend, konfigurasi, dan fungsi pendukung sistem.
 
 Secara umum, struktur file proyek dikelompokkan menjadi:
 
-| Kelompok File          | Fungsi                                                                |
-| :--------------------- | :-------------------------------------------------------------------- |
-| File Antarmuka Mobile  | Mengelola tampilan website pada perangkat mobile.                     |
-| File Antarmuka Desktop | Mengelola tampilan website pada perangkat desktop.                    |
-| File Dashboard Admin   | Menyediakan antarmuka pengelolaan sistem.                             |
-| File Backend           | Mengelola proses bisnis, komunikasi layanan, dan pengolahan data.     |
-| File Integrasi         | Menghubungkan sistem dengan Supabase, Gemini API, dan layanan Google. |
-| File Konfigurasi       | Menyimpan konfigurasi proyek dan pengaturan sistem.                   |
-| File Dokumentasi       | Menyediakan dokumentasi teknis dan panduan pengembangan.              |
+| Kelompok File | Fungsi |
+| :--- | :--- |
+| File Antarmuka Mobile | Mengelola tampilan website pada perangkat mobile. |
+| File Antarmuka Desktop | Mengelola tampilan website pada perangkat desktop. |
+| File Dashboard Admin | Menyediakan antarmuka pengelolaan sistem. |
+| File Backend | Mengelola proses bisnis, komunikasi layanan, dan pengolahan data. |
+| File Integrasi | Menghubungkan sistem dengan Supabase, Gemini API, dan layanan Google. |
+| File Konfigurasi | Menyimpan konfigurasi proyek dan pengaturan sistem. |
+| File Dokumentasi | Menyediakan dokumentasi teknis dan panduan pengembangan. |
 
 ### Hubungan Antarfile
 
@@ -377,7 +396,9 @@ Pengembang perlu memahami hubungan antarfile sebelum melakukan perubahan agar fu
 
 # Deployment
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 SatuVokasi dipublikasikan menggunakan fitur Web App pada Google Apps Script.
 
@@ -397,11 +418,11 @@ SatuVokasi dipublikasikan menggunakan fitur Web App pada Google Apps Script.
 
 Konfigurasi deployment Web App SatuVokasi menggunakan:
 
-| Pengaturan      | Konfigurasi    |
-| :-------------- | :------------- |
-| Deployment Type | Web App        |
-| Execute as      | User deploying |
-| Who has access  | Anyone         |
+| Pengaturan | Konfigurasi |
+| :--- | :--- |
+| Deployment Type | Web App |
+| Execute as | User deploying |
+| Who has access | Anyone |
 
 Meskipun endpoint Web App dapat diakses secara publik, seluruh fungsi administratif tetap harus melakukan validasi hak akses dan sesi pada sisi backend.
 
@@ -409,7 +430,9 @@ Meskipun endpoint Web App dapat diakses secara publik, seluruh fungsi administra
 
 # Pemeliharaan dan Keamanan
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 Pemeliharaan diperlukan untuk menjaga ketersediaan, keamanan, dan kualitas layanan SatuVokasi.
 
@@ -438,12 +461,12 @@ Beberapa prinsip keamanan yang perlu diperhatikan:
 
 Komponen sistem yang perlu dicadangkan meliputi:
 
-| Komponen           | Data yang Dicadangkan                            |
-| :----------------- | :----------------------------------------------- |
-| Google Spreadsheet | Data pendukung dan aktivitas sistem.             |
-| Google Drive       | Dokumen akademik dan dokumen pendukung.          |
-| Supabase           | Tabel `knowledge_base`, metadata, dan embedding. |
-| Google Apps Script | Seluruh file kode dan konfigurasi proyek.        |
+| Komponen | Data yang Dicadangkan |
+| :--- | :--- |
+| Google Spreadsheet | Data pendukung dan aktivitas sistem. |
+| Google Drive | Dokumen akademik dan dokumen pendukung. |
+| Supabase | Tabel `knowledge_base`, metadata, dan embedding. |
+| Google Apps Script | Seluruh file kode dan konfigurasi proyek. |
 
 Pencadangan sebaiknya dilakukan sebelum perubahan besar, seperti migrasi database, perubahan struktur tabel, pembaruan kode utama, maupun penghapusan data dalam jumlah besar.
 
@@ -451,7 +474,9 @@ Pencadangan sebaiknya dilakukan sebelum perubahan besar, seperti migrasi databas
 
 # Referensi
 
-[`^ kembali ke atas ^`](#)
+<p align="right">
+  <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
+</p>
 
 Berikut merupakan referensi utama yang digunakan dalam pengembangan dan pengelolaan SatuVokasi.
 
@@ -485,6 +510,12 @@ Pengembangan dan pemeliharaan secara berkelanjutan menjadi bagian penting untuk 
 
 ---
 
-\<p align="center">   \<b>SatuVokasi\</b>\<br>   Platform Layanan Informasi Akademik\<br>   Sekolah Vokasi IPB University \</p>
+<p align="center">
+  <b>SatuVokasi</b><br>
+  Platform Layanan Informasi Akademik<br>
+  Sekolah Vokasi IPB University
+</p>
 
-\<p align="center">   \<a href="#top">↑ Kembali ke Atas\</a> \</p>
+<p align="center">
+  <a href="#top">↑ Kembali ke Atas</a>
+</p>
