@@ -1,0 +1,187 @@
+<!-- Floating chatbot admin: menggunakan askChatbot() yang sama dengan UI user -->
+<div id="admin-chatbot-overlay" aria-hidden="true">
+  <section class="admin-chatbot-panel" role="dialog" aria-modal="true" aria-labelledby="admin-chatbot-title">
+    <header class="admin-chatbot-header">
+      <div>
+        <h3 id="admin-chatbot-title">🤖 Chatbot SatuVokasi — Mode Admin</h3>
+        <p>Menguji Knowledge Base terbaru menggunakan mesin chatbot SatuVokasi yang sama.</p>
+      </div>
+      <button type="button" class="admin-chatbot-close" onclick="closeAdminChatbot()" aria-label="Tutup chatbot">×</button>
+    </header>
+    <div id="admin-chatbot-messages" aria-live="polite">
+      <div class="admin-chat-message bot">
+        Halo Admin! Silakan ajukan pertanyaan untuk menguji perubahan Knowledge Base yang baru diterapkan.
+      </div>
+    </div>
+    <form class="admin-chatbot-form" id="admin-chatbot-form" onsubmit="sendAdminChatbotMessage(event)">
+      <textarea id="admin-chatbot-input" rows="1" placeholder="Tanyakan sesuatu untuk menguji Chatbot..." aria-label="Pertanyaan untuk Chatbot"></textarea>
+      <button type="submit" id="admin-chatbot-send" aria-label="Kirim pertanyaan">➤</button>
+    </form>
+  </section>
+</div>
+
+<script>
+  let adminChatbotBusy = false;
+
+  function openAdminChatbot() {
+    const overlay = document.getElementById('admin-chatbot-overlay');
+    if (!overlay) return;
+    overlay.style.display = 'flex';
+    overlay.setAttribute('aria-hidden', 'false');
+    setTimeout(function() {
+      const input = document.getElementById('admin-chatbot-input');
+      if (input) input.focus();
+    }, 50);
+  }
+
+  function closeAdminChatbot() {
+    const overlay = document.getElementById('admin-chatbot-overlay');
+    if (!overlay) return;
+    overlay.style.display = 'none';
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function escapeAdminChatText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  // Jawaban berasal dari mesin chatbot yang sama; sanitasi allow-list sebelum
+  // ditampilkan pada modal admin.
+  function sanitizeAdminChatAnswer(html) {
+    const allowed = { B:1, STRONG:1, I:1, EM:1, BR:1, A:1, P:1, UL:1, OL:1, LI:1 };
+    const template = document.createElement('template');
+    template.innerHTML = String(html || '');
+    (function walk(node) {
+      Array.from(node.childNodes).forEach(function(child) {
+        if (child.nodeType === 3) return;
+        if (child.nodeType !== 1) { child.remove(); return; }
+        if (!allowed[child.tagName]) {
+          child.replaceWith(document.createTextNode(child.textContent));
+          return;
+        }
+        Array.from(child.attributes).forEach(function(attr) {
+          if (!(child.tagName === 'A' && attr.name.toLowerCase() === 'href')) child.removeAttribute(attr.name);
+        });
+        if (child.tagName === 'A') {
+          const href = child.getAttribute('href') || '';
+          if (!/^https?:\/\//i.test(href)) {
+            child.replaceWith(document.createTextNode(child.textContent));
+            return;
+          }
+          child.setAttribute('target', '_blank');
+          child.setAttribute('rel', 'noopener noreferrer');
+        } else {
+          walk(child);
+        }
+      });
+    })(template.content);
+    return template.innerHTML;
+  }
+
+  function appendAdminChatMessage(text, type) {
+    const messages = document.getElementById('admin-chatbot-messages');
+    const item = document.createElement('div');
+    item.className = 'admin-chat-message ' + type;
+    if (type === 'user') item.textContent = text;
+    else item.innerHTML = sanitizeAdminChatAnswer(text);
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+    return item;
+  }
+
+  function sendAdminChatbotMessage(event) {
+    if (event) event.preventDefault();
+    const input = document.getElementById('admin-chatbot-input');
+    const sendButton = document.getElementById('admin-chatbot-send');
+    const question = String(input && input.value || '').trim();
+    if (!question || adminChatbotBusy) return;
+
+    if (!(window.google && google.script && google.script.run)) {
+      appendAdminChatMessage('Layanan Google Apps Script tidak tersedia. Silakan muat ulang dashboard.', 'bot');
+      return;
+    }
+
+    adminChatbotBusy = true;
+    input.value = '';
+    sendButton.disabled = true;
+    appendAdminChatMessage(question, 'user');
+
+    const typing = document.createElement('div');
+    typing.className = 'admin-chat-typing';
+    typing.textContent = 'Chatbot sedang menyusun jawaban...';
+    document.getElementById('admin-chatbot-messages').appendChild(typing);
+    document.getElementById('admin-chatbot-messages').scrollTop =
+      document.getElementById('admin-chatbot-messages').scrollHeight;
+
+    // Endpoint ini juga dipanggil oleh ViewChat Mobile. Desktop memanggil
+    // askBot() yang meneruskan pertanyaan ke askChatbot() yang sama.
+    google.script.run
+      .withSuccessHandler(function(result) {
+        typing.remove();
+        if (result && result.success && result.answer) {
+          const answerItem = appendAdminChatMessage(result.answer, 'bot');
+          if (result.interactionId) {
+            const feedback = document.createElement('div');
+            feedback.className = 'admin-chat-feedback';
+            feedback.innerHTML =
+              '<button type="button" data-admin-chat-vote="up">👍 Membantu</button>' +
+              '<button type="button" data-admin-chat-vote="down">👎 Kurang membantu</button>';
+            answerItem.appendChild(feedback);
+            feedback.addEventListener('click', function(e) {
+              const button = e.target.closest('[data-admin-chat-vote]');
+              if (!button) return;
+              feedback.querySelectorAll('button').forEach(function(b) { b.classList.remove('selected'); });
+              button.classList.add('selected');
+              google.script.run.submitChatFeedback(
+                result.interactionId,
+                button.getAttribute('data-admin-chat-vote')
+              );
+            });
+          }
+        } else {
+          appendAdminChatMessage(
+            (result && result.answer) || 'Maaf, pertanyaan belum dapat diproses.',
+            'bot'
+          );
+        }
+        adminChatbotBusy = false;
+        sendButton.disabled = false;
+        input.focus();
+      })
+      .withFailureHandler(function(error) {
+        typing.remove();
+        appendAdminChatMessage(
+          'Terjadi kendala saat menghubungi Chatbot: ' +
+          ((error && error.message) || String(error || 'Kesalahan tidak diketahui.')),
+          'bot'
+        );
+        adminChatbotBusy = false;
+        sendButton.disabled = false;
+        input.focus();
+      })
+      .askChatbot(question, null);
+  }
+
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') closeAdminChatbot();
+  });
+
+  document.addEventListener('click', function(event) {
+    const overlay = document.getElementById('admin-chatbot-overlay');
+    if (overlay && event.target === overlay) closeAdminChatbot();
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('admin-chatbot-input');
+    if (input) {
+      input.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+          event.preventDefault();
+          sendAdminChatbotMessage(event);
+        }
+      });
+    }
+  });
+</script>

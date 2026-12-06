@@ -1,0 +1,305 @@
+<style>
+
+  #desk-admin-login-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, .58);
+    backdrop-filter: blur(5px);
+  }
+
+  #desk-admin-login-card {
+    width: 100%;
+    max-width: 570px;
+    background: #fff;
+    color: #071e3d;
+    border-radius: 26px;
+    padding: 30px 32px 28px;
+    box-shadow: 0 24px 70px rgba(7, 30, 61, .24);
+    border: 1px solid #e7eaf2;
+  }
+
+  .desk-login-input {
+    display: block;
+    width: 100%;
+    height: 56px;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 0 18px;
+    color: #172554;
+    background: #fff;
+    font: 400 16px Poppins, sans-serif;
+    outline: none;
+    margin-top: 14px;
+  }
+
+  .desk-login-input:focus {
+    border-color: #b6005a;
+    box-shadow: 0 0 0 3px rgba(182,0,90,.10);
+  }
+
+  #desk-admin-login-submit {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 15px;
+    border: 0;
+    border-radius: 14px;
+    background: #b6005a;
+    color: #fff;
+    font: 700 16px Poppins, sans-serif;
+    cursor: pointer;
+  }
+
+  #desk-admin-login-submit:hover {
+    background: #97004b;
+  }
+
+  #desk-admin-login-submit:disabled {
+    opacity: .65;
+    cursor: wait;
+  }
+
+  @media(max-width:520px) {
+
+    #desk-admin-login-card {
+      padding: 24px 20px;
+      border-radius: 22px;
+    }
+
+  }
+
+</style>
+
+
+<!-- MODAL LOGIN ADMIN -->
+<div id="desk-admin-login-overlay"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="desk-admin-login-title">
+
+  <div id="desk-admin-login-card">
+
+    <div class="flex items-center justify-between gap-4 mb-5">
+
+      <h2 id="desk-admin-login-title"
+          class="text-2xl font-bold tracking-tight"
+          style="color:#071e3d">
+
+        Login Admin SatuVokasi
+
+      </h2>
+
+      <button type="button"
+              onclick="closeDeskAdminLogin()"
+              aria-label="Tutup"
+              class="w-9 h-9 rounded-full flex items-center justify-center text-2xl"
+              style="color:#64748b">
+
+        ×
+
+      </button>
+
+    </div>
+
+    <p class="text-sm leading-relaxed mb-3" style="color:#64748b">
+
+      Masuk menggunakan email dan password staf yang terdaftar di database.
+
+    </p>
+
+    <form id="desk-admin-login-form">
+
+      <input
+        class="desk-login-input"
+        type="email"
+        id="desk-admin-email"
+        placeholder="Email Admin (@apps.ipb.ac.id)"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        class="desk-login-input"
+        type="password"
+        id="desk-admin-password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+      >
+
+      <p id="desk-admin-login-error"
+         class="hidden text-sm mt-3"
+         style="color:#be123c"
+         role="alert">
+      </p>
+
+      <button id="desk-admin-login-submit" type="submit">
+
+        Masuk Dashboard
+
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<script>
+
+  // Informasi admin yang sedang login.
+  // Digunakan bersama oleh AdminDashboard.html.
+
+  var currentAdmin = null;
+
+
+  function openDeskAdminLogin() {
+
+    if (currentAdmin) {
+      if (typeof openSharedAdminDashboard === 'function') {
+        openSharedAdminDashboard(currentAdmin);
+      } else {
+        alert('Komponen navigasi Dashboard Admin belum tersedia. Muat ulang halaman.');
+      }
+      return;
+    }
+
+    var overlay = document.getElementById('desk-admin-login-overlay');
+
+    if (!overlay) return;
+
+    overlay.style.display = 'flex';
+
+    setTimeout(function () {
+
+      var email = document.getElementById('desk-admin-email');
+
+      if (email) email.focus();
+
+    }, 50);
+
+  }
+
+
+  function closeDeskAdminLogin() {
+
+    var overlay = document.getElementById('desk-admin-login-overlay');
+
+    if (overlay) overlay.style.display = 'none';
+
+  }
+
+
+  // Tombol Login Admin pada header.
+  document.getElementById('btn-admin-login')
+    .addEventListener('click', openDeskAdminLogin);
+
+
+  // Menutup modal ketika area luar modal ditekan.
+  document.getElementById('desk-admin-login-overlay')
+    .addEventListener('click', function(event) {
+
+      if (event.target === this) {
+
+        closeDeskAdminLogin();
+
+      }
+
+    });
+
+
+  // Menutup modal dengan tombol Escape.
+  document.addEventListener('keydown', function(event) {
+
+    if (event.key === 'Escape') {
+
+      closeDeskAdminLogin();
+
+    }
+
+  });
+
+
+  // Proses autentikasi admin.
+  document.getElementById('desk-admin-login-form')
+    .addEventListener('submit', function(event) {
+
+      event.preventDefault();
+
+      var email = document.getElementById('desk-admin-email').value.trim();
+
+      var password = document.getElementById('desk-admin-password').value;
+
+      var error = document.getElementById('desk-admin-login-error');
+
+      var button = document.getElementById('desk-admin-login-submit');
+
+
+      error.textContent = '';
+
+      error.classList.add('hidden');
+
+      button.disabled = true;
+
+      button.textContent = 'Memverifikasi...';
+
+
+      google.script.run
+
+        .withSuccessHandler(function(result) {
+
+          button.disabled = false;
+
+          button.textContent = 'Masuk Dashboard';
+
+
+          if (result && result.success) {
+
+            currentAdmin = result;
+
+            document.getElementById('desk-admin-password').value = '';
+
+            closeDeskAdminLogin();
+
+            if (typeof openSharedAdminDashboard === 'function') {
+              openSharedAdminDashboard(result);
+            } else {
+              error.textContent = 'Komponen navigasi Dashboard Admin belum tersedia. Muat ulang halaman.';
+              error.classList.remove('hidden');
+            }
+
+          } else {
+
+            error.textContent = (result && result.message) ||
+              'Email atau password tidak valid.';
+
+            error.classList.remove('hidden');
+
+          }
+
+        })
+
+        .withFailureHandler(function(err) {
+
+          button.disabled = false;
+
+          button.textContent = 'Masuk Dashboard';
+
+          error.textContent = (err && err.message) ||
+            'Terjadi kesalahan saat menghubungi server.';
+
+          error.classList.remove('hidden');
+
+        })
+
+        .adminLogin(email, password);
+
+    });
+
+</script>

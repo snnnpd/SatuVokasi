@@ -1,0 +1,204 @@
+<div class="view-section" id="view-home">
+  
+  <!-- 1. GREETING & SEARCH BAR SECTION (POIN 8: FILTER DIHAPUS) -->
+  <div class="home-greeting-box">
+    <h2 class="user-greeting-title">Halo, Sobat Vokasi </h2>
+    <p class="user-greeting-sub">Ada yang bisa kami bantu seputar akademik hari ini?</p>
+    
+    <div class="search-input-wrapper">
+      <div class="search-icon-box">🔍</div>
+      <input type="text" class="home-search-input" id="home-search-input" placeholder="Presensi 80%" onkeypress="handleHomeSearch(event)">
+    </div>
+
+    <!-- Trending Chips -->
+    <div class="trending-section">
+      <span class="trending-label">TRENDING:</span>
+      <div class="trending-chips-container">
+        <button class="trending-chip" onclick="triggerQuickChat('Bagaimana alur pengajuan cuti?')">Alur Cuti</button>
+        <button class="trending-chip" onclick="triggerQuickChat('Syarat presensi 80 persen')">Presensi 80%</button>
+        <button class="trending-chip" onclick="triggerQuickChat('Solusi jadwal bentrok')">Jadwal Bentrok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. HERO BANNER EDUBOT AI ASSISTANT -->
+  <div class="edubot-hero-card">    
+    <div class="hero-content-row">
+      <div class="hero-bot-icon">🤖</div>
+      <div class="hero-text-block">
+        <h3 class="hero-title">Chatbot SatuVokasi</h3>
+        <p class="hero-desc">Tanyakan apa saja seputar jadwal KRS, SOP cuti kuliah, transkrip, & beasiswa vokasi secara instan.</p>
+      </div>
+    </div>
+
+    <button class="btn-start-chat-hero" onclick="switchTab('chat')">
+      <span>💬 Mulai Chat dengan EduBot</span>
+      <span class="arrow-icon">➜</span>
+    </button>
+  </div>
+
+  <!-- 3. PORTAL LAYANAN AKADEMIK (GRID ACCESS) -->
+  <div class="portal-section">
+    <div class="section-header-flex">
+      <h3 class="section-title">Portal Layanan Akademik</h3>
+      <span class="section-badge-red">AKSES CEPAT</span>
+    </div>
+
+    <div class="portal-grid">
+      <a href="https://raniasvipb.com/" target="_blank" class="portal-card">
+        <div class="portal-card-top">
+          <div class="portal-icon-bg">📅</div>
+          <span class="external-link-arrow">↗</span>
+        </div>
+        <h4 class="portal-card-name">Rania SV</h4>
+        <p class="portal-card-sub">Peminjaman Ruangan</p>
+      </a>
+
+      <a href="https://simak.ipb.ac.id" target="_blank" class="portal-card">
+        <div class="portal-card-top">
+          <div class="portal-icon-bg">🎓</div>
+          <span class="external-link-arrow">↗</span>
+        </div>
+        <h4 class="portal-card-name">SIMAK IPB</h4>
+        <p class="portal-card-sub">KRS & Kartu Hasil Studi</p>
+      </a>
+
+      <a href="https://fridasvipb.app/" target="_blank" class="portal-card">
+        <div class="portal-card-top">
+          <div class="portal-icon-bg">🎫</div>
+          <span class="external-link-arrow">↗</span>
+        </div>
+        <h4 class="portal-card-name">FRIDA SV IPB</h4>
+        <p class="portal-card-sub">Alokasi Magang</p>
+      </a>
+
+      <a href="https://sites.google.com/view/monikasvipb/beranda" target="_blank" class="portal-card">
+        <div class="portal-card-top">
+          <div class="portal-icon-bg">📖</div>
+          <span class="external-link-arrow">↗</span>
+        </div>
+        <h4 class="portal-card-name">Monika SV IPB</h4>
+        <p class="portal-card-sub">Pusat Informasi SV IPB University</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- 4. BANNER INFO PENTING -->
+  <div class="info-penting-card">
+    <div class="info-header-row">
+      <span class="badge-info-red">INFO PENTING</span>
+      <span class="semester-tag">Semester Ganjil 2026/2027</span>
+    </div>
+    <h4 class="info-card-title">Batas Pengajuan Surat Izin Sakit & Dispensasi</h4>
+    <p class="info-card-body">
+      Unggah bukti legalisir maksimal 3x24 jam melalui loket online agar tidak terhitung alpha dalam presensi UAS.
+    </p>
+  </div>
+
+  <!-- 5. KATEGORI BANTUAN POPULER (POIN 10: MENGARAH KE HALAMAN FAQ SESUAI FILTER) -->
+  <div class="kategori-bantuan-section">
+    <div class="section-header-flex">
+      <h3 class="section-title">Kategori Bantuan Populer</h3>
+      <span class="link-semua-faq" onclick="openFaqByCategory('semua')">Semua FAQ</span>
+    </div>
+
+    <div class="kategori-list">
+      <div class="kategori-item-card" onclick="openFaqByCategory('akademik')">
+        <div class="kategori-icon">🎓</div>
+        <div class="kategori-info">
+          <h4>Akademik</h4>
+          <p>Presensi, ujian, dan perkuliahan</p>
+        </div>
+        <span class="faq-count-tag">❯</span>
+      </div>
+
+      <div class="kategori-item-card" onclick="openFaqByCategory('krs')">
+        <div class="kategori-icon">☑️</div>
+        <div class="kategori-info">
+          <h4>KRS & SIMAK</h4>
+          <p>Batal tambah mata kuliah, pembimbing ...</p>
+        </div>
+        <span class="faq-count-tag">❯</span>
+      </div>
+
+      <div class="kategori-item-card" onclick="openFaqByCategory('ukt')">
+        <div class="kategori-icon">💳</div>
+        <div class="kategori-info">
+          <h4>UKT & Dispensasi</h4>
+          <p>Keringanan UKT, cicilan, beasiswa KIP-K</p>
+        </div>
+        <span class="faq-count-tag">❯</span>
+      </div>
+
+      <div class="kategori-item-card" onclick="openFaqByCategory('perkuliahan')">
+        <div class="kategori-icon">📅</div>
+        <div class="kategori-info">
+          <h4>Perkuliahan</h4>
+          <p>Jadwal kuliah dan RPS dosen</p>
+        </div>
+        <span class="faq-count-tag">❯</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. LOKET PELAYANAN MAHASISWA -->
+  <div class="loket-service-box">
+    <div class="loket-title-row">
+      <span class="loket-icon">🎧</span>
+      <h3 class="loket-title">Loket Pelayanan Mahasiswa</h3>
+    </div>
+    <p class="loket-subtitle">
+      Butuh bantuan berkas fisik atau pengesahan cap basah? Kunjungi front-office administrasi:
+    </p>
+
+    <div class="campus-card">
+      <div class="campus-icon-box">📍</div>
+      <div class="campus-details">
+        <div class="campus-header-flex">
+          <h4 class="campus-name">Kampus Cilibende</h4>
+        </div>
+        <p class="campus-hours">Senin - Jumat: 08.00 - 15.30 WIB (Istirahat 12.00 - 13.00)</p>
+      </div>
+    </div>
+
+    <div class="campus-card">
+      <div class="campus-icon-box">📍</div>
+      <div class="campus-details">
+        <div class="campus-header-flex">
+          <h4 class="campus-name">Kampus Baranangsiang</h4>
+        </div>
+        <p class="campus-hours">Senin - Kamis: 08.30 - 15.00 WIB (Jumat: 08.30 - 11.30 WIB)</p>
+      </div>
+    </div>
+
+    <div class="loket-actions-grid">
+      <a href="https://wa.me/02518329101" target="_blank" class="btn-loket-action btn-wa">
+        💬 WhatsApp Admin<br>
+        (0251) 8329101
+      </a>
+      <a href="https://sv.ipb.ac.id/contact-us/#:~:text=Cibeureum%2C%20Kota%20Sukabumi%2C%20Jawa,Barat%2043142%20Contactsv%40apps.ipb.ac.id%20%280251%29%208376845" target="https://sv.ipb.ac.id/contact-us/#:~:text=Cibeureum%2C%20Kota%20Sukabumi%2C%20Jawa,Barat%2043142%20Contactsv%40apps.ipb.ac.id%20%280251%29%208376845" class="btn-loket-action btn-email">
+        ✉️ Email Resmi SV<br>
+        sv@apps.ipb.ac.id
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function handleHomeSearch(e) {
+    if (e.key === 'Enter') {
+      const query = document.getElementById('home-search-input').value;
+      if (query) triggerQuickChat(query);
+    }
+  }
+
+  function triggerQuickChat(queryText) {
+    switchTab('chat');
+    const input = document.getElementById('user-input');
+    if (input) {
+      input.value = queryText;
+      handleSendMessage();
+    }
+  }
+</script>

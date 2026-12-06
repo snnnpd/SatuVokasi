@@ -1,0 +1,100 @@
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+  <div class="h-20 max-w-7xl mx-auto px-6 sm:px-10 flex items-center justify-between gap-6">
+
+    <a href="#beranda" aria-label="Beranda – Sekolah Vokasi IPB University" class="flex items-center shrink-0">
+      <img src="data:image/png;base64,<?!= includeDesk('Logo').replace(/\s/g,'') ?>"
+           alt="IPB University – Sekolah Vokasi"
+           class="h-12 w-auto select-none"
+           draggable="false">
+    </a>
+
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+
+      <nav id="hdr-nav" class="hidden md:flex items-center gap-1" aria-label="Navigasi utama">
+        <a href="#beranda" data-nav="beranda" class="px-3 py-2 rounded-lg text-label-md text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors">Beranda</a>
+
+        <a href="#edubot" data-nav="edubot" class="px-3 py-2 rounded-lg text-label-md text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors">Chatbot</a>
+
+        <a href="#faq" data-nav="faq" class="px-3 py-2 rounded-lg text-label-md text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors">FAQ</a>
+      </nav>
+
+      <!-- Tombol Tampilan Mobile -->
+      <a href="<?= ScriptApp.getService().getUrl() ?>?ui=mobile"
+         target="_top"
+         title="Beralih ke tampilan mobile"
+         aria-label="Beralih ke tampilan mobile"
+         class="h-10 px-3 sm:px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container flex items-center justify-center gap-2 text-label-md transition-colors whitespace-nowrap shrink-0">
+
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smartphone</span>
+        <span class="hidden sm:inline">Tampilan Mobile</span>
+
+      </a>
+
+      <!-- Tombol Pencarian -->
+      <button id="btn-search"
+              type="button"
+              aria-label="Cari / menu"
+              aria-expanded="false"
+              class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors shrink-0">
+
+        <span class="material-symbols-outlined">search</span>
+
+      </button>
+
+      <!-- Informasi Semester -->
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-tertiary text-label-caps whitespace-nowrap">
+
+        <span class="w-2 h-2 rounded-full bg-secondary"></span>
+        <span id="hdr-pill"></span>
+
+      </div>
+
+      <!-- Tombol Login Admin -->
+      <button id="btn-admin-login"
+              type="button"
+              title="Login Admin SatuVokasi"
+              class="h-10 px-3 sm:px-4 rounded-lg bg-secondary text-on-secondary hover:bg-secondary-container flex items-center justify-center gap-2 text-label-md transition-colors whitespace-nowrap shrink-0 shadow-sm">
+
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+        <span class="hidden sm:inline">Login Admin</span>
+
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Panel pencarian + menu -->
+  <div id="hdr-panel" class="hidden border-t border-surface-container-highest bg-surface">
+
+    <div class="max-w-3xl mx-auto px-6 sm:px-10 py-4 space-y-3">
+
+      <form id="hdr-search-form" class="flex items-center gap-3">
+
+        <span class="material-symbols-outlined text-outline">search</span>
+
+        <input id="hdr-search"
+               type="text"
+               autocomplete="off"
+               aria-label="Cari di FAQ"
+               placeholder="Cari di FAQ: KRS, cuti, UKT, magang..."
+               class="flex-1 min-w-0 bg-transparent text-body-lg text-on-surface placeholder:text-outline outline-none">
+
+        <button type="submit" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors">
+          Cari
+        </button>
+
+      </form>
+
+      <div class="md:hidden flex flex-wrap gap-2 pt-1">
+
+        <a href="#beranda" class="px-3 py-1.5 rounded-full bg-surface-container text-primary text-label-md">Beranda</a>
+
+        <a href="#edubot" class="px-3 py-1.5 rounded-full bg-surface-container text-primary text-label-md">EduBot</a>
+
+        <a href="#faq" class="px-3 py-1.5 rounded-full bg-surface-container text-primary text-label-md">FAQ</a>
+
+      </div>
+
+    </div>
+  </div>
+</header>

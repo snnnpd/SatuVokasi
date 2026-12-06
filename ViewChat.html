@@ -1,0 +1,1023 @@
+<style>
+  /* PENGUNCI LAYOUT CHATBOT PRESISI FRAME MOBILE */
+  #view-chat {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    display: none;
+    flex-direction: column;
+    background-color: #F8FAFC;
+    overflow: hidden !important; /* area chat tidak menggulir; hanya bagian dalamnya yang menggulir */
+    position: relative;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    min-height: 0;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* 1. STATE WELCOME (TAMPILAN AWAL) */
+  .edubot-welcome-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 20px 16px;
+    text-align: center;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    box-sizing: border-box !important;
+    margin: 0 auto;
+  }
+
+  .edubot-avatar-box {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 3.5px solid #071E3D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: #FFFFFF;
+    margin-top: 4px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(7, 30, 61, 0.08);
+    flex-shrink: 0;
+  }
+
+  .edubot-avatar-box svg {
+    width: 40px !important;
+    height: 40px !important;
+    color: #071E3D;
+  }
+
+  .sparkle-badge-small {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 24px;
+    height: 24px;
+    background: #C2185B;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFF;
+    font-size: 0.7rem;
+    border: 2px solid #FFF;
+  }
+
+  .welcome-heading {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #071E3D;
+    line-height: 1.3;
+    margin: 0 0 8px 0;
+    width: 100%;
+  }
+
+  .welcome-subheading {
+    font-size: 0.78rem;
+    color: #64748B;
+    line-height: 1.5;
+    margin: 0 0 20px 0;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  /* TOPIK BANTUAN TERPOPULER */
+  .topik-section {
+    width: 100%;
+    text-align: left;
+    box-sizing: border-box;
+  }
+
+  .topik-title {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #64748B;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .topik-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .topik-card {
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 12px 14px;
+    border: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    text-align: left;
+    width: 100%;
+    box-sizing: border-box !important;
+    transition: transform 0.1s;
+  }
+
+  .topik-card:active {
+    transform: scale(0.98);
+  }
+
+  .topik-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .bg-blue { background: #EEF2FF; }
+  .bg-pink { background: #FCE7F3; }
+  .bg-cyan { background: #E0F2FE; }
+  .bg-amber { background: #FEF3C7; }
+
+  .topik-info {
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .topik-info h4 {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #071E3D;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topik-info p {
+    font-size: 0.71rem;
+    color: #64748B;
+    margin: 2px 0 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topik-arrow-icon {
+    color: #94A3B8;
+    font-size: 0.85rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  /* 2. STATE CHAT AKTIF */
+  .chat-active-wrapper {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  /* Header chat: tetap di atas, tidak ikut menggulir */
+  .chat-header-sticky {
+    background: #FFFFFF;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #E2E8F0;
+    width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    z-index: 5;
+  }
+
+  .chat-header-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bot-avatar-mini {
+    width: 34px;
+    height: 34px;
+    background: #071E3D;
+    color: #FFF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    background: #10B981;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    border: 2px solid #FFF;
+  }
+
+  .bot-title-text {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #071E3D;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .badge-check {
+    background: #C2185B;
+    color: #FFF;
+    font-size: 0.5rem;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bot-sub-text {
+    font-size: 0.68rem;
+    color: #64748B;
+  }
+
+  .btn-new-session {
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE;
+    color: #071E3D;
+    padding: 5px 12px;
+    border-radius: 16px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Satu-satunya area yang menggulir pada mode chat aktif */
+  .chat-logs-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .chat-divider-tag {
+    text-align: center;
+    margin: 4px 0;
+  }
+
+  .chat-divider-tag span {
+    background: #E0E7FF;
+    color: #071E3D;
+    font-size: 0.63rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 12px;
+  }
+
+  /* BUBBLE CHAT */
+  .chat-item {
+    display: flex;
+    gap: 8px;
+    max-width: 88%;
+  }
+
+  .chat-item.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .chat-item.bot {
+    align-self: flex-start;
+  }
+
+  .avatar-bot-icon {
+    width: 30px;
+    height: 30px;
+    background: #071E3D;
+    color: #FFF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .bubble-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .user .bubble-box {
+    background: #071E3D;
+    color: #FFFFFF;
+    padding: 10px 14px;
+    border-radius: 14px 2px 14px 14px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .bot .bubble-box {
+    background: #FFFFFF;
+    color: #1E293B;
+    padding: 10px 14px;
+    border-radius: 2px 14px 14px 14px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    border: 1px solid #E2E8F0;
+  }
+
+  .meta-time {
+    font-size: 0.65rem;
+    color: #64748B;
+  }
+
+  /* Baris waktu + tombol salin di bawah bubble bot */
+  .bot-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-copy-answer {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: all 0.15s;
+  }
+  .btn-copy-answer svg { display: block; flex-shrink: 0; }
+  .btn-copy-answer:hover { background: #EEF2FF; color: #071E3D; border-color: #C7D2FE; }
+  .btn-copy-answer.copied { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
+  .btn-copy-answer.failed { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
+
+  /* Tombol umpan balik 👍 / 👎 pada jawaban bot */
+  .feedback-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-feedback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 20px;
+    padding: 0;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    font-size: 0.68rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-feedback:hover { background: #EEF2FF; border-color: #C7D2FE; }
+  .btn-feedback:disabled { cursor: default; opacity: 0.5; }
+  .btn-feedback.selected-up { background: #ECFDF5; border-color: #A7F3D0; opacity: 1; }
+  .btn-feedback.selected-down { background: #FEF2F2; border-color: #FECACA; opacity: 1; }
+  .feedback-thanks { font-size: 0.63rem; color: #64748B; font-weight: 600; }
+
+  /* 3. DOCK INPUT BAGIAN BAWAH (tetap di bawah, tidak ikut menggulir) */
+  .bottom-dock-fixed {
+    position: relative;
+    flex-shrink: 0;
+    width: 100% !important;
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    padding: 8px 12px 10px 12px;
+    box-sizing: border-box !important;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 50;
+  }
+
+  /* BARIS GESER (SLIDING WINDOW): rekomendasi + topik terpopuler dalam satu jalur.
+     Semua kartu berukuran sama (156 x 46 px). */
+  .quick-suggest-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 22px 4px 2px; /* ruang kanan agar kartu terakhir bisa keluar dari area pudar */
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    /* ujung kanan memudar sebagai penanda masih ada kartu lain */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
+  }
+  .quick-suggest-row.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+
+  .qs-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 156px;
+    width: 156px;
+    height: 46px;
+    box-sizing: border-box;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 6px 10px 6px 6px;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    scroll-snap-align: start;
+    transition: transform 0.1s, border-color 0.15s;
+  }
+  .qs-card:hover { border-color: #C7D2FE; }
+  .qs-card:active { transform: scale(0.98); }
+
+  .qs-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .qs-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #071E3D;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Di tampilan awal (belum ada chat), seluruh kartu sudah ada pada daftar "Topik Bantuan Terpopuler",
+     sehingga baris geser baru muncul setelah pengguna mulai bertanya. */
+  .quick-suggest-row:not(.chat-started) {
+    display: none;
+  }
+
+  .input-controls-row {
+    display: flex;
+    align-items: center;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    border-radius: 24px;
+    padding: 5px 6px;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box !important;
+  }
+
+  /* Kontrol input chatbot: hanya teks dan tombol kirim */
+  .btn-icon-input {
+    background: transparent;
+    border: none;
+    color: #64748B;
+    cursor: pointer;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+  .btn-icon-input svg { display: block; }
+
+  .text-input-field {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.82rem;
+    color: #0F172A;
+    min-width: 0;
+    height: 34px;
+    padding: 0 2px;
+  }
+
+  /* Tombol kirim: ikon SVG, rata tengah vertikal dan horizontal */
+  .btn-submit-send {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: #C2185B;
+    border: none;
+    border-radius: 50%;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-submit-send svg { display: block; }
+</style>
+
+<div class="view-section" id="view-chat">
+  
+  <!-- STATE 1: WELCOME VIEW -->
+  <div class="edubot-welcome-wrapper" id="edubot-welcome-container">
+    <div class="edubot-avatar-box">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7v1a2 2 0 0 1-2 2h-1v3a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-3H5a2 2 0 0 1-2-2v-1a7 7 0 0 1 7-7h1V5.73C10.4 5.39 10 4.74 10 4a2 2 0 0 1 2-2M7.5 13A1.5 1.5 0 0 0 6 14.5a1.5 1.5 0 0 0 7.5 1.5A1.5 1.5 0 0 0 9 14.5A1.5 1.5 0 0 0 7.5 13m9 0a1.5 1.5 0 0 0-1.5 1.5a1.5 1.5 0 0 0 1.5 1.5a1.5 1.5 0 0 0 1.5-1.5a1.5 1.5 0 0 0-1.5-1.5M12 17c-1.5 0-2.5.8-2.5 1.5h5c0-.7-1-1.5-2.5-1.5Z"/>
+      </svg>
+      <div class="sparkle-badge-small">✨</div>
+    </div>
+
+    <h2 class="welcome-heading">Halo Sobat Vokasi,<br>apa agenda akademikmu?</h2>
+    <p class="welcome-subheading">
+      Asisten AI resmi SV IPB University siap memandu KRS, jadwal, berkas MBKM, dan regulasi kampusmu.
+    </p>
+
+    <!-- POIN 4: TOPIK BANTUAN TERPOPULER DENGAN INFORMASI KB LENGKAP -->
+    <div class="topik-section">
+      <div class="topik-title">TOPIK BANTUAN TERPOPULER</div>
+      
+      <div class="topik-grid">
+        <button type="button" class="topik-card" onclick="startChatWithQuery('Bagaimana jadwal kuliah dosen hari ini?')">
+          <div class="topik-icon bg-blue">📅</div>
+          <div class="topik-info">
+            <h4>Jadwal Kuliah Dosen</h4>
+            <p>Cek sinkronisasi jadwal & ruang praktikum</p>
+          </div>
+          <span class="topik-arrow-icon">↗</span>
+        </button>
+
+        <button type="button" class="topik-card" onclick="startChatWithQuery('Apa syarat dan alur pengajuan cuti akademik?')">
+          <div class="topik-icon bg-pink">⏸️</div>
+          <div class="topik-info">
+            <h4>Syarat & Alur Cuti</h4>
+            <p>Panduan berkas, tanda tangan KPS, dan batas registrasi</p>
+          </div>
+          <span class="topik-arrow-icon">↗</span>
+        </button>
+
+        <button type="button" class="topik-card" onclick="startChatWithQuery('Berapa batas presensi 80 persen untuk UAS?')">
+          <div class="topik-icon bg-cyan">📝</div>
+          <div class="topik-info">
+            <h4>Batas Presensi 80%</h4>
+            <p>Ketentuan klaim dispensasi rawat inap & syarat UAS</p>
+          </div>
+          <span class="topik-arrow-icon">↗</span>
+        </button>
+
+        <button type="button" class="topik-card" onclick="startChatWithQuery('Berapa SKS yang dapat dikonversikan dari program Magang Industri MBKM?')">
+          <div class="topik-icon bg-blue">🎓</div>
+          <div class="topik-info">
+            <h4>Konversi SKS Magang MBKM</h4>
+            <p>Aturan konversi 20 SKS Dual System & Tugas Akhir</p>
+          </div>
+          <span class="topik-arrow-icon">↗</span>
+        </button>
+
+        <button type="button" class="topik-card" onclick="startChatWithQuery('Bagaimana alur remedial di SV IPB?')">
+          <div class="topik-icon bg-amber">⚡</div>
+          <div class="topik-info">
+            <h4>Remedial</h4>
+            <p>Ujian perbaikan, mekanisme pengerjaan, waktu dan durasi</p>
+          </div>
+          <span class="topik-arrow-icon">↗</span>
+        </button>
+
+        <button type="button" class="topik-card" onclick="startChatWithQuery('Kapan jadwal pembayaran UKT?')">
+          <div class="topik-icon bg-cyan">💳</div>
+          <div class="topik-info">
+            <h4>Jadwal UKT</h4>
+            <p>Waktu pembayaran, durasi pembayaran</p>
+          </div>
+          <span class="topik-arrow-icon">↗</span>
+        </button>
+
+        <button type="button" class="topik-card" onclick="startChatWithQuery('Ketentuan pengerjaan Tugas Akhir')">
+          <div class="topik-icon bg-blue">📄</div>
+          <div class="topik-info">
+            <h4>Tugas Akhir</h4>
+            <p>Ketentuan umum, jenis tugas akhir</p>
+          </div>
+          <span class="topik-arrow-icon">↗</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATE 2: ACTIVE CHAT VIEW -->
+  <div class="chat-active-wrapper" id="edubot-active-chat-container" style="display: none;">
+    <div class="chat-header-sticky">
+      <div class="chat-header-profile">
+        <div class="bot-avatar-mini">
+          🤖
+          <span class="online-dot"></span>
+        </div>
+        <div>
+          <div class="bot-title-text">EduBot <span class="badge-check">✔</span></div>
+          <span class="bot-sub-text">• Resmi SV IPB • Online</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-new-session" onclick="resetChatSession()">+ Sesi Baru</button>
+    </div>
+
+    <div class="chat-logs-area" id="chat-messages">
+      <div class="chat-divider-tag">
+        <span>HARI INI • SEMESTER GANJIL 2026/2027</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM INPUT DOCK: pertanyaan dikirim melalui teks saja -->
+  <div class="bottom-dock-fixed">
+    <!-- Satu baris geser: rekomendasi + topik terpopuler. Tampil setelah pengguna mulai bertanya. -->
+    <div class="quick-suggest-row" id="quick-suggest-row">
+      <button type="button" class="qs-card" onclick="startChatWithQuery('Bagaimana alur remedial di SV IPB?')">
+        <span class="qs-icon bg-amber">⚡</span>
+        <span class="qs-title">Remedial</span>
+      </button>
+      <button type="button" class="qs-card" onclick="startChatWithQuery('Kapan jadwal pembayaran UKT?')">
+        <span class="qs-icon bg-cyan">💳</span>
+        <span class="qs-title">Jadwal UKT</span>
+      </button>
+      <button type="button" class="qs-card" onclick="startChatWithQuery('Ketentuan pengerjaan Tugas Akhir')">
+        <span class="qs-icon bg-blue">📄</span>
+        <span class="qs-title">Tugas Akhir</span>
+      </button>
+
+      <button type="button" class="qs-card qs-topik" onclick="startChatWithQuery('Bagaimana jadwal kuliah dosen hari ini?')">
+        <span class="qs-icon bg-blue">📅</span>
+        <span class="qs-title">Jadwal Kuliah Dosen</span>
+      </button>
+      <button type="button" class="qs-card qs-topik" onclick="startChatWithQuery('Apa syarat dan alur pengajuan cuti akademik?')">
+        <span class="qs-icon bg-pink">⏸️</span>
+        <span class="qs-title">Syarat & Alur Cuti</span>
+      </button>
+      <button type="button" class="qs-card qs-topik" onclick="startChatWithQuery('Berapa batas presensi 80 persen untuk UAS?')">
+        <span class="qs-icon bg-cyan">📝</span>
+        <span class="qs-title">Batas Presensi 80%</span>
+      </button>
+      <button type="button" class="qs-card qs-topik" onclick="startChatWithQuery('Berapa SKS yang dapat dikonversikan dari program Magang Industri MBKM?')">
+        <span class="qs-icon bg-blue">🎓</span>
+        <span class="qs-title">Konversi SKS Magang MBKM</span>
+      </button>
+    </div>
+
+    <div class="input-controls-row">
+      <input type="text" id="user-input" class="text-input-field" placeholder="Tanyakan seputar KRS, jadwal, UKT..." autocomplete="off">
+      <button type="button" class="btn-submit-send" id="btn-send" onclick="handleSendMessage()" aria-label="Kirim pertanyaan">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('user-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') handleSendMessage();
+  });
+
+  // ---- Baris geser (sliding window): drag dengan mouse + roda mouse menjadi geseran horizontal ----
+  (function initQuickSuggestSlider() {
+    const row = document.getElementById('quick-suggest-row');
+    if (!row) return;
+
+    let isDown = false;
+    let moved = false;
+    let startX = 0;
+    let startScroll = 0;
+
+    row.addEventListener('mousedown', function(e) {
+      if (e.button !== 0) return;
+      isDown = true;
+      moved = false;
+      startX = e.pageX;
+      startScroll = row.scrollLeft;
+    });
+
+    window.addEventListener('mousemove', function(e) {
+      if (!isDown) return;
+      const dx = e.pageX - startX;
+      if (!moved && Math.abs(dx) > 5) {
+        moved = true;
+        row.classList.add('is-dragging');
+      }
+      if (moved) {
+        row.scrollLeft = startScroll - dx;
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('mouseup', function() {
+      if (!isDown) return;
+      isDown = false;
+      row.classList.remove('is-dragging');
+    });
+
+    // Setelah drag, jangan anggap sebagai klik pada kartu
+    row.addEventListener('click', function(e) {
+      if (moved) {
+        e.preventDefault();
+        e.stopPropagation();
+        moved = false;
+      }
+    }, true);
+
+    // Roda mouse vertikal -> geser horizontal (hanya jika jalur memang bisa digeser)
+    row.addEventListener('wheel', function(e) {
+      if (row.scrollWidth <= row.clientWidth) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        row.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+  })();
+
+  // Beralih dari tampilan awal ke tampilan chat aktif.
+  // Baris geser (rekomendasi + topik terpopuler) ikut muncul di atas kolom input.
+  function enterActiveChatState() {
+    document.getElementById('edubot-welcome-container').style.display = 'none';
+    document.getElementById('edubot-active-chat-container').style.display = 'flex';
+    document.getElementById('quick-suggest-row').classList.add('chat-started');
+  }
+
+  function startChatWithQuery(queryText) {
+    enterActiveChatState();
+
+    const input = document.getElementById('user-input');
+    input.value = queryText;
+    handleSendMessage();
+  }
+
+  function resetChatSession() {
+    const container = document.getElementById('chat-messages');
+    container.innerHTML = `<div class="chat-divider-tag"><span>HARI INI • SEMESTER GANJIL 2026/2027</span></div>`;
+    document.getElementById('edubot-active-chat-container').style.display = 'none';
+    document.getElementById('edubot-welcome-container').style.display = 'flex';
+
+    const quickRow = document.getElementById('quick-suggest-row');
+    quickRow.classList.remove('chat-started');
+    quickRow.scrollLeft = 0;
+
+  }
+
+  function handleSendMessage() {
+    const input = document.getElementById('user-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    enterActiveChatState();
+    appendUserMessage(text);
+    input.value = '';
+
+    if (typeof google !== 'undefined' && google.script) {
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result && result.success) {
+            appendBotMessage(result.answer, result.interactionId);
+          } else {
+            appendBotMessage('Mohon maaf, terjadi kendala saat memproses pertanyaan.');
+          }
+        })
+        .askChatbot(text, null);
+    }
+  }
+
+  // Poin 9: Foto Profil User Default (Menggantikan tulisan RD)
+  function appendUserMessage(text) {
+    const chatMessages = document.getElementById('chat-messages');
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'chat-item user';
+    msgDiv.innerHTML = `
+      <div class="avatar-user-default">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+      </div>
+      <div class="bubble-content">
+        <div class="bubble-box">${escapeHTML(text)}</div>
+        <div class="meta-time" style="text-align:right;">${timeStr} ✓✓</div>
+      </div>
+    `;
+
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // interactionId (opsional): bila ada, tombol 👍/👎 ditampilkan di bawah jawaban
+  function appendBotMessage(answerText, interactionId) {
+    const chatMessages = document.getElementById('chat-messages');
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'chat-item bot';
+    msgDiv.innerHTML = `
+      <div class="avatar-bot-icon">🤖</div>
+      <div class="bubble-content">
+        <div class="bubble-box">${answerText}</div>
+        <div class="bot-meta-row"><span class="meta-time">${timeStr}</span></div>
+      </div>
+    `;
+
+    // Tombol salin jawaban (menyalin teks bersih tanpa tag HTML)
+    const plainText = htmlToPlainText(answerText);
+    const metaRow = msgDiv.querySelector('.bot-meta-row');
+    if (plainText && metaRow) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn-copy-answer';
+      copyBtn.title = 'Salin jawaban';
+      copyBtn.setAttribute('aria-label', 'Salin jawaban');
+      copyBtn.innerHTML =
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="9" y="9" width="11" height="11" rx="2"></rect>' +
+          '<path d="M5 15V6a2 2 0 0 1 2-2h9"></path>' +
+        '</svg><span class="copy-label">Salin</span>';
+      copyBtn.addEventListener('click', function() {
+        handleCopyAnswer(copyBtn, plainText);
+      });
+      metaRow.appendChild(copyBtn);
+    }
+
+    // Tombol umpan balik 👍/👎 (hanya untuk jawaban yang tercatat di log server)
+    if (interactionId && metaRow) {
+      metaRow.appendChild(buildFeedbackControls(interactionId));
+    }
+
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Membuat tombol 👍/👎. Satu kali pilih, lalu dikunci dan dikirim ke server (submitChatFeedback).
+  function buildFeedbackControls(interactionId) {
+    const wrap = document.createElement('span');
+    wrap.className = 'feedback-wrap';
+
+    const makeBtn = function(emoji, value, label) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn-feedback';
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      b.textContent = emoji;
+      b.setAttribute('data-value', value);
+      return b;
+    };
+
+    const upBtn = makeBtn('👍', 'up', 'Jawaban membantu');
+    const downBtn = makeBtn('👎', 'down', 'Jawaban kurang membantu');
+    const note = document.createElement('span');
+    note.className = 'feedback-thanks';
+
+    const send = function(value, clickedBtn) {
+      upBtn.disabled = true;
+      downBtn.disabled = true;
+      clickedBtn.classList.add(value === 'up' ? 'selected-up' : 'selected-down');
+      note.textContent = 'Terima kasih!';
+
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              note.textContent = 'Gagal menyimpan';
+              upBtn.disabled = false;
+              downBtn.disabled = false;
+              clickedBtn.classList.remove('selected-up', 'selected-down');
+            }
+          })
+          .withFailureHandler(function() {
+            note.textContent = 'Gagal menyimpan';
+            upBtn.disabled = false;
+            downBtn.disabled = false;
+            clickedBtn.classList.remove('selected-up', 'selected-down');
+          })
+          .submitChatFeedback(interactionId, value);
+      }
+    };
+
+    upBtn.addEventListener('click', function() { send('up', upBtn); });
+    downBtn.addEventListener('click', function() { send('down', downBtn); });
+
+    wrap.appendChild(upBtn);
+    wrap.appendChild(downBtn);
+    wrap.appendChild(note);
+    return wrap;
+  }
+
+  // Mengubah HTML jawaban bot menjadi teks biasa (baris baru dipertahankan)
+  function htmlToPlainText(html) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n');
+    return (tmp.textContent || tmp.innerText || '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  // Menyalin ke clipboard. Cadangan execCommand dipakai karena Clipboard API
+  // sering diblokir di dalam iframe Google Apps Script.
+  function copyTextToClipboard(text) {
+    return new Promise(function(resolve, reject) {
+      const fallbackCopy = function() {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) resolve(); else reject(new Error('Perintah salin ditolak browser'));
+        } catch (err) {
+          reject(err);
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(resolve).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+  }
+
+  function handleCopyAnswer(btn, plainText) {
+    const label = btn.querySelector('.copy-label');
+    const setState = function(cls, labelText) {
+      btn.classList.remove('copied', 'failed');
+      if (cls) btn.classList.add(cls);
+      if (label) label.innerText = labelText;
+    };
+
+    copyTextToClipboard(plainText)
+      .then(function() { setState('copied', 'Tersalin'); })
+      .catch(function() { setState('failed', 'Gagal menyalin'); });
+
+    clearTimeout(btn._resetTimer);
+    btn._resetTimer = setTimeout(function() { setState('', 'Salin'); }, 1800);
+  }
+
+  function escapeHTML(str) { return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+</script>

@@ -1,0 +1,59 @@
+<script>
+(function () {
+  'use strict';
+
+  // Pindahkan sesi admin ke dokumen dashboard mandiri menggunakan kode sekali pakai.
+  // Token admin tetap berada di CacheService dan tidak dimasukkan ke URL.
+  window.openSharedAdminDashboard = function (adminData) {
+    if (!adminData || !adminData.token) {
+      window.alert('Sesi admin tidak ditemukan. Silakan login kembali.');
+      return;
+    }
+
+    var deploymentUrl = window.SV_WEB_APP_URL || '';
+    var returnUi = window.SV_RETURN_UI === 'mobile' ? 'mobile' : 'desktop';
+
+    if (!deploymentUrl) {
+      window.alert('URL deployment SatuVokasi tidak tersedia. Muat ulang halaman.');
+      return;
+    }
+
+    if (!window.google || !google.script || !google.script.run) {
+      window.alert('Layanan Google Apps Script tidak tersedia. Muat ulang halaman.');
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function (result) {
+        if (!result || result.success !== true || !result.handoff) {
+          window.alert(
+            result && result.message
+              ? result.message
+              : 'Gagal menyiapkan sesi Dashboard Admin. Silakan login kembali.'
+          );
+          return;
+        }
+
+        var baseUrl = deploymentUrl.split('?')[0].split('#')[0];
+        var targetUrl = baseUrl +
+          '?ui=admin-dashboard&return=' + encodeURIComponent(returnUi) +
+          '&handoff=' + encodeURIComponent(result.handoff);
+
+        // Navigasikan frame aplikasi yang sedang memuat SatuVokasi, bukan
+        // window.top. HtmlService menjalankan halaman di iframe sandbox; pada
+        // callback google.script.run, navigasi top-level dapat diblokir karena
+        // tidak lagi memiliki user activation. Navigasi frame saat ini tetap
+        // menuju doGet(e) sehingga server menangkap handoff sebelum render.
+        // Lakukan tepat satu navigasi karena kode handoff hanya dapat dipakai sekali.
+        window.location.assign(targetUrl);
+      })
+      .withFailureHandler(function (error) {
+        window.alert(
+          'Gagal menyiapkan sesi Dashboard Admin: ' +
+          (error && error.message ? error.message : String(error || 'Kesalahan tidak diketahui.'))
+        );
+      })
+      .createAdminDashboardHandoff(adminData.token, returnUi);
+  };
+})();
+</script>

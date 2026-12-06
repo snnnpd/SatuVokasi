@@ -1,0 +1,480 @@
+<div id="admin-portal-wrapper">
+  <!-- TOP NAVBAR ADMIN -->
+  <header class="admin-topbar">
+    <div class="admin-brand-area">
+      <div class="admin-sv-badge">SV</div>
+      <div class="admin-brand-divider"></div>
+      <div class="admin-brand-text">
+        <h1>SatuVokasi <span>Admin</span></h1>
+        <p id="admin-topbar-subtitle">Super Admin (Administrator SV IPB)</p>
+      </div>
+    </div>
+
+    <div class="admin-nav-tabs">
+      <button type="button" class="admin-tab-btn active" id="tab-btn-dashboard" onclick="switchAdminSubPage('dashboard')">
+        📊 Dashboard
+      </button>
+      <button type="button" class="admin-tab-btn" id="tab-btn-train" onclick="switchAdminSubPage('train')">
+        🎓 Latih Model AI
+      </button>
+      <button type="button" class="admin-tab-btn" id="tab-btn-history" onclick="switchAdminSubPage('history')">
+        🕘 Riwayat Pelatihan
+      </button>
+    </div>
+
+    <button type="button" id="admin-logout-button" class="btn-admin-logout" onclick="window.logoutAdminPortal()">Logout</button>
+  </header>
+
+  <!-- HALAMAN 1: DASHBOARD STATISTIK & ACTIONABLE INSIGHTS -->
+  <div class="admin-scroll-body" id="admin-page-dashboard">
+    <!-- Kartu KPI -->
+    <div class="admin-kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">TOTAL MATERI KNOWLEDGE BASE</span>
+        <span class="kpi-value" id="adm-kpi-kb" style="color: #071E3D;">0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">PERTANYAAN UNMATCHED (LOG)</span>
+        <span class="kpi-value" id="adm-kpi-unmatched" style="color: #E11D48;">0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">SKOR AKURASI MATCH AI</span>
+        <span class="kpi-value" id="adm-kpi-accuracy" style="color: #059669;">100%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">KEPUASAN JAWABAN (👍 / 👎)</span>
+        <span class="kpi-value" id="adm-kpi-feedback" style="color: #071E3D;">-</span>
+        <span class="kpi-sub" id="adm-kpi-feedback-sub">Belum ada penilaian</span>
+      </div>
+    </div>
+
+    <!-- Baris Grafik 1 & 2 (Grafik Batang) -->
+    <div class="admin-charts-row">
+      <div class="admin-panel-card">
+        <div class="panel-card-header">1. Analisis Unmatched Queries</div>
+        <div class="chart-canvas-box">
+          <canvas id="chartUnmatchedBar"></canvas>
+        </div>
+      </div>
+
+      <div class="admin-panel-card">
+        <div class="panel-card-header">2. Distribusi Kategori Knowledge Base</div>
+        <div class="chart-canvas-box">
+          <canvas id="chartCategoryBar"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grafik 3: Kinerja Training Model & Kontribusi Role Admin (Grafik Garis Mingguan) -->
+    <div class="admin-panel-card">
+      <div class="panel-card-header">3. Kinerja Training Model & Kontribusi Role Admin (Tinjauan Per Minggu)</div>
+      <div class="chart-canvas-box" style="height: 240px;">
+        <canvas id="chartRoleWeeklyLine"></canvas>
+      </div>
+    </div>
+
+    <!-- Bagian 4: Actionable Insights -->
+    <div class="admin-panel-card">
+      <div class="panel-card-header">📌 Actionable Insights: Rekomendasi & Jawab Pertanyaan Mahasiswa</div>
+      <div class="insights-table-wrapper">
+        <table class="insights-table">
+          <thead>
+            <tr>
+              <th>Top Pertanyaan Mahasiswa yang Belum Terjawab</th>
+              <th style="width: 140px;">Frekuensi</th>
+              <th style="width: 280px;">Pilihan Aksi Admin</th>
+            </tr>
+          </thead>
+          <tbody id="insights-table-body">
+            <tr>
+              <td colspan="3" style="text-align:center; color:#64748B; padding: 20px;">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bagian 5: Jawaban yang dinilai kurang membantu (👎) -->
+    <div class="admin-panel-card">
+      <div class="panel-card-header">👎 Jawaban yang Dinilai Kurang Membantu oleh Mahasiswa</div>
+      <div class="insights-table-wrapper">
+        <table class="insights-table">
+          <thead>
+            <tr>
+              <th style="width: 150px;">Waktu</th>
+              <th>Pertanyaan Mahasiswa</th>
+              <th>Dijawab dengan Materi KB</th>
+              <th style="width: 150px;">Mode / Skor</th>
+              <th style="width: 90px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="lowrated-table-body">
+            <tr>
+              <td colspan="5" style="text-align:center; color:#64748B; padding: 20px;">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:16px; color:#475569; font-size:0.82rem; line-height:1.65;">
+        <h4 style="margin:0 0 8px; color:#071E3D; font-size:0.9rem;">ℹ️ Cara Membaca Informasi & Mengoptimasi Jawaban</h4>
+        <p style="margin:0 0 8px;"><b>Waktu</b> menunjukkan kapan mahasiswa memberikan penilaian. <b>Pertanyaan Mahasiswa</b> adalah pertanyaan asli yang dikirim ke chatbot, sedangkan <b>Dijawab dengan Materi KB</b> menunjukkan pertanyaan/topik Knowledge Base (KB) yang dipilih sistem sebagai sumber jawaban.</p>
+        <p style="margin:0 0 8px;"><b>verbatim</b> menandakan jawaban disajikan langsung dari materi KB terpilih melalui format jawaban sistem, bukan dirangkai oleh tahap generasi AI. Mode <b>generated</b> berarti jawaban dirangkai oleh tahap generasi berbasis materi KB. <b>Skor</b> adalah nilai kecocokan hasil pencarian (final score) untuk materi KB teratas; skor yang lebih tinggi menunjukkan kecocokan relatif lebih kuat. Skor bukan nilai kepuasan mahasiswa. Penilaian 👎 tetap berarti mahasiswa merasa jawaban belum membantu, sekalipun skor pencocokannya tinggi.</p>
+        <p style="margin:0;"><b>Optimasi:</b> klik tombol <b>🖊️ Edit</b> pada baris untuk meninjau dan memperbaiki jawaban materi KB terkait. Setelah disimpan, jawaban diperbarui di KB dan vektor pencarian AI dibuat ulang agar perubahan dapat digunakan pada pencarian berikutnya.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT JAWABAN DARI FEEDBACK NEGATIF -->
+  <div id="lowrated-edit-modal" class="modal-overlay" style="display:none; z-index:5000;">
+    <div class="modal-card lowrated-edit-modal-card">
+      <div class="modal-header"><h3>🖊️ Optimasi Jawaban Knowledge Base</h3><button type="button" class="btn-close-modal" onclick="closeLowRatedEdit()">✕</button></div>
+      <div class="modal-body lowrated-edit-modal-body">
+        <div class="lowrated-edit-field">
+          <label class="train-label">Pertanyaan mahasiswa</label>
+          <div id="lr-edit-question" class="lowrated-edit-value"></div>
+        </div>
+        <div class="lowrated-edit-field">
+          <label class="train-label">Materi KB yang digunakan</label>
+          <div id="lr-edit-kb-question" class="lowrated-edit-value"></div>
+        </div>
+        <div class="lowrated-edit-field lowrated-edit-answer-field">
+          <label class="train-label" for="lr-edit-answer">Jawaban yang akan disimpan ke KB</label>
+          <textarea id="lr-edit-answer" class="train-input lowrated-edit-answer" rows="9" placeholder="Perbaiki jawaban agar lebih jelas, lengkap, dan sesuai pertanyaan mahasiswa..."></textarea>
+        </div>
+        <div class="lowrated-edit-save">
+          <button type="button" class="btn-train-submit" id="btn-save-lowrated-edit" onclick="saveLowRatedEdit()">Simpan Perubahan ke KB</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HALAMAN 2: LATIH MODEL AI (MEKANISME TAMBAH KB + DOKUMEN TERTAUT) -->
+  <div class="admin-scroll-body" id="admin-page-train" style="display: none;">
+    <div class="train-center-card">
+      <div>
+        <span style="background:#FCE7F3; color:#9D174D; font-size:0.65rem; font-weight:800; padding:4px 10px; border-radius:12px; display:inline-block; margin-bottom:8px;">PEMBARUAN BASIS PENGETAHUAN</span>
+        <h2 class="train-title">Panel Admin - Training Model</h2>
+      </div>
+      <p class="train-sub">Tambahkan informasi akademik terbaru dan tautkan dokumen pendukung untuk memperbarui basis pengetahuan AI Chatbot SatuVokasi.</p>
+
+      <div class="train-form-box">
+        <div class="train-span-2" style="font-size: 0.85rem; font-weight: 800; color: #071E3D;">📄 Materi Pengetahuan Baru</div>
+
+        <div>
+          <label class="train-label">Kategori Knowledge Base</label>
+          <select id="train-kb-kategori" class="train-input">
+            <option value="Akademik">Akademik</option>
+            <option value="KRS & SIMAK">KRS & SIMAK</option>
+            <option value="UKT & Dispensasi">UKT & Dispensasi</option>
+            <option value="Perkuliahan">Perkuliahan</option>
+            <option value="Magang MBKM">Magang MBKM</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="train-label">Kata Kunci (Keywords)</label>
+          <input type="text" id="train-kb-keywords" class="train-input" placeholder="Contoh: jadwal uts, ujian tengah semester, kartu ujian">
+        </div>
+
+        <div class="train-span-2">
+          <label class="train-label">Rincian Pertanyaan / Topik Informasi</label>
+          <input type="text" id="train-kb-pertanyaan" class="train-input" placeholder="Contoh: Kapan jadwal pelaksanaan UTS Semester Ganjil?">
+        </div>
+
+        <div class="train-span-2">
+          <label class="train-label">Jawaban Resmi / Penjelasan Materi</label>
+          <textarea id="train-kb-jawaban" class="train-input" rows="6" placeholder="Tuliskan penjelasan lengkap pedoman akademik..."></textarea>
+        </div>
+
+        <div class="train-span-2">
+          <label class="train-label">Dokumen / File Pendukung (.pdf, .docx, .xlsx, .jpg, .png)</label>
+          <input type="file" id="train-kb-file" class="train-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.jpg,.jpeg,.png">
+        </div>
+
+        <div class="train-span-2">
+          <label class="train-label">Tautan / Link Pendukung (opsional)</label>
+          <input type="text" id="train-kb-links" class="train-input" placeholder="Contoh: https://helpcenter.ipb.ac.id atau https://ipb.link/cutiakademiksv">
+          <div style="font-size:0.7rem; color:#64748B; margin-top:4px;">Untuk lebih dari satu tautan (maksimal 5), pisahkan dengan spasi atau koma. Tautan akan ikut ditampilkan pada jawaban chatbot.</div>
+        </div>
+
+        <div class="train-span-2" style="font-size:0.7rem; color:#64748B; margin-top:-4px;">
+          Variasi pertanyaan akan dibuat otomatis oleh AI saat materi disimpan.
+        </div>
+      </div>
+
+      <button type="button" class="btn-train-submit" id="btn-submit-train-model">
+        Latih Model dengan Data Baru
+      </button>
+
+      <!-- Progress pelatihan: status dan persentase diperbarui dari backend -->
+      <div id="training-progress" class="training-progress" style="display:none;" aria-live="polite">
+        <div class="training-progress-heading">
+          <span id="training-progress-label">Menyiapkan proses pelatihan...</span>
+          <strong id="training-progress-percent">0%</strong>
+        </div>
+        <div class="training-progress-track" role="progressbar" aria-label="Progress pelatihan model AI"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="training-progress-track">
+          <div id="training-progress-bar" class="training-progress-bar" style="width:0%;"></div>
+        </div>
+        <p id="training-progress-detail" class="training-progress-detail">
+          Proses akan diperbarui sesuai tahapan penyimpanan materi dan pembentukan embedding.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HALAMAN 3: RIWAYAT PELATIHAN -->
+  <div class="admin-scroll-body" id="admin-page-history" style="display: none;">
+    <div class="admin-panel-card">
+      <div class="panel-card-header">
+        <span>🕘 Riwayat Pelatihan Model AI</span>
+        <span class="history-count-badge" id="history-count">0 record</span>
+      </div>
+
+      <div class="history-toolbar">
+        <div class="history-filter-group">
+          <label class="train-label" for="history-sort">Urutkan</label>
+          <select id="history-sort" class="train-input" onchange="applyHistoryView()">
+            <option value="desc">Tanggal & waktu: terbaru ke terlama</option>
+            <option value="asc">Tanggal & waktu: terlama ke terbaru</option>
+          </select>
+        </div>
+        <div class="history-filter-group">
+          <label class="train-label" for="history-filter-category">Filter kategori akademik</label>
+          <select id="history-filter-category" class="train-input" onchange="applyHistoryView()">
+            <option value="">Semua kategori</option>
+          </select>
+        </div>
+        <div class="history-filter-group history-search-group">
+          <label class="train-label" for="history-search-question">Cari berdasarkan pertanyaan</label>
+          <input
+            id="history-search-question"
+            class="train-input history-search-input"
+            type="text"
+            placeholder="Cari kata pada pertanyaan..."
+            oninput="applyHistoryView()"
+            autocomplete="off"
+          >
+        </div>
+      </div>
+
+      <div class="insights-table-wrapper history-records-wrapper">
+        <table class="insights-table">
+          <thead>
+            <tr>
+              <th style="width: 170px;">Tanggal & Waktu</th>
+              <th style="width: 190px;">Kategori</th>
+              <th>Pertanyaan / Topik yang Dilatih</th>
+              <th style="width: 260px;">Pilihan Aksi Admin</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <tr>
+              <td colspan="4" style="text-align:center; color:#64748B; padding: 20px;">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating access ke EduBot dengan mesin chatbot yang sama seperti pengguna -->
+  <button type="button" id="admin-chatbot-fab" class="admin-chatbot-fab"
+          onclick="openAdminChatbot()" aria-label="Buka AI Chatbot SatuVokasi">
+    <span class="admin-chatbot-fab-icon">✦</span>
+    <span>Uji AI Chatbot</span>
+  </button>
+</div>
+
+<!-- Modal chatbot diletakkan di luar wrapper agar tidak terpotong overflow dashboard -->
+<?!= includeTemplate('AdminDashboardChatbot'); ?>
+
+<!-- MODAL POPUP UNTUK PILIHAN AKSI 1: JAWAB PERTANYAAN SECARA LANGSUNG -->
+<div id="direct-reply-modal" class="direct-reply-overlay">
+  <div class="direct-reply-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:0.98rem; font-weight:800; color:#071E3D; margin:0;">✍️ Jawab Pertanyaan Mahasiswa</h3>
+      <button type="button" onclick="closeDirectReplyModal()" style="background:none; border:none; font-size:1.1rem; cursor:pointer; color:#64748B;">✕</button>
+    </div>
+    <p style="font-size:0.76rem; color:#64748B; margin:0; line-height:1.45;">Jawaban spesifik ini akan langsung disimpan ke Knowledge Base dan melatih vektor AI secara otomatis.</p>
+    
+    <div>
+      <label class="train-label">Pertanyaan Mahasiswa</label>
+      <input type="text" id="dr-question" class="train-input" readonly style="background:#F8FAFC; font-weight:600; color:#071E3D;">
+    </div>
+
+    <div>
+      <label class="train-label">Kategori KB</label>
+      <select id="dr-category" class="train-input">
+        <option value="Akademik">Akademik</option>
+        <option value="KRS & SIMAK">KRS & SIMAK</option>
+        <option value="UKT & Dispensasi">UKT & Dispensasi</option>
+        <option value="Perkuliahan">Perkuliahan</option>
+        <option value="Magang MBKM">Magang MBKM</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="train-label">Jawaban Spesifik Admin</label>
+      <textarea id="dr-answer" class="train-input" rows="4" placeholder="Ketikkan jawaban resmi untuk pertanyaan mahasiswa di atas..."></textarea>
+    </div>
+
+    <button type="button" class="btn-train-submit" id="btn-save-direct-reply" onclick="submitDirectReplyAnswer()">
+      Simpan Jawaban ke Knowledge Base
+    </button>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI HAPUS PERTANYAAN TIDAK TERJAWAB -->
+<div id="delete-insight-modal" class="direct-reply-overlay">
+  <div class="direct-reply-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:0.98rem; font-weight:800; color:#071E3D; margin:0;">🗑️ Hapus Pertanyaan?</h3>
+      <button type="button" onclick="closeDeleteInsightModal()" style="background:none; border:none; font-size:1.1rem; cursor:pointer; color:#64748B;">✕</button>
+    </div>
+    <p style="font-size:0.76rem; color:#64748B; margin:0; line-height:1.45;">
+      Pertanyaan berikut akan dihapus dari daftar belum terjawab, misalnya karena tidak berkaitan dengan akademik. Tindakan ini tidak dapat dibatalkan.
+    </p>
+
+    <div class="del-question-box" id="del-question-text"></div>
+
+    <p style="font-size:0.74rem; color:#64748B; margin:0; line-height:1.45;">
+      Jumlah catatan yang akan dihapus: <b id="del-count-text" style="color:#071E3D;">0</b>.
+      Jika mahasiswa menanyakannya lagi, pertanyaan akan tercatat kembali.
+    </p>
+
+    <div class="del-modal-actions">
+      <button type="button" class="btn-del-cancel" id="btn-delete-cancel" onclick="closeDeleteInsightModal()">Batal</button>
+      <button type="button" class="btn-del-confirm" id="btn-delete-confirm" onclick="confirmDeleteInsight()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LIHAT LOG RECORD PELATIHAN -->
+<div id="history-view-modal" class="direct-reply-overlay">
+  <div class="direct-reply-card history-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:0.98rem; font-weight:800; color:#071E3D; margin:0;">👁️ Log Record Pelatihan</h3>
+      <button type="button" onclick="closeHistoryViewModal()" style="background:none; border:none; font-size:1.1rem; cursor:pointer; color:#64748B;">✕</button>
+    </div>
+
+    <div class="hist-view-grid">
+      <div>
+        <label class="train-label">Tanggal & Waktu Pelatihan</label>
+        <div class="hist-view-value" id="hv-datetime"></div>
+      </div>
+      <div>
+        <label class="train-label">Kategori Akademik</label>
+        <div class="hist-view-value" id="hv-category"></div>
+      </div>
+    </div>
+
+    <div>
+      <label class="train-label">Dilatih oleh</label>
+      <div class="hist-view-value" id="hv-admin"></div>
+    </div>
+
+    <div>
+      <label class="train-label">Kata Kunci (Keywords)</label>
+      <div class="hist-view-value" id="hv-keywords"></div>
+    </div>
+
+    <div>
+      <label class="train-label">Pertanyaan / Topik Informasi</label>
+      <div class="hist-view-value" id="hv-question"></div>
+    </div>
+
+    <div>
+      <label class="train-label">Jawaban Resmi / Penjelasan Materi</label>
+      <div class="hist-view-value" id="hv-answer"></div>
+    </div>
+
+    <div>
+      <label class="train-label">Dokumen / File Pendukung</label>
+      <div class="hist-view-value" id="hv-doc"></div>
+    </div>
+
+    <div>
+      <label class="train-label">Tautan / Link Pendukung</label>
+      <div class="hist-view-value" id="hv-links"></div>
+    </div>
+
+    <button type="button" class="btn-train-submit" onclick="closeHistoryViewModal()">Tutup</button>
+  </div>
+</div>
+
+<!-- MODAL EDIT RECORD PELATIHAN -->
+<div id="history-edit-modal" class="direct-reply-overlay">
+  <div class="direct-reply-card history-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:0.98rem; font-weight:800; color:#071E3D; margin:0;">🖊️ Edit Record Pelatihan</h3>
+      <button type="button" onclick="closeHistoryEditModal()" style="background:none; border:none; font-size:1.1rem; cursor:pointer; color:#64748B;">✕</button>
+    </div>
+    <p style="font-size:0.76rem; color:#64748B; margin:0; line-height:1.45;">
+      Perubahan akan memperbarui riwayat sekaligus materi di Knowledge Base dan membuat ulang vektor AI. Tanggal dan waktu pelatihan tidak dapat diubah.
+    </p>
+
+    <div>
+      <label class="train-label">Tanggal & Waktu Pelatihan</label>
+      <input type="text" id="he-datetime" class="train-input" readonly style="background:#F8FAFC; font-weight:600; color:#071E3D;">
+    </div>
+
+    <div>
+      <label class="train-label">Kategori Knowledge Base</label>
+      <select id="he-category" class="train-input"></select>
+    </div>
+
+    <div>
+      <label class="train-label">Kata Kunci (Keywords)</label>
+      <input type="text" id="he-keywords" class="train-input" placeholder="Contoh: jadwal uts, ujian tengah semester, kartu ujian">
+    </div>
+
+    <div>
+      <label class="train-label">Rincian Pertanyaan / Topik Informasi</label>
+      <input type="text" id="he-question" class="train-input">
+    </div>
+
+    <div>
+      <label class="train-label">Jawaban Resmi / Penjelasan Materi</label>
+      <textarea id="he-answer" class="train-input" rows="5"></textarea>
+    </div>
+
+    <div>
+      <label class="train-label">Dokumen / File Pendukung</label>
+      <div class="hist-view-value" id="he-doc-current"></div>
+      <label class="hist-remove-file" id="he-remove-wrap" style="display:none;">
+        <input type="checkbox" id="he-remove-file"> Hapus dokumen yang terlampir saat ini
+      </label>
+      <input type="file" id="he-file" class="train-input" style="margin-top:8px;" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.jpg,.jpeg,.png">
+      <div style="font-size:0.7rem; color:#64748B; margin-top:4px;">Pilih file baru untuk mengganti dokumen. Kosongkan jika tidak ingin mengubahnya.</div>
+    </div>
+
+    <div>
+      <label class="train-label">Tautan / Link Pendukung</label>
+      <input type="text" id="he-links" class="train-input" placeholder="Contoh: https://helpcenter.ipb.ac.id">
+      <div style="font-size:0.7rem; color:#64748B; margin-top:4px;">Pisahkan dengan spasi atau koma untuk lebih dari satu tautan (maksimal 5). Kosongkan untuk menghapus semua tautan.</div>
+    </div>
+
+    <button type="button" class="btn-train-submit" id="btn-save-history-edit" onclick="saveHistoryEdit()">Simpan Perubahan</button>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI HAPUS RECORD PELATIHAN -->
+<div id="history-delete-modal" class="direct-reply-overlay">
+  <div class="direct-reply-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:0.98rem; font-weight:800; color:#071E3D; margin:0;">🗑️ Hapus Record Pelatihan?</h3>
+      <button type="button" onclick="closeHistoryDeleteModal()" style="background:none; border:none; font-size:1.1rem; cursor:pointer; color:#64748B;">✕</button>
+    </div>
+    <p style="font-size:0.76rem; color:#64748B; margin:0; line-height:1.45;">
+      Record pelatihan berikut akan dihapus dari riwayat. Materinya juga akan dihapus dari Knowledge Base sehingga chatbot tidak lagi menjawab dengan materi ini. Tindakan ini tidak dapat dibatalkan.
+    </p>
+
+    <div class="del-question-box" id="hd-question-text"></div>
+
+    <div class="del-modal-actions">
+      <button type="button" class="btn-del-cancel" id="btn-history-delete-cancel" onclick="closeHistoryDeleteModal()">Batal</button>
+      <button type="button" class="btn-del-confirm" id="btn-history-delete-confirm" onclick="confirmDeleteHistory()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>

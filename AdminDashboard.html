@@ -1,0 +1,18 @@
+<!--
+  AdminDashboard.html
+  Entry point / orchestrator Dashboard Admin SatuVokasi.
+  Struktur tampilan, CSS, dan logika dipisahkan ke partial berdasarkan tanggung jawab.
+  Modul Training dimuat sebagai elemen script mandiri agar handler global terdaftar.
+-->
+<?!= includeTemplate('AdminDashboardStyles'); ?>
+<?!= includeTemplate('AdminDashboardMarkup'); ?>
+<script>
+<?!= includeTemplate('AdminDashboardCore'); ?>
+<?!= includeTemplate('AdminDashboardFeedback'); ?>
+<?!= includeTemplate('AdminDashboardCharts'); ?>
+<?!= includeTemplate('AdminDashboardInsights'); ?>
+</script>
+<?!= include('AdminDashboardTraining'); ?>
+<script>
+<?!= includeTemplate('AdminDashboardHistory'); ?>
+</script>

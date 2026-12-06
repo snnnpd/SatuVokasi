@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>SatuVokasi Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #F8FAFC;
+      font-family: Inter, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    #sv-admin-bootstrap-error {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #F8FAFC;
+    }
+
+    #sv-admin-bootstrap-error .card {
+      width: min(100%, 520px);
+      padding: 28px;
+      border: 1px solid #E2E8F0;
+      border-radius: 20px;
+      background: #FFFFFF;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, .08);
+      color: #0B2345;
+      text-align: center;
+    }
+
+    #sv-admin-bootstrap-error h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    #sv-admin-bootstrap-error p {
+      margin: 0 0 20px;
+      color: #64748B;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    #sv-admin-back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      background: #C2185B;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+
+  <!-- CSS dashboard dimuat langsung agar halaman admin tidak bergantung pada
+       evaluasi template bertingkat dari AdminDashboard.html. -->
+  <?!= includeTemplate('AdminDashboardStyles'); ?>
+
+  <script>
+    // AdminDashboard.html menggunakan variabel global currentAdmin.
+    var currentAdmin = null;
+
+    // Dashboard mandiri tidak boleh bergantung pada helper dari ViewChat/DeskChat.
+    function escapeHTML(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.SV_WEB_APP_URL = <?!= JSON.stringify(WEB_APP_URL || ScriptApp.getService().getUrl()) ?>;
+
+    // Nilai handoff dan orientasi disuntikkan server-side dari doGet(e).
+    // Kode handoff selalu berasal dari properti template yang diisi doGet(e).
+    window.SV_ADMIN_HANDOFF = <?!= JSON.stringify(HANDOFF_CODE || '') ?>;
+    window.SV_RETURN_UI = <?!= JSON.stringify(RETURN_UI || 'desktop') ?>;
+
+    var svReturnUi = window.SV_RETURN_UI === 'mobile' ? 'mobile' : 'desktop';
+
+    function showAdminBootstrapError(message) {
+      var box = document.getElementById('sv-admin-bootstrap-error');
+      var text = document.getElementById('sv-admin-bootstrap-message');
+      if (text) text.textContent = message;
+      if (box) box.style.display = 'flex';
+    }
+
+    function returnToSatuVokasi() {
+      var base = (window.SV_WEB_APP_URL || '').split('?')[0].split('#')[0];
+      if (!base) {
+        showAdminBootstrapError('URL SatuVokasi tidak tersedia. Silakan buka kembali alamat deployment.');
+        return;
+      }
+
+      var target = base + '?ui=' + (svReturnUi === 'mobile' ? 'mobile' : 'desktop');
+      // Satu navigasi top-level saja. Tidak membuat klik tautan lalu navigasi
+      // kedua karena perpindahan sesi admin menggunakan kode sekali pakai.
+      // Gunakan frame saat ini, bukan window.top. Navigasi top-level dari
+      // halaman HtmlService dapat diblokir oleh sandbox setelah callback async.
+      window.location.assign(target);
+    }
+
+    function bootstrapAdminDashboard() {
+      svReturnUi = window.SV_RETURN_UI === 'mobile' ? 'mobile' : 'desktop';
+
+      // Gunakan nilai yang sudah ditangkap doGet(e), bukan query browser.
+      // Parameter tetap bisa dipakai server walaupun URL HtmlService dialihkan.
+      var handoffCode = String(window.SV_ADMIN_HANDOFF || '');
+
+      // Kode handoff hanya berasal dari nilai yang disisipkan server-side.
+      // Halaman ini sama sekali tidak membaca query string browser.
+
+      if (!handoffCode) {
+        showAdminBootstrapError(
+          'Server tidak menerima kode handoff dari proses login. Pastikan WebApp.js dan AdminDashboardPage.html sudah diperbarui pada deployment yang sama.'
+        );
+        return;
+      }
+
+      if (!window.google || !google.script || !google.script.run) {
+        showAdminBootstrapError('Layanan Google Apps Script tidak tersedia. Muat ulang halaman dan coba kembali.');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function (result) {
+          if (!result || result.success !== true || !result.token) {
+            showAdminBootstrapError(
+              result && result.message
+                ? result.message
+                : 'Sesi admin tidak valid, kode handoff kedaluwarsa, atau kode sudah digunakan. Silakan login kembali.'
+            );
+            return;
+          }
+
+          currentAdmin = result;
+
+          if (typeof window.openFullAdminPortal !== 'function') {
+            showAdminBootstrapError('Komponen Dashboard Admin gagal diinisialisasi. Pastikan seluruh file modular Dashboard Admin sudah ditambahkan.');
+            return;
+          }
+
+          window.openFullAdminPortal(result);
+        })
+        .withFailureHandler(function (error) {
+          showAdminBootstrapError(
+            'Gagal memverifikasi sesi admin: ' +
+            (error && error.message ? error.message : String(error || 'Kesalahan tidak diketahui.'))
+          );
+        })
+        .consumeAdminDashboardHandoff(handoffCode);
+    }
+
+    // Bootstrap dipanggil setelah seluruh partial dashboard dimuat di bagian akhir body.
+  </script>
+</head>
+<body>
+  <!-- Form logout POST. Target _top mengembalikan browser ke halaman utama
+       sebagai navigasi top-level, bukan mengganti isi iframe dashboard. -->
+  <form id="sv-admin-logout-form" method="post" target="_top" style="display:none;">
+    <input type="hidden" name="svAction" value="adminLogout">
+    <input type="hidden" name="token" id="sv-admin-logout-token" value="">
+    <input type="hidden" name="returnUi" id="sv-admin-logout-return-ui" value="desktop">
+  </form>
+  <!-- Markup dan logika dashboard dimuat langsung dari partial masing-masing.
+       Ini menghindari partial bertingkat yang dapat menyebabkan fungsi global
+       dashboard tidak terdaftar pada halaman admin mandiri. -->
+  <?!= includeTemplate('AdminDashboardMarkup'); ?>
+
+  <!--
+    Setiap modul JavaScript dimuat dalam script terpisah.
+    Dengan demikian, kesalahan sintaks pada satu modul tambahan tidak mencegah
+    AdminDashboardCore mendaftarkan fungsi openFullAdminPortal.
+  -->
+  <script><?!= includeTemplate('AdminDashboardCore'); ?></script>
+  <script><?!= includeTemplate('AdminDashboardFeedback'); ?></script>
+  <script><?!= includeTemplate('AdminDashboardCharts'); ?></script>
+  <script><?!= includeTemplate('AdminDashboardInsights'); ?></script>
+  <!-- Modul Training dan History berupa JavaScript mentah.
+       Keduanya dimuat sebagai partial apa adanya, lalu fungsi History
+       diekspos eksplisit ke window untuk kompatibilitas antar-script. -->
+  <?!= include('AdminDashboardTraining'); ?>
+  <?!= include('AdminDashboardHistory'); ?>
+
+  <!-- Pengaman event tombol pelatihan setelah seluruh modul selesai dimuat. -->
+  <script>
+    (function ensureTrainingSubmitHandler() {
+      var button = document.getElementById('btn-submit-train-model');
+      if (!button || button.dataset.trainingHandlerBound === '1') return;
+      button.dataset.trainingHandlerBound = '1';
+      button.removeAttribute('onclick');
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        if (typeof window.submitTrainModelKB === 'function') {
+          window.submitTrainModelKB();
+          return;
+        }
+        var progress = document.getElementById('training-progress');
+        if (progress) {
+          progress.hidden = false;
+          progress.style.setProperty('display', 'block', 'important');
+          progress.setAttribute('data-status', 'failed');
+          var label = document.getElementById('training-progress-label');
+          var detail = document.getElementById('training-progress-detail');
+          var percent = document.getElementById('training-progress-percent');
+          if (label) label.textContent = 'Modul pelatihan belum termuat.';
+          if (detail) detail.textContent = 'Fungsi submitTrainModelKB tidak terdaftar. Modul AdminDashboardTraining.html tidak dieksekusi. Pastikan file bertipe HTML bernama AdminDashboardTraining dan gunakan deployment terbaru.';
+          if (percent) percent.textContent = '!';
+        } else {
+          alert('Modul pelatihan belum termuat. Pastikan file HTML bernama AdminDashboardTraining tersedia dan deployment terbaru sudah digunakan.');
+        }
+      });
+    })();
+  </script>
+
+  <div id="sv-admin-bootstrap-error" role="alert">
+    <div class="card">
+      <h2>Dashboard Admin SatuVokasi</h2>
+      <p id="sv-admin-bootstrap-message">Menyiapkan dashboard...</p>
+      <a id="sv-admin-back-link" href="#" onclick="returnToSatuVokasi(); return false;">Kembali ke SatuVokasi</a>
+    </div>
+  </div>
+
+  <!-- Bootstrap dijalankan setelah markup dan seluruh modul selesai dimuat. -->
+  <script>
+    (function startAdminDashboardBootstrap() {
+      if (typeof window.openFullAdminPortal !== 'function') {
+        showAdminBootstrapError(
+          'Komponen inti Dashboard Admin belum termuat. Pastikan file ' +
+          'AdminDashboardCore.html tersedia dan nama file sama persis.'
+        );
+        return;
+      }
+
+      if (typeof bootstrapAdminDashboard !== 'function') {
+        showAdminBootstrapError(
+          'Fungsi inisialisasi Dashboard Admin tidak tersedia. Periksa AdminDashboardPage.html.'
+        );
+        return;
+      }
+
+      bootstrapAdminDashboard();
+    })();
+  </script>
+</body>
+</html>

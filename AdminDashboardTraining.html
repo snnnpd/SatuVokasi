@@ -1,0 +1,334 @@
+<script>
+(function AdminDashboardTrainingModule() {
+function validateSupportLinksInput(raw) {
+    const tokens = String(raw || '').split(/[\s,;]+/).map(function(s) { return s.trim(); }).filter(Boolean);
+    if (tokens.length === 0) return '';
+
+    const schemeRegex = /^https?:\/\//i;
+    const domainRegex = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+([/?#]\S*)?$/i;
+    const urlRegex = /^https?:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#][^\s"'\x3c\x3e\x60\\]*)?$/i;
+
+    const bad = [];
+    const seen = {};
+    let count = 0;
+    tokens.forEach(function(t) {
+      let u = t.replace(/[.:!?]+$/, '');
+      if (!schemeRegex.test(u) && domainRegex.test(u)) u = 'https://' + u;
+      const ok = u.length <= 500 && urlRegex.test(u);
+      if (!ok) { bad.push(t); return; }
+      if (!seen[u]) { seen[u] = true; count++; }
+    });
+
+    if (bad.length > 0) {
+      return 'Tautan pendukung tidak valid: ' + bad.slice(0, 3).join(', ') + '. Gunakan alamat lengkap, misalnya https://contoh.com/halaman.';
+    }
+    if (count > 5) return 'Tautan pendukung maksimal 5 buah.';
+    return '';
+  }
+
+  // Progress pelatihan dibaca dari Script Cache. Sebelum server mengirimkan
+  // persentase tahap aktual, frontend menampilkan indikator bergerak agar
+  // admin langsung memperoleh feedback setelah tombol ditekan.
+  let trainingProgressPollTimer = null;
+
+  function updateTrainingProgress(progress) {
+    progress = progress || {};
+    const box = document.getElementById('training-progress');
+    const bar = document.getElementById('training-progress-bar');
+    const percent = document.getElementById('training-progress-percent');
+    const label = document.getElementById('training-progress-label');
+    const detail = document.getElementById('training-progress-detail');
+    const track = document.getElementById('training-progress-track');
+    if (!box || !bar || !percent || !label || !detail || !track) return;
+
+    const isIndeterminate = progress.indeterminate === true;
+    const value = Math.max(0, Math.min(100, Number(progress.percent) || 0));
+    // Paksa progress terlihat, termasuk bila aturan CSS halaman mengubah display.
+    box.hidden = false;
+    box.style.setProperty('display', 'block', 'important');
+    box.style.setProperty('visibility', 'visible', 'important');
+    box.style.setProperty('opacity', '1', 'important');
+    box.setAttribute('data-status', progress.status || 'running');
+    bar.classList.toggle('is-indeterminate', isIndeterminate);
+    bar.classList.toggle('is-failed', progress.status === 'failed');
+    bar.classList.toggle('is-complete', progress.status === 'completed');
+
+    if (isIndeterminate) {
+      bar.style.width = '36%';
+      percent.textContent = '...';
+      track.removeAttribute('aria-valuenow');
+      track.setAttribute('aria-valuetext', 'Pelatihan sedang diproses');
+    } else {
+      bar.style.width = value + '%';
+      percent.textContent = value + '%';
+      track.setAttribute('aria-valuenow', String(value));
+      track.setAttribute('aria-valuetext', value + '%');
+    }
+
+    label.textContent = progress.label || 'Memproses materi...';
+    detail.textContent = progress.detail || '';
+    if (progress.status === 'running' && box.dataset.progressShown !== '1') {
+      // Gulir satu kali saat proses baru dimulai, bukan pada setiap polling.
+      box.dataset.progressShown = '1';
+      window.requestAnimationFrame(function() {
+        try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      });
+    }
+  }
+
+  function stopTrainingProgressPolling() {
+    if (trainingProgressPollTimer) {
+      clearTimeout(trainingProgressPollTimer);
+      trainingProgressPollTimer = null;
+    }
+  }
+
+  function pollTrainingProgress(progressId) {
+    stopTrainingProgressPolling();
+
+    const poll = function() {
+      google.script.run
+        .withSuccessHandler(function(progress) {
+          if (progress && progress.code === 'SESSION_EXPIRED') {
+            stopTrainingProgressPolling();
+            handleSessionExpired(progress);
+            return;
+          }
+
+          if (progress && progress.success) {
+            updateTrainingProgress(progress);
+            if (progress.status === 'completed' || progress.status === 'failed') {
+              stopTrainingProgressPolling();
+              return;
+            }
+          } else {
+            // Jangan menghilangkan feedback apabila endpoint progress sementara
+            // belum dapat membaca cache. Permintaan utama tetap berjalan.
+            updateTrainingProgress({
+              indeterminate: true,
+              label: 'Pelatihan sedang berjalan...',
+              detail: 'Menunggu pembaruan tahapan dari server.',
+              status: 'running'
+            });
+          }
+          trainingProgressPollTimer = setTimeout(poll, 900);
+        })
+        .withFailureHandler(function() {
+          updateTrainingProgress({
+            indeterminate: true,
+            label: 'Pelatihan sedang berjalan...',
+            detail: 'Koneksi status sementara terganggu. Proses utama tetap berjalan.',
+            status: 'running'
+          });
+          trainingProgressPollTimer = setTimeout(poll, 1400);
+        })
+        .getAdminTrainingProgress(progressId, currentAdmin);
+    };
+
+    poll();
+  }
+
+  // Submit Form Latih Model AI.
+  // Bagian pilihan tampil di website sudah dihapus; materi baru disimpan untuk chatbot.
+  function submitTrainModelKB() {
+    const categoryInput = document.getElementById('train-kb-kategori');
+    const keywordsInput = document.getElementById('train-kb-keywords');
+    const questionInput = document.getElementById('train-kb-pertanyaan');
+    const answerInput = document.getElementById('train-kb-jawaban');
+    const fileInput = document.getElementById('train-kb-file');
+    const linksInput = document.getElementById('train-kb-links');
+    const btn = document.getElementById('btn-submit-train-model');
+
+    if (!categoryInput || !keywordsInput || !questionInput || !answerInput || !fileInput || !linksInput || !btn) {
+      alert('Form pelatihan belum termuat dengan lengkap. Muat ulang halaman admin, lalu coba kembali.');
+      return;
+    }
+    if (btn.disabled) return;
+
+    const cat = categoryInput.value;
+    const keys = keywordsInput.value.trim();
+    const tanya = questionInput.value.trim();
+    const jawab = answerInput.value.trim();
+    const linksValue = linksInput.value.trim();
+
+    if (!tanya || !jawab) {
+      alert('Rincian pertanyaan/topik dan jawaban resmi wajib diisi.');
+      return;
+    }
+
+    const linksError = validateSupportLinksInput(linksValue);
+    if (linksError) {
+      alert(linksError);
+      return;
+    }
+
+    if (!window.google || !google.script || !google.script.run) {
+      alert('Koneksi Google Apps Script tidak tersedia. Muat ulang halaman, lalu coba kembali.');
+      return;
+    }
+
+    const progressId = 'TRN_' + Date.now() + '_' + Math.random().toString(36).slice(2, 12);
+    const progressBox = document.getElementById('training-progress');
+    if (progressBox) delete progressBox.dataset.progressShown;
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.dataset.trainingState = 'running';
+    btn.innerText = 'Melatih Model & Menyimpan ke KB...';
+
+    // Tampilkan feedback secara sinkron sebelum request server dikirim.
+    // Ini memastikan admin langsung melihat indikator meskipun proses backend lama.
+    updateTrainingProgress({
+      indeterminate: true,
+      label: 'Mengirim materi ke server...',
+      detail: 'Materi sedang dikirim untuk divalidasi dan diproses. Jangan tutup halaman ini.',
+      status: 'running'
+    });
+
+    const finish = function(res) {
+      stopTrainingProgressPolling();
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.dataset.trainingState = (res && res.success) ? 'completed' : 'failed';
+      btn.innerText = 'Latih Model dengan Data Baru';
+
+      if (handleSessionExpired(res)) return;
+
+      if (res && res.success) {
+        updateTrainingProgress({
+          percent: 100,
+          label: 'Pelatihan selesai!',
+          detail: res.message || 'Materi berhasil disimpan ke Knowledge Base.',
+          status: 'completed'
+        });
+        alert(res.message || 'Materi berhasil disimpan ke Knowledge Base.');
+        // Perbarui cache daftar Riwayat Pelatihan dan statistik Dashboard setelah
+        // server mengonfirmasi bahwa KB dan record riwayat sudah berhasil ditulis.
+        if (typeof loadTrainingHistory === 'function') loadTrainingHistory();
+        if (typeof loadAdminDashboardAnalytics === 'function') loadAdminDashboardAnalytics();
+        keywordsInput.value = '';
+        questionInput.value = '';
+        answerInput.value = '';
+        linksInput.value = '';
+        fileInput.value = '';
+      } else {
+        updateTrainingProgress({
+          percent: 100,
+          label: 'Pelatihan gagal.',
+          detail: (res && res.message) || 'Materi tidak berhasil disimpan.',
+          status: 'failed'
+        });
+        alert((res && res.message) || 'Gagal menambahkan KB.');
+      }
+    };
+
+    const sendPayloadToBackend = function(filePayload) {
+      try {
+        google.script.run
+          .withSuccessHandler(finish)
+          .withFailureHandler(function(err) {
+            stopTrainingProgressPolling();
+            btn.disabled = false;
+            btn.removeAttribute('aria-busy');
+            btn.dataset.trainingState = 'failed';
+            btn.innerText = 'Latih Model dengan Data Baru';
+            const message = (err && err.message) || String(err || 'Kesalahan server.');
+            updateTrainingProgress({
+              percent: 100,
+              label: 'Pelatihan gagal.',
+              detail: message,
+              status: 'failed'
+            });
+            alert('Gagal menambahkan KB: ' + message);
+          })
+          .addNewKnowledgeItem(
+            cat, keys, tanya, jawab, filePayload, currentAdmin,
+            { links: linksValue, progressId: progressId }
+          );
+      } catch (err) {
+        stopTrainingProgressPolling();
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        btn.dataset.trainingState = 'failed';
+        btn.innerText = 'Latih Model dengan Data Baru';
+        const message = (err && err.message) || String(err || 'Kesalahan tidak diketahui.');
+        updateTrainingProgress({
+          percent: 100,
+          label: 'Pelatihan gagal.',
+          detail: message,
+          status: 'failed'
+        });
+        alert('Gagal mengirim materi: ' + message);
+      }
+    };
+
+    // Mulai polling setelah indikator tampil. Jika status backend belum tersedia,
+    // indikator tetap bergerak dalam mode indeterminate sampai request utama selesai.
+    pollTrainingProgress(progressId);
+
+    if (fileInput.files && fileInput.files[0]) {
+      const file = fileInput.files[0];
+      updateTrainingProgress({
+        indeterminate: true,
+        label: 'Membaca dokumen pendukung...',
+        detail: 'Menyiapkan file sebelum dikirim ke server.',
+        status: 'running'
+      });
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = String((e && e.target && e.target.result) || '');
+        const commaIndex = dataUrl.indexOf(',');
+        if (commaIndex < 0) {
+          stopTrainingProgressPolling();
+          btn.disabled = false;
+          btn.removeAttribute('aria-busy');
+          btn.dataset.trainingState = 'failed';
+          btn.innerText = 'Latih Model dengan Data Baru';
+          updateTrainingProgress({
+            percent: 100,
+            label: 'File gagal dibaca.',
+            detail: 'Format file tidak dapat diproses. Silakan pilih file lain.',
+            status: 'failed'
+          });
+          return;
+        }
+        sendPayloadToBackend({
+          name: file.name,
+          mimeType: file.type,
+          base64: dataUrl.slice(commaIndex + 1)
+        });
+      };
+      reader.onerror = function() {
+        stopTrainingProgressPolling();
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        btn.dataset.trainingState = 'failed';
+        btn.innerText = 'Latih Model dengan Data Baru';
+        updateTrainingProgress({
+          percent: 100,
+          label: 'File gagal dibaca.',
+          detail: 'Periksa kembali file yang dipilih, lalu coba lagi.',
+          status: 'failed'
+        });
+      };
+      reader.readAsDataURL(file);
+    } else {
+      sendPayloadToBackend(null);
+    }
+  }
+  // Ekspor handler yang dipakai oleh tombol dan modul lain pada Dashboard Admin.
+  window.validateSupportLinksInput = validateSupportLinksInput;
+  window.submitTrainModelKB = submitTrainModelKB;
+  window.SV_ADMIN_TRAINING_MODULE_LOADED = (typeof window.submitTrainModelKB === 'function');
+// Binding langsung sebagai pengaman: tidak bergantung pada inline onclick,
+  // yang dapat terlewat pada sebagian konteks HtmlService/sandbox.
+  (function bindTrainingSubmitButton() {
+    const button = document.getElementById('btn-submit-train-model');
+    if (!button || button.dataset.trainingHandlerBound === '1') return;
+    button.dataset.trainingHandlerBound = '1';
+    button.addEventListener('click', function(event) {
+      event.preventDefault();
+      submitTrainModelKB();
+    });
+  })();
+})();
+</script>

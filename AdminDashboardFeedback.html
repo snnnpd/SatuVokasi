@@ -1,0 +1,87 @@
+  // KPI kepuasan jawaban (👍 / 👎) dari tombol umpan balik di chat
+  function renderFeedbackKpi(fb) {
+    const valEl = document.getElementById('adm-kpi-feedback');
+    const subEl = document.getElementById('adm-kpi-feedback-sub');
+
+    if (!fb || (fb.up + fb.down) === 0 || fb.rate === null || fb.rate === undefined) {
+      valEl.innerText = '-';
+      valEl.style.color = '#071E3D';
+      subEl.innerText = 'Belum ada penilaian';
+      return;
+    }
+
+    valEl.innerText = fb.rate + '%';
+    valEl.style.color = fb.rate >= 80 ? '#059669' : (fb.rate >= 50 ? '#D97706' : '#E11D48');
+    subEl.innerText = fb.up + ' 👍  •  ' + fb.down + ' 👎  (2000 interaksi terakhir)';
+  }
+
+  // Tabel jawaban yang dinilai 👎: bahan untuk memperbaiki KB / variasi pertanyaan
+  function renderLowRatedTable(list) {
+    const tbody = document.getElementById('lowrated-table-body');
+    window.lowRatedCurrentList = list || [];
+
+    if (!list || list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#059669; font-weight:700; padding:20px;">Belum ada jawaban yang dinilai kurang membantu.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(function(item) {
+      let dt = { date: '-', time: '' };
+      if (typeof formatHistoryDateTime === 'function') {
+        dt = formatHistoryDateTime(item.timestampMs);
+      } else if (item.timestampMs) {
+        const d = new Date(item.timestampMs);
+        dt = {
+          date: d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }),
+          time: d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB'
+        };
+      }
+      const scoreText = (item.score === '' || item.score === null || item.score === undefined) ? '-' : String(item.score);
+      return `
+        <tr>
+          <td>
+            <div class="hist-date">${escapeHTML(dt.date)}</div>
+            <div class="hist-time">${escapeHTML(dt.time)}</div>
+          </td>
+          <td style="font-weight:600; color:#071E3D;">${escapeHTML(String(item.question || ''))}</td>
+          <td>${escapeHTML(String(item.kbQuestion || '-'))}</td>
+          <td><span class="cat-pill">${escapeHTML(String(item.mode || '-'))}</span><div class="hist-time">skor ${escapeHTML(scoreText)}</div></td>
+          <td><button type="button" class="btn-act-kb" title="Edit jawaban KB" onclick="openLowRatedEdit(${list.indexOf(item)})">🖊️ Edit</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openLowRatedEdit(index) {
+    const list = window.lowRatedCurrentList || [];
+    const item = list[index];
+    if (!item) return;
+    lowRatedEditItem = item;
+    document.getElementById('lr-edit-question').textContent = item.question || '-';
+    document.getElementById('lr-edit-kb-question').textContent = item.kbQuestion || '-';
+    document.getElementById('lr-edit-answer').value = item.kbAnswer || '';
+    document.getElementById('lowrated-edit-modal').style.display = 'flex';
+  }
+
+  function closeLowRatedEdit() {
+    document.getElementById('lowrated-edit-modal').style.display = 'none';
+    lowRatedEditItem = null;
+  }
+
+  function saveLowRatedEdit() {
+    if (!lowRatedEditItem) return;
+    const answer = document.getElementById('lr-edit-answer').value.trim();
+    if (!answer) return alert('Jawaban KB tidak boleh kosong.');
+    const btn = document.getElementById('btn-save-lowrated-edit');
+    btn.disabled = true; btn.textContent = 'Menyimpan dan memperbarui vektor...';
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false; btn.textContent = 'Simpan Perubahan ke KB';
+      if (handleSessionExpired(res)) { closeLowRatedEdit(); return; }
+      alert(res && res.message ? res.message : 'Selesai.');
+      if (res && res.success) { closeLowRatedEdit(); loadAdminDashboardAnalytics(); if (typeof loadTrainingHistory === 'function') loadTrainingHistory(); }
+    }).withFailureHandler(function(err) {
+      btn.disabled = false; btn.textContent = 'Simpan Perubahan ke KB';
+      alert('Gagal menyimpan: ' + (err && err.message ? err.message : err));
+    }).updateKnowledgeAnswerFromFeedback(lowRatedEditItem.kbQuestion, answer, adminToken(), lowRatedEditItem.interactionId);
+  }
+

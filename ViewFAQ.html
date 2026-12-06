@@ -1,0 +1,467 @@
+<style>
+  /* PENGUNCI LAYOUT KONTEN FAQ */
+  #view-faq {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    display: none;
+    flex-direction: column;
+    background-color: #F8FAFC;
+    overflow-x: hidden !important;
+    overflow-y: auto;
+    position: relative;
+    box-sizing: border-box !important;
+    padding: 16px 16px 100px 16px !important;
+    gap: 14px;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .faq-header-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .faq-main-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #071E3D;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .faq-sub-title {
+    font-size: 0.78rem;
+    color: #64748B;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .faq-search-wrapper {
+    display: flex;
+    align-items: center;
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 14px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    gap: 10px;
+    margin-top: 6px;
+    width: 100%;
+    box-sizing: border-box !important;
+  }
+
+  .faq-search-icon {
+    font-size: 0.95rem;
+    color: #64748B;
+    flex-shrink: 0;
+  }
+
+  .faq-search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.82rem;
+    color: #0F172A;
+    min-width: 0;
+  }
+
+  .faq-categories-scroll {
+    display: flex !important;
+    gap: 8px;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 4px 2px 8px 2px !important;
+    margin-top: 2px;
+    width: 100%;
+    box-sizing: border-box !important;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0 !important;
+  }
+
+  .faq-categories-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .faq-categories-scroll {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .faq-chip-btn {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #071E3D;
+    padding: 8px 14px !important;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    transition: all 0.15s ease-in-out;
+    flex-shrink: 0 !important;
+    height: 34px !important;
+    box-sizing: border-box !important;
+  }
+
+  .faq-chip-btn.active {
+    background: #C2185B !important;
+    color: #FFFFFF !important;
+    border-color: #C2185B !important;
+    box-shadow: 0 2px 6px rgba(194, 24, 91, 0.25);
+  }
+
+  .faq-list-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .faq-card-item {
+    background: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid #E2E8F0;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    width: 100%;
+    box-sizing: border-box !important;
+    transition: border-color 0.15s;
+  }
+
+  .faq-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    cursor: pointer;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .faq-tags-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .faq-tag-badge {
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
+  .tag-pink { background: #FCE7F3; color: #9D174D; }
+  .tag-blue { background: #DBEAFE; color: #1E40AF; }
+
+  .faq-question-text {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #071E3D;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .faq-chevron-icon {
+    color: #64748B;
+    transition: transform 0.2s;
+    margin-top: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .faq-card-item.expanded .faq-chevron-icon {
+    transform: rotate(180deg);
+    color: #C2185B;
+  }
+
+  .faq-answer-box {
+    display: none;
+    background: #EEF2FF;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: #1E293B;
+    line-height: 1.55;
+    border-left: 3px solid #071E3D;
+  }
+
+  .faq-card-item.expanded .faq-answer-box {
+    display: block;
+  }
+
+  .faq-help-banner {
+    background: linear-gradient(135deg, #071E3D 0%, #0F2D4A 100%);
+    border-radius: 16px;
+    padding: 16px;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+    width: 100%;
+    box-sizing: border-box !important;
+  }
+
+  .faq-help-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .faq-help-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .faq-help-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+
+  .faq-help-desc {
+    font-size: 0.75rem;
+    opacity: 0.9;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .faq-help-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .btn-faq-action {
+    border: none;
+    padding: 9px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+
+  .btn-tanya-edubot { background: #C2185B; color: #FFFFFF; }
+  .btn-halo-admisi { background: #FFFFFF; color: #071E3D; }
+</style>
+
+<div class="view-section" id="view-faq">
+  
+  <!-- Header FAQ & Search Input -->
+  <div class="faq-header-block">
+    <h2 class="faq-main-title">Pusat Tanya Jawab (FAQ)</h2>
+    <p class="faq-sub-title">Jawaban resmi seputar perkuliahan dan administrasi Sekolah Vokasi IPB University</p>
+    
+    <div class="faq-search-wrapper">
+      <span class="faq-search-icon">🔍</span>
+      <input type="text" class="faq-search-input" id="faq-search-field" placeholder="Cari pertanyaan, SIMAK, MBKM, dispensasi..." oninput="filterFaqData()">
+    </div>
+  </div>
+
+  <!-- Filter Chips Kategori (Poin 10: Sinkron dengan Kategori di Beranda) -->
+  <div class="faq-categories-scroll">
+    <button type="button" class="faq-chip-btn active" data-cat="semua" onclick="filterFaqCategory('semua', this)">
+      <span>⊞</span> Semua
+    </button>
+    <button type="button" class="faq-chip-btn" data-cat="akademik" onclick="filterFaqCategory('akademik', this)">
+      <span>🎓</span> Akademik
+    </button>
+    <button type="button" class="faq-chip-btn" data-cat="krs" onclick="filterFaqCategory('krs', this)">
+      <span>☑️</span> KRS & SIMAK
+    </button>
+    <button type="button" class="faq-chip-btn" data-cat="ukt" onclick="filterFaqCategory('ukt', this)">
+      <span>💳</span> UKT & Dispensasi
+    </button>
+    <button type="button" class="faq-chip-btn" data-cat="perkuliahan" onclick="filterFaqCategory('perkuliahan', this)">
+      <span>📅</span> Perkuliahan
+    </button>
+    <button type="button" class="faq-chip-btn" data-cat="mbkm" onclick="filterFaqCategory('mbkm', this)">
+      <span>💼</span> Magang MBKM
+    </button>
+  </div>
+
+  <!-- FAQ Accordion List Container (Poin 7: Tanda Panah Dropdown V) -->
+  <div class="faq-list-wrapper" id="faq-list-container">
+    
+    <!-- Item 1 -->
+    <div class="faq-card-item" data-category="mbkm" data-keywords="magang ssk konversi d4">
+      <div class="faq-card-header" onclick="toggleFaqAccordion(this)">
+        <div>
+          <div class="faq-tags-group">
+            <span class="faq-tag-badge tag-pink">Magang Industri</span>
+            <span class="faq-tag-badge tag-blue">Magang</span>
+          </div>
+          <h3 class="faq-question-text">Berapa SKS yang dapat dikonversikan dari program Magang Industri MBKM?</h3>
+        </div>
+        <span class="faq-chevron-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </span>
+      </div>
+      <div class="faq-answer-box">
+         Magang bersertifikat di industri mitra BUMN / Multinasional dapat dikonversi <b>16-24 SKS per semester</b>, mencakup Pembekalan, Ujian Kompetensi, Proposal, Laporan, serta Penilaian Tugas Akhir oleh Dosen Pembimbing Lapangan.
+      </div>
+    </div>
+
+    <!-- Item 2 -->
+    <div class="faq-card-item" data-category="perkuliahan" data-keywords="lms jadwal kuliah">
+      <div class="faq-card-header" onclick="toggleFaqAccordion(this)">
+        <div>
+          <div class="faq-tags-group">
+            <span class="faq-tag-badge tag-pink">LMS SV</span>
+            <span class="faq-tag-badge tag-blue">Perkuliahan</span>
+          </div>
+          <h3 class="faq-question-text">Bagaimana cara melihat jadwal kuliah?</h3>
+        </div>
+        <span class="faq-chevron-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </span>
+      </div>
+      <div class="faq-answer-box">
+        Jadwal kuliah resmi dapat diakses melalui aplikasi IPB Mobile atau portal LMS Sekolah Vokasi pada menu Jadwal Perkuliahan Mahasiswa.
+      </div>
+    </div>
+
+    <!-- Item 3 -->
+    <div class="faq-card-item" data-category="akademik" data-keywords="presensi uas minimal syarat 80%">
+      <div class="faq-card-header" onclick="toggleFaqAccordion(this)">
+        <div>
+          <div class="faq-tags-group">
+            <span class="faq-tag-badge tag-pink">Syarat Ujian</span>
+            <span class="faq-tag-badge tag-blue">Presensi</span>
+          </div>
+          <h3 class="faq-question-text">Berapa batas minimal presensi kehadiran untuk dapat mengikuti UAS?</h3>
+        </div>
+        <span class="faq-chevron-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </span>
+      </div>
+      <div class="faq-answer-box">
+        Batas minimal presensi kehadiran mahasiswa untuk mengikuti Ujian Akhir Semester (UAS) adalah <b>80%</b> dari total tatap muka dan sesi praktik lapangan sebesar <b> 100%</b> . Ketidakhadiran berizin (surat sakit resmi dokter/ tugas institusi)
+      </div>
+    </div>
+
+    <!-- Item 4 -->
+    <div class="faq-card-item" data-category="ukt" data-keywords="ukt perpanjangan dispensasi cicilan">
+      <div class="faq-card-header" onclick="toggleFaqAccordion(this)">
+        <div>
+          <div class="faq-tags-group">
+            <span class="faq-tag-badge tag-pink">UKT & Dispensasi</span>
+            <span class="faq-tag-badge tag-blue">SIMAK</span>
+          </div>
+          <h3 class="faq-question-text">Apakah bisa mengajukan perpanjangan pembayaran atau dispensasi UKT?</h3>
+        </div>
+        <span class="faq-chevron-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </span>
+      </div>
+      <div class="faq-answer-box">
+        Pengajuan perpanjangan atau cicilan UKT dapat dilakukan melalui portal Helpcenter sebelum batas akhir pembayaran kalender akademik.
+      </div>
+    </div>
+
+    <!-- Item 5 -->
+    <div class="faq-card-item" data-category="krs" data-keywords="krs kelas paralel penuh kuota">
+      <div class="faq-card-header" onclick="toggleFaqAccordion(this)">
+        <div>
+          <div class="faq-tags-group">
+            <span class="faq-tag-badge tag-pink">SIMAK</span>
+            <span class="faq-tag-badge tag-blue">Kartu Rencana Studi</span>
+          </div>
+          <h3 class="faq-question-text">Apa yang harus dilakukan jika kuota kelas paralel penuh saat pengisian KRS online?</h3>
+        </div>
+        <span class="faq-chevron-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </span>
+      </div>
+      <div class="faq-answer-box">
+        Silakan laporkan ke Komisi Pendidikan Program Studi atau Loket Layanan Akademik untuk pembukaan kapasitas tambahan paralel.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Help Banner -->
+  <div class="faq-help-banner">
+    <div class="faq-help-header">
+      <div class="faq-help-icon">🎧</div>
+      <div class="faq-help-title">Belum menemukan jawaban?</div>
+    </div>
+    <p class="faq-help-desc">
+      Tanyakan langsung ke asisten cerdas EduBot atau hubungi Halo Admisi IPB untuk bantuan administratif.
+    </p>
+    <div class="faq-help-buttons">
+      <button type="button" class="btn-faq-action btn-tanya-edubot" onclick="switchTab('chat')">
+        🤖 Tanya EduBot
+      </button>
+      <a href="https://helpcenter.ipb.ac.id" target="_blank" class="btn-faq-action btn-halo-admisi">
+        ❓ Halo Admisi
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggleFaqAccordion(headerElement) {
+    const cardItem = headerElement.closest('.faq-card-item');
+    cardItem.classList.toggle('expanded');
+  }
+
+  function filterFaqCategory(category, chipBtn) {
+    document.querySelectorAll('.faq-chip-btn').forEach(btn => btn.classList.remove('active'));
+    if (chipBtn) chipBtn.classList.add('active');
+
+    const cards = document.querySelectorAll('.faq-card-item');
+    cards.forEach(card => {
+      const cardCategory = card.getAttribute('data-category');
+      if (category === 'semua' || cardCategory === category) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  function filterFaqData() {
+    const inputVal = document.getElementById('faq-search-field').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.faq-card-item');
+
+    cards.forEach(card => {
+      const questionText = card.querySelector('.faq-question-text').innerText.toLowerCase();
+      const keywordsText = card.getAttribute('data-keywords') || '';
+      
+      if (questionText.includes(inputVal) || keywordsText.includes(inputVal)) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+</script>

@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Google Apps Script credentials
+.clasprc.json
+.clasp.json
+
+# Private credentials
+credentials.json
+service-account.json
+secrets/
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/

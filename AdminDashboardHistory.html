@@ -1,0 +1,488 @@
+<script>
+  // Penanda diagnostik: membuktikan bahwa partial History mulai dieksekusi.
+  window.__SV_HISTORY_MODULE_STARTED__ = true;
+
+  // ==========================================================================
+  // HALAMAN RIWAYAT PELATIHAN: DAFTAR, URUTAN, FILTER
+  // ==========================================================================
+  function formatHistoryDateTime(ms) {
+    if (!ms) return { date: '-', time: '' };
+    const d = new Date(ms);
+    const date = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
+    const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+    return { date: date, time: time + ' WIB' };
+  }
+
+  function loadTrainingHistory() {
+    const tbody = document.getElementById('history-table-body');
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748B; padding:20px;">Memuat data...</td></tr>`;
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (handleSessionExpired(res)) { tbody.innerHTML = ''; return; }
+        if (!res || !res.success) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#E11D48; font-weight:700; padding:20px;">Gagal memuat riwayat pelatihan: ${escapeHTML(String(res && res.message ? res.message : 'tidak diketahui'))}</td></tr>`;
+          return;
+        }
+        historyRecordsCache = res.records || [];
+        refreshHistoryCategoryOptions();
+        applyHistoryView();
+      })
+      .withFailureHandler(function(err) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#E11D48; font-weight:700; padding:20px;">Gagal memuat riwayat pelatihan: ${escapeHTML(String(err && err.message ? err.message : err))}</td></tr>`;
+      })
+      .getTrainingHistory(adminToken());
+  }
+
+  // Daftarkan fungsi pemuatan segera setelah definisinya selesai.
+  // Dengan demikian, kegagalan pada bagian tambahan modul tidak
+  // mencegah AdminDashboardCore mengakses fungsi utama riwayat.
+  window.loadTrainingHistory = loadTrainingHistory;
+  window.__SV_HISTORY_MODULE_REGISTERED__ = (typeof window.loadTrainingHistory === 'function');
+
+  // Opsi filter = 5 kategori standar + kategori lain yang ada pada record (mis. data lama)
+  function refreshHistoryCategoryOptions() {
+    const select = document.getElementById('history-filter-category');
+    const current = select.value;
+    const cats = HISTORY_BASE_CATEGORIES.slice();
+    historyRecordsCache.forEach(function(r) {
+      if (r.category && cats.indexOf(r.category) === -1) cats.push(r.category);
+    });
+
+    select.innerHTML = '';
+    const optAll = document.createElement('option');
+    optAll.value = '';
+    optAll.textContent = 'Semua kategori';
+    select.appendChild(optAll);
+    cats.forEach(function(c) {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      select.appendChild(opt);
+    });
+    select.value = cats.indexOf(current) !== -1 ? current : '';
+  }
+
+  function applyHistoryView() {
+    const sortDir = document.getElementById('history-sort').value;
+    const cat = document.getElementById('history-filter-category').value;
+    const searchInput = document.getElementById('history-search-question');
+    const keyword = String(searchInput ? searchInput.value : '').trim().toLocaleLowerCase('id-ID');
+
+    let list = historyRecordsCache.slice();
+    if (cat) list = list.filter(function(r) { return r.category === cat; });
+    if (keyword) {
+      list = list.filter(function(r) {
+        return String(r.question || '').toLocaleLowerCase('id-ID').includes(keyword);
+      });
+    }
+    list.sort(function(a, b) {
+      return sortDir === 'asc' ? (a.timestampMs - b.timestampMs) : (b.timestampMs - a.timestampMs);
+    });
+
+    historyDisplayed = list;
+    const hasFilter = !!cat || !!keyword;
+    document.getElementById('history-count').innerText =
+      (hasFilter ? list.length + ' dari ' + historyRecordsCache.length : list.length) + ' record';
+    renderHistoryTable(list);
+  }
+
+  function renderHistoryTable(list) {
+    const tbody = document.getElementById('history-table-body');
+
+    if (!list || list.length === 0) {
+      const msg = historyRecordsCache.length === 0
+        ? 'Belum ada riwayat pelatihan model AI.'
+        : 'Tidak ada record pelatihan untuk kategori yang dipilih.';
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748B; font-weight:600; padding:20px;">${msg}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(function(rec, idx) {
+      const dt = formatHistoryDateTime(rec.timestampMs);
+      const fileChip = rec.fileUrl
+        ? `<div><span class="file-chip">📎 ${escapeHTML(String(rec.fileName || 'Dokumen terlampir'))}</span></div>`
+        : '';
+      const linkCount = (rec.links && rec.links.length) ? rec.links.length : 0;
+      const linkChip = linkCount > 0
+        ? `<div><span class="file-chip">🔗 ${linkCount} tautan</span></div>`
+        : '';
+      return `
+        <tr>
+          <td>
+            <div class="hist-date">${escapeHTML(dt.date)}</div>
+            <div class="hist-time">${escapeHTML(dt.time)}</div>
+          </td>
+          <td><span class="cat-pill">${escapeHTML(String(rec.category || '-'))}</span></td>
+          <td style="font-weight:600; color:#071E3D;">
+            ${escapeHTML(String(rec.question || ''))}
+            ${fileChip}
+            ${linkChip}
+          </td>
+          <td>
+            <div class="action-row history-actions">
+              <div class="action-btn-group">
+                <button type="button" class="btn-act-direct" onclick="openHistoryView(${idx})">👁️ Lihat</button>
+                <button type="button" class="btn-act-kb" onclick="openHistoryEdit(${idx})">🖊️ Edit</button>
+              </div>
+              <button type="button" class="btn-act-delete" title="Hapus record pelatihan ini" onclick="openHistoryDelete(${idx})">
+                <span class="del-icon">🗑️</span>
+                <span>Hapus</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Menampilkan tautan dokumen dengan aman (tanpa menyisipkan teks ke atribut HTML)
+  function fillDocumentBox(boxEl, rec, emptyText) {
+    boxEl.textContent = '';
+    if (rec.fileUrl && /^https?:\/\//i.test(rec.fileUrl)) {
+      const a = document.createElement('a');
+      a.href = rec.fileUrl;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.className = 'hist-doc-link';
+      a.textContent = '📎 ' + (rec.fileName || 'Buka dokumen');
+      boxEl.appendChild(a);
+    } else {
+      boxEl.textContent = emptyText;
+    }
+  }
+
+  // Menampilkan daftar tautan pendukung dengan aman (setiap tautan satu baris, hanya http/https)
+  function fillLinksBox(boxEl, links, emptyText) {
+    boxEl.textContent = '';
+    const valid = (links || []).filter(function(u) { return /^https?:\/\//i.test(u); });
+    if (valid.length === 0) {
+      boxEl.textContent = emptyText;
+      return;
+    }
+    valid.forEach(function(u) {
+      const a = document.createElement('a');
+      a.href = u;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.className = 'hist-doc-link';
+      a.style.display = 'block';
+      a.textContent = '🔗 ' + u;
+      boxEl.appendChild(a);
+    });
+  }
+
+  // ---- LIHAT ----
+  function openHistoryView(idx) {
+    const rec = historyDisplayed[idx];
+    if (!rec) return;
+
+    const dt = formatHistoryDateTime(rec.timestampMs);
+    document.getElementById('hv-datetime').textContent = dt.date + ', ' + dt.time;
+    document.getElementById('hv-category').textContent = rec.category || '-';
+    document.getElementById('hv-admin').textContent =
+      (rec.adminName || '-') + (rec.role ? ' (' + rec.role + ')' : '');
+    document.getElementById('hv-keywords').textContent = rec.keywords || '-';
+    document.getElementById('hv-question').textContent = rec.question || '-';
+    document.getElementById('hv-answer').textContent = rec.answer || '-';
+    fillDocumentBox(document.getElementById('hv-doc'), rec, 'Tidak ada dokumen terlampir');
+    fillLinksBox(document.getElementById('hv-links'), rec.links, 'Tidak ada tautan pendukung');
+
+    document.getElementById('history-view-modal').style.display = 'flex';
+  }
+
+  function closeHistoryViewModal() {
+    document.getElementById('history-view-modal').style.display = 'none';
+  }
+
+  // ---- EDIT ----
+  function openHistoryEdit(idx) {
+    const rec = historyDisplayed[idx];
+    if (!rec) return;
+    historyEditRecord = rec;
+
+    const dt = formatHistoryDateTime(rec.timestampMs);
+    document.getElementById('he-datetime').value = dt.date + ', ' + dt.time;
+
+    const select = document.getElementById('he-category');
+    select.innerHTML = '';
+    const cats = HISTORY_BASE_CATEGORIES.slice();
+    if (rec.category && cats.indexOf(rec.category) === -1) cats.push(rec.category);
+    cats.forEach(function(c) {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      select.appendChild(opt);
+    });
+    select.value = rec.category || cats[0];
+
+    document.getElementById('he-keywords').value = rec.keywords || '';
+    document.getElementById('he-question').value = rec.question || '';
+    document.getElementById('he-answer').value = rec.answer || '';
+
+    fillDocumentBox(document.getElementById('he-doc-current'), rec, 'Tidak ada dokumen terlampir');
+    document.getElementById('he-remove-wrap').style.display = rec.fileUrl ? 'flex' : 'none';
+    document.getElementById('he-remove-file').checked = false;
+    document.getElementById('he-file').value = '';
+    document.getElementById('he-links').value = (rec.links || []).join(' ');
+
+    // Reset status setiap kali modal dibuka kembali.
+    const saveButton = document.getElementById('btn-save-history-edit');
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.removeAttribute('aria-busy');
+      saveButton.textContent = 'Simpan Perubahan';
+    }
+
+    document.getElementById('history-edit-modal').style.display = 'flex';
+  }
+
+  function closeHistoryEditModal() {
+    document.getElementById('history-edit-modal').style.display = 'none';
+    historyEditRecord = null;
+  }
+
+  function validateHistoryLinksInput(raw) {
+    if (typeof window.validateSupportLinksInput === 'function') {
+      return window.validateSupportLinksInput(raw);
+    }
+    const tokens = String(raw || '').split(/[\s,;]+/).map(function(s) { return s.trim(); }).filter(Boolean);
+    if (tokens.length === 0) return '';
+
+    const schemeRegex = /^https?:\/\//i;
+    const domainRegex = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+([/?#]\S*)?$/i;
+    const urlRegex = /^https?:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#][^\s"'\x3c\x3e\x60\\]*)?$/i;
+
+    const bad = [];
+    const seen = {};
+    let count = 0;
+    tokens.forEach(function(t) {
+      let u = t.replace(/[.:!?]+$/, '');
+      if (!schemeRegex.test(u) && domainRegex.test(u)) u = 'https://' + u;
+      const ok = u.length <= 500 && urlRegex.test(u);
+      if (!ok) { bad.push(t); return; }
+      if (!seen[u]) { seen[u] = true; count++; }
+    });
+
+    if (bad.length > 0) {
+      return 'Tautan pendukung tidak valid: ' + bad.slice(0, 3).join(', ') + '. Gunakan alamat lengkap, misalnya https://contoh.com/halaman.';
+    }
+    if (count > 5) return 'Tautan pendukung maksimal 5 buah.';
+    return '';
+  }
+
+  function saveHistoryEdit() {
+    const rec = historyEditRecord;
+    if (!rec) return closeHistoryEditModal();
+
+    const btn = document.getElementById('btn-save-history-edit');
+    // Mencegah pengiriman ganda.
+    if (!btn || btn.disabled) return;
+
+    const originalButtonText = 'Simpan Perubahan';
+    let completed = false;
+    const resetButton = function() {
+      if (completed) return;
+      completed = true;
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.textContent = originalButtonText;
+    };
+
+    try {
+      const category = document.getElementById('he-category').value;
+      const keywords = document.getElementById('he-keywords').value.trim();
+      const question = document.getElementById('he-question').value.trim();
+      const answer = document.getElementById('he-answer').value.trim();
+      const removeFile = document.getElementById('he-remove-file').checked;
+      const fileInput = document.getElementById('he-file');
+      const linksValue = document.getElementById('he-links').value.trim();
+
+      if (!question || !answer) {
+        return alert('Rincian pertanyaan/topik dan jawaban resmi wajib diisi.');
+      }
+
+      const linksError = validateHistoryLinksInput(linksValue);
+      if (linksError) return alert(linksError);
+
+      if (!window.google || !google.script || !google.script.run) {
+        return alert('Koneksi Google Apps Script tidak tersedia. Muat ulang halaman, lalu coba kembali.');
+      }
+
+      // Ubah status tombol secara sinkron saat handler klik dijalankan.
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      btn.textContent = 'Menyimpan perubahan...';
+
+      const sendUpdate = function(filePayload) {
+        try {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              resetButton();
+              if (handleSessionExpired(res)) { closeHistoryEditModal(); return; }
+              if (!res) {
+                alert('Server tidak mengembalikan hasil penyimpanan. Silakan coba kembali.');
+                return;
+              }
+
+              alert(res.message || (res.success
+                ? 'Record berhasil diperbarui.'
+                : 'Perubahan belum berhasil disimpan.'));
+
+              if (res.success) {
+                closeHistoryEditModal();
+                loadTrainingHistory();
+                if (typeof loadAdminDashboardAnalytics === 'function') {
+                  loadAdminDashboardAnalytics();
+                }
+              }
+            })
+            .withFailureHandler(function(err) {
+              resetButton();
+              alert('Gagal menyimpan perubahan: ' +
+                (err && err.message ? err.message : err));
+            })
+            .updateTrainingRecord(rec.recordId, {
+              category: category,
+              keywords: keywords,
+              question: question,
+              answer: answer,
+              removeFile: removeFile,
+              links: linksValue
+            }, filePayload, adminToken());
+        } catch (err) {
+          resetButton();
+          alert('Gagal mengirim perubahan: ' +
+            (err && err.message ? err.message : err));
+        }
+      };
+
+      const beginSave = function() {
+        try {
+          if (fileInput.files && fileInput.files[0]) {
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+              const dataUrl = String((e && e.target && e.target.result) || '');
+              const commaIndex = dataUrl.indexOf(',');
+              if (commaIndex < 0) {
+                resetButton();
+                alert('Format file tidak dapat diproses. Silakan pilih file lain.');
+                return;
+              }
+              sendUpdate({
+                name: file.name,
+                mimeType: file.type,
+                base64: dataUrl.slice(commaIndex + 1)
+              });
+            };
+
+            reader.onerror = function() {
+              resetButton();
+              alert('File tidak dapat dibaca. Silakan pilih ulang dokumen yang akan diunggah.');
+            };
+
+            reader.readAsDataURL(file);
+          } else {
+            sendUpdate(null);
+          }
+        } catch (err) {
+          resetButton();
+          alert('Gagal memproses perubahan: ' +
+            (err && err.message ? err.message : err));
+        }
+      };
+
+      // Beri jeda singkat agar browser sempat merender label "Menyimpan perubahan..."
+      // sebelum membaca file atau mengirim permintaan ke server.
+      window.setTimeout(beginSave, 16);
+    } catch (err) {
+      resetButton();
+      alert('Terjadi kesalahan saat memproses perubahan: ' +
+        (err && err.message ? err.message : err));
+    }
+  }
+
+  // ---- HAPUS ----
+  function openHistoryDelete(idx) {
+    const rec = historyDisplayed[idx];
+    if (!rec) return;
+    historyDeleteRecord = rec;
+    document.getElementById('hd-question-text').textContent = rec.question || '';
+    document.getElementById('history-delete-modal').style.display = 'flex';
+  }
+
+  function closeHistoryDeleteModal() {
+    document.getElementById('history-delete-modal').style.display = 'none';
+    historyDeleteRecord = null;
+  }
+
+  function confirmDeleteHistory() {
+    const rec = historyDeleteRecord;
+    if (!rec) return closeHistoryDeleteModal();
+
+    const btnConfirm = document.getElementById('btn-history-delete-confirm');
+    const btnCancel = document.getElementById('btn-history-delete-cancel');
+    if (!btnConfirm || btnConfirm.disabled) return;
+    btnConfirm.disabled = true;
+    btnCancel.disabled = true;
+    btnConfirm.innerText = 'Menghapus...';
+
+    const resetButtons = function() {
+      btnConfirm.disabled = false;
+      btnCancel.disabled = false;
+      btnConfirm.innerText = 'Ya, Hapus';
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        resetButtons();
+        if (handleSessionExpired(res)) { closeHistoryDeleteModal(); return; }
+        alert(res && res.message ? res.message : 'Selesai.');
+        // Tutup modal & muat ulang daftar agar tampilan sinkron dengan sheet
+        closeHistoryDeleteModal();
+        loadTrainingHistory();
+        if (typeof loadAdminDashboardAnalytics === 'function') {
+          loadAdminDashboardAnalytics();
+        }
+      })
+      .withFailureHandler(function(err) {
+        resetButtons();
+        alert('Gagal menghapus record pelatihan: ' + (err && err.message ? err.message : err));
+      })
+      .deleteTrainingRecord(rec.recordId, adminToken());
+  }
+
+
+  // Pengaman tombol Simpan pada modal Edit Riwayat Pelatihan.
+  // Listener fase capture memanggil fungsi dalam modul ini secara langsung,
+  // sehingga tidak bergantung pada inline onclick di dalam HtmlService.
+  window.saveHistoryEdit = saveHistoryEdit;
+
+  (function bindHistoryEditSaveButton() {
+    if (document.documentElement.dataset.svHistorySaveBound === '1') return;
+    document.documentElement.dataset.svHistorySaveBound = '1';
+
+    document.addEventListener('click', function(event) {
+      var target = event.target;
+      if (target && target.nodeType === 3) target = target.parentElement;
+      var button = target && target.closest
+        ? target.closest('#btn-save-history-edit')
+        : null;
+
+      if (!button) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === 'function') {
+        event.stopImmediatePropagation();
+      }
+
+      saveHistoryEdit();
+    }, true);
+  })();
+
+  // Penanda akhir untuk membantu diagnosis inisialisasi partial.
+  window.__SV_HISTORY_MODULE_COMPLETED__ = true;
+</script>

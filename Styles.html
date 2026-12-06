@@ -1,0 +1,353 @@
+<style>
+  :root {
+    --ipb-navy-dark: #071E3D;
+    --ipb-navy-main: #0A2540;
+    --ipb-navy-card: #0F2D4A;
+    --ipb-magenta: #C2185B;
+    --ipb-magenta-hover: #A01248;
+    --bg-app: #F5F7FA;
+    --card-white: #FFFFFF;
+    --text-primary: #1E293B;
+    --text-secondary: #64748B;
+    --border-light: #E2E8F0;
+    --red-badge: #E11D48;
+    --green-wa: #059669;
+  }
+
+  /* ==========================================================================
+     RESET GLOBAL & HAPUS SEMUA SCROLLBAR (TETAP SCROLLABLE ATAS-BAWAH)
+     ========================================================================== */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  ::-webkit-scrollbar {
+    display: none !important;
+    width: 0px !important;
+    height: 0px !important;
+    background: transparent !important;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-thumb,
+  ::-webkit-scrollbar-button,
+  ::-webkit-scrollbar-corner {
+    display: none !important;
+    width: 0px !important;
+    height: 0px !important;
+    background: transparent !important;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #E2E8F0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  html::-webkit-scrollbar, body::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* App Shell - Orientasi Mobile & Jarak Presisi */
+  .app-layout {
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-app);
+    box-shadow: 0 0 20px rgba(0,0,0,0.08);
+    position: relative;
+    overflow: hidden !important;
+    margin: 0 auto;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .app-layout::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* Header App */
+  .app-header {
+    width: 100%;
+    max-width: 480px;
+    height: 60px;
+    background-color: var(--card-white);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-light);
+    flex-shrink: 0;
+    z-index: 100;
+    box-sizing: border-box;
+  }
+  .header-brand { display: flex; align-items: center; }
+  .header-logo-brand { height: 38px; width: auto; max-width: 220px; object-fit: contain; display: block; }
+  .header-logo-ipb { height: 32px; width: auto; }
+  .header-divider { width: 1px; height: 24px; background-color: #CBD5E1; }
+  .header-sv-text { font-size: 0.75rem; color: var(--ipb-magenta); line-height: 1.1; }
+  .btn-user-profile { width: 36px; height: 36px; border-radius: 50%; background: var(--ipb-navy-main); color: #FFF; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+  /* Main Layout Shell */
+  .main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden !important;
+    background: var(--bg-app);
+    width: 100%;
+    min-height: 0;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .main-wrapper::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .content-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-height: 0;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .content-container::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .view-section {
+    width: calc(100% + 24px) !important;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    padding-top: 16px;
+    padding-left: 16px;
+    padding-right: 40px;
+    padding-bottom: 24px;
+    gap: 16px;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .view-section::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* Bottom Navigation Bar */
+  .bottom-nav {
+    width: 100%;
+    max-width: 480px;
+    height: 62px;
+    background-color: var(--card-white);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 1px solid var(--border-light);
+    flex-shrink: 0;
+    z-index: 100;
+    padding: 0 16px;
+    box-sizing: border-box;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .bottom-nav::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .nav-item { display: flex; flex-direction: column; align-items: center; color: #94A3B8; text-decoration: none; font-size: 0.7rem; font-weight: 500; cursor: pointer; gap: 2px; }
+  .nav-item.active { color: var(--ipb-magenta); font-weight: 700; }
+  .nav-svg { width: 22px; height: 22px; }
+
+  /* Component 1: Greeting & Search Bar */
+  .home-greeting-box { display: flex; flex-direction: column; gap: 4px; }
+  .user-greeting-title { font-size: 1.25rem; font-weight: 700; color: var(--ipb-navy-dark); }
+  .user-greeting-sub { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px; }
+  .search-input-wrapper { display: flex; align-items: center; background: var(--card-white); border-radius: 12px; padding: 6px 10px; border: 1px solid var(--border-light); box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+  .search-icon-box { margin-right: 8px; font-size: 0.9rem; }
+  .home-search-input { flex: 1; border: none; outline: none; font-size: 0.82rem; background: transparent; }
+
+  .trending-section { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .trending-label { font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); }
+  .trending-chips-container { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none !important; -ms-overflow-style: none !important; }
+  .trending-chips-container::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+  .trending-chip { background: var(--card-white); border: 1px solid var(--border-light); padding: 5px 12px; border-radius: 16px; font-size: 0.72rem; font-weight: 600; color: var(--text-primary); cursor: pointer; white-space: nowrap; }
+
+  /* Component 2: Hero Banner EduBot AI */
+  /* Banner EduBot: latar terang & teks gelap, sama seperti kartu Portal Layanan Akademik */
+  .edubot-hero-card { background: var(--card-white); border: 1px solid var(--border-light); border-radius: 16px; padding: 16px; color: var(--ipb-navy-dark); display: flex; flex-direction: column; gap: 12px; }
+  .badge-resmi { align-self: flex-start; background: #FCE7F3; border: 1px solid #FBCFE8; border-radius: 12px; padding: 3px 10px; font-size: 0.65rem; font-weight: 700; color: #9D174D; }
+  .hero-content-row { display: flex; gap: 12px; align-items: flex-start; }
+  .hero-bot-icon { width: 44px; height: 44px; background: #EEF2FF; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+  .hero-title { font-size: 1.05rem; font-weight: 700; color: var(--ipb-navy-dark); }
+  .hero-desc { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45; margin-top: 2px; }
+  .btn-start-chat-hero { background: var(--ipb-magenta); color: #FFF; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .btn-start-chat-hero:hover { background: var(--ipb-magenta-hover); }
+
+  /* Component 3: Portal Layanan Akademik Grid */
+  .section-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .section-title { font-size: 0.98rem; font-weight: 700; color: var(--ipb-navy-dark); }
+  .section-badge-red { font-size: 0.68rem; font-weight: 800; color: var(--red-badge); letter-spacing: 0.5px; }
+  .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .portal-card { background: var(--card-white); border-radius: 14px; padding: 14px; border: 1px solid var(--border-light); text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px; }
+  .portal-card-top { display: flex; justify-content: space-between; align-items: center; }
+  .portal-icon-bg { width: 36px; height: 36px; background: #EEF2FF; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .external-link-arrow { color: #94A3B8; font-weight: 700; font-size: 0.9rem; }
+  .portal-card-name { font-size: 0.85rem; font-weight: 700; color: var(--ipb-navy-dark); }
+  .portal-card-sub { font-size: 0.72rem; color: var(--text-secondary); }
+
+  /* Component 4: Info Penting Card */
+  .info-penting-card { background: var(--card-white); border-radius: 16px; border: 1px solid var(--border-light); overflow: hidden; display: flex; flex-direction: column; }
+  .info-header-row { background: linear-gradient(90deg, var(--ipb-navy-dark) 0%, var(--ipb-navy-card) 100%); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; color: #FFF; }
+  .badge-info-red { background: var(--red-badge); color: #FFF; font-size: 0.65rem; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+  .semester-tag { font-size: 0.7rem; opacity: 0.85; }
+  .info-card-title { padding: 12px 14px 4px 14px; font-size: 0.88rem; font-weight: 700; color: var(--ipb-navy-dark); }
+  .info-card-body { padding: 0 14px 14px 14px; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45; }
+
+  /* Component 5: Kategori Bantuan Populer */
+  .link-semua-faq { font-size: 0.72rem; font-weight: 700; color: var(--red-badge); cursor: pointer; }
+  .kategori-list { display: flex; flex-direction: column; gap: 8px; }
+  .kategori-item-card { background: var(--card-white); border-radius: 12px; padding: 12px 14px; border: 1px solid var(--border-light); display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .kategori-icon { width: 38px; height: 38px; background: #EEF2FF; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .kategori-info { flex: 1; }
+  .kategori-info h4 { font-size: 0.83rem; font-weight: 700; color: var(--ipb-navy-dark); }
+  .kategori-info p { font-size: 0.72rem; color: var(--text-secondary); margin-top: 1px; }
+  .faq-count-tag { font-size: 0.7rem; font-weight: 700; color: #64748B; white-space: nowrap; }
+
+  /* Component 6: Loket Pelayanan Mahasiswa */
+  .loket-service-box { background: #EEF2FF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .loket-title-row { display: flex; align-items: center; gap: 8px; }
+  .loket-icon { font-size: 1.2rem; }
+  .loket-title { font-size: 0.95rem; font-weight: 700; color: var(--ipb-navy-dark); }
+  .loket-subtitle { font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4; }
+  .campus-card { background: var(--card-white); border-radius: 12px; padding: 12px; display: flex; gap: 10px; border: 1px solid var(--border-light); }
+  .campus-icon-box { font-size: 1.1rem; }
+  .campus-details { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .campus-header-flex { display: flex; justify-content: space-between; align-items: center; }
+  .campus-name { font-size: 0.82rem; font-weight: 700; color: var(--ipb-navy-dark); }
+  .campus-room-badge { font-size: 0.68rem; font-weight: 700; color: var(--red-badge); }
+  .campus-hours { font-size: 0.7rem; color: var(--text-secondary); }
+  .loket-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .btn-loket-action { border: none; padding: 9px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; text-align: center; text-decoration: none; display: block; }
+  .btn-wa { background: var(--green-wa); color: #FFF; }
+  .btn-email { background: var(--ipb-navy-dark); color: #FFF; }
+
+  .edubot-icon-svg {
+    width: 44px !important;
+    height: 44px !important;
+    max-width: 44px !important;
+    max-height: 44px !important;
+    color: var(--ipb-navy-dark, #071E3D);
+    display: block;
+  }
+
+  .edubot-avatar-circle {
+    width: 80px !important;
+    height: 80px !important;
+    border-radius: 50%;
+    border: 4px solid #071E3D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: #FFFFFF;
+    margin: 0 auto;
+  }
+
+  #view-faq {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Avatar Default User (Poin 9) */
+  .avatar-user-default {
+    width: 30px;
+    height: 30px;
+    background: #E2E8F0;
+    color: #475569;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Pratinjau File Sisipan Chat (Poin 5) */
+  .attachment-preview {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE;
+    color: #1E40AF;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Modal Login & Dashboard Admin (Poin 1 & 2) */
+  .modal-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(2px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    padding: 16px;
+  }
+  .modal-card {
+    background: #FFFFFF;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    max-height: 90%;
+    overflow-y: auto;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-header h3 { font-size: 1rem; color: #071E3D; font-weight: 800; }
+  .btn-close-modal { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #64748B; }
+  .modal-body { display: flex; flex-direction: column; gap: 10px; }
+  .modal-desc { font-size: 0.76rem; color: #64748B; }
+  .modal-input { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 0.8rem; }
+  .btn-primary-full { width: 100%; background: #C2185B; color: #FFFFFF; border: none; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+  .error-text { color: #E11D48; font-size: 0.74rem; font-weight: 600; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; }
+  .stat-num { font-size: 1.15rem; font-weight: 800; color: #071E3D; }
+  .stat-label { font-size: 0.65rem; color: #64748B; font-weight: 600; }
+</style>

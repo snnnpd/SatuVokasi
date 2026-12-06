@@ -1,0 +1,134 @@
+  function renderActionableInsightsTable(list) {
+    const tbody = document.getElementById('insights-table-body');
+    insightsListCache = list || [];
+
+    if (!list || list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#059669; font-weight:700; padding:20px;">🎉 Semua pertanyaan mahasiswa sudah terjawab oleh Knowledge Base!</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((item, idx) => {
+      const safeQ = String(item.question || '')
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/\r/g, "\\r")
+        .replace(/\n/g, "\\n")
+        .replace(/"/g, "&quot;");
+      return `
+        <tr>
+          <td style="font-weight:600; color:#071E3D;">${escapeHTML(item.question)}</td>
+          <td><span class="freq-pill">${item.count}x ditanyakan</span></td>
+          <td>
+            <div class="action-row">
+              <div class="action-btn-group">
+                <button type="button" class="btn-act-direct" onclick="openDirectReplyModal('${safeQ}')">✍️ Jawab Langsung</button>
+                <button type="button" class="btn-act-kb" onclick="redirectAddRelevantKB('${safeQ}')">➕ Tambah KB Relevan</button>
+              </div>
+              <button type="button" class="btn-act-delete" title="Hapus pertanyaan ini dari daftar" onclick="openDeleteInsightModal(${idx})">
+                <span class="del-icon">🗑️</span>
+                <span>Hapus</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Opsi 1: Admin Menjawab Langsung Pertanyaan Mahasiswa
+  function openDirectReplyModal(questionText) {
+    document.getElementById('dr-question').value = questionText;
+    document.getElementById('dr-answer').value = '';
+    document.getElementById('direct-reply-modal').style.display = 'flex';
+  }
+
+  function closeDirectReplyModal() {
+    document.getElementById('direct-reply-modal').style.display = 'none';
+  }
+
+  function submitDirectReplyAnswer() {
+    const q = document.getElementById('dr-question').value.trim();
+    const cat = document.getElementById('dr-category').value;
+    const ans = document.getElementById('dr-answer').value.trim();
+    if (!ans) return alert('Silakan isi jawaban spesifik terlebih dahulu.');
+
+    const btn = document.getElementById('btn-save-direct-reply');
+    btn.disabled = true;
+    btn.innerText = 'Menyimpan ke KB...';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.innerText = 'Simpan Jawaban ke Knowledge Base';
+        if (handleSessionExpired(res)) { closeDirectReplyModal(); return; }
+        alert(res && res.message ? res.message : 'Selesai.');
+        if (res && res.success) {
+          closeDirectReplyModal();
+          loadAdminDashboardAnalytics();
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.innerText = 'Simpan Jawaban ke Knowledge Base';
+        alert('Gagal menyimpan jawaban ke Knowledge Base: ' + (err && err.message ? err.message : err));
+      })
+      .addNewKnowledgeItem(cat, q.toLowerCase(), q, ans, null, currentAdmin);
+  }
+
+  // Opsi 2: Admin Menambahkan KB Relevan di Halaman Latih Model AI
+  function redirectAddRelevantKB(questionText) {
+    switchAdminSubPage('train');
+    document.getElementById('train-kb-pertanyaan').value = questionText;
+    document.getElementById('train-kb-keywords').value = questionText.toLowerCase();
+    document.getElementById('train-kb-jawaban').focus();
+  }
+
+  // Opsi 3: Admin Menghapus Pertanyaan yang Tidak Perlu Dijawab (mis. tidak berkaitan dengan akademik)
+  function openDeleteInsightModal(idx) {
+    const item = insightsListCache[idx];
+    if (!item) return;
+
+    pendingDeleteQuestion = item.question;
+    document.getElementById('del-question-text').innerText = item.question;
+    document.getElementById('del-count-text').innerText = item.count + ' catatan';
+    document.getElementById('delete-insight-modal').style.display = 'flex';
+  }
+
+  function closeDeleteInsightModal() {
+    document.getElementById('delete-insight-modal').style.display = 'none';
+    pendingDeleteQuestion = '';
+  }
+
+  function confirmDeleteInsight() {
+    if (!pendingDeleteQuestion) return closeDeleteInsightModal();
+
+    const btnConfirm = document.getElementById('btn-delete-confirm');
+    const btnCancel = document.getElementById('btn-delete-cancel');
+    btnConfirm.disabled = true;
+    btnCancel.disabled = true;
+    btnConfirm.innerText = 'Menghapus...';
+
+    const resetButtons = function() {
+      btnConfirm.disabled = false;
+      btnCancel.disabled = false;
+      btnConfirm.innerText = 'Ya, Hapus';
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        resetButtons();
+        if (handleSessionExpired(res)) { closeDeleteInsightModal(); return; }
+        alert(res && res.message ? res.message : 'Selesai.');
+        // Tutup modal & muat ulang tabel baik berhasil maupun "sudah tidak ada", agar tampilan sinkron dengan sheet
+        closeDeleteInsightModal();
+        loadAdminDashboardAnalytics();
+      })
+      .withFailureHandler(function(err) {
+        resetButtons();
+        alert('Gagal menghapus pertanyaan: ' + (err && err.message ? err.message : err));
+      })
+      .deleteUnmatchedQuery(pendingDeleteQuestion, adminToken());
+  }
+
+  // Pemeriksaan awal tautan pendukung di sisi klien (server tetap memvalidasi ulang).
+  // Mengembalikan teks kesalahan, atau '' bila isian kosong / semua tautan valid.

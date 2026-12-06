@@ -1,0 +1,24 @@
+<style>
+  html{scroll-behavior:smooth;scroll-padding-top:5.5rem;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'Poppins',sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;}
+  button,input,select,textarea{font-family:inherit;}
+  ::-webkit-scrollbar{display:none;}
+  .no-scrollbar{scrollbar-width:none;-ms-overflow-style:none;}
+
+  /* Ikon Material Symbols (wajib agar ikon tampil sebagai gambar, bukan teks) */
+  .material-symbols-outlined{
+    font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:24px;
+    line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;
+    word-wrap:normal;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';
+    -webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+  }
+  .material-symbols-outlined.fill-1{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+
+  @keyframes dots{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .dot{animation:dots 1.2s infinite;}
+  .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+  @media (prefers-reduced-motion:reduce){.dot,.animate-pulse{animation:none}html{scroll-behavior:auto}}
+  :focus-visible{outline:2px solid #df1a72;outline-offset:2px;}
+  :root{color-scheme:light;}
+</style>

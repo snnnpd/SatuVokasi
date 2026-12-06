@@ -1,0 +1,84 @@
+<script>
+  // ==========================================================================
+  // SINKRONISASI KONTEN WEB DENGAN KNOWLEDGE BASE (single source of truth)
+  //  - Halaman FAQ        : baris KB dengan kolom tampil_di = "faq"
+  //  - Banner Info Penting: baris KB terbaru dengan tampil_di = "info_penting"
+  // Jika KB belum memiliki baris yang ditandai, tampilan statis di HTML tetap dipakai.
+  // ==========================================================================
+  function syncEscape_(str) {
+    return String(str === undefined || str === null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Memetakan nama kategori KB ke slug filter chip pada halaman FAQ
+  function syncFaqCategorySlug_(category) {
+    const c = String(category || '').toLowerCase();
+    if (c.indexOf('krs') !== -1 || c.indexOf('simak') !== -1) return 'krs';
+    if (c.indexOf('ukt') !== -1 || c.indexOf('dispensasi') !== -1) return 'ukt';
+    if (c.indexOf('mbkm') !== -1 || c.indexOf('magang') !== -1) return 'mbkm';
+    if (c.indexOf('perkuliahan') !== -1) return 'perkuliahan';
+    return 'akademik';
+  }
+
+  // Dipanggil otomatis oleh Index.html saat halaman dimuat (window.onload)
+  function loadFaqData() {
+    if (typeof google === 'undefined' || !google.script) return;
+
+    google.script.run
+      .withSuccessHandler(renderFaqFromKb)
+      .withFailureHandler(function() {})
+      .getFaqItems();
+
+    google.script.run
+      .withSuccessHandler(renderInfoPentingFromKb)
+      .withFailureHandler(function() {})
+      .getInfoPenting();
+  }
+
+  function renderFaqFromKb(items) {
+    if (!items || !items.length) return; // belum ada FAQ yang ditandai di KB: pertahankan isi statis
+
+    const container = document.getElementById('faq-list-container');
+    if (!container) return;
+
+    container.innerHTML = items.map(function(item) {
+      const slug = syncFaqCategorySlug_(item.category);
+      const keywords = (String(item.keywords || '') + ' ' + String(item.question || '')).toLowerCase();
+      return `
+        <div class="faq-card-item" data-category="${slug}" data-keywords="${syncEscape_(keywords)}">
+          <div class="faq-card-header" onclick="toggleFaqAccordion(this)">
+            <div>
+              <div class="faq-tags-group">
+                <span class="faq-tag-badge tag-pink">${syncEscape_(item.category || 'FAQ')}</span>
+                <span class="faq-tag-badge tag-blue">FAQ Resmi</span>
+              </div>
+              <h3 class="faq-question-text">${syncEscape_(item.question)}</h3>
+            </div>
+            <span class="faq-chevron-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+          <div class="faq-answer-box">${item.answerHtml || ''}</div>
+        </div>
+      `;
+    }).join('');
+
+    // Terapkan ulang filter kategori yang sedang aktif (bila pengguna sudah memilih sebelum data tiba)
+    const activeChip = document.querySelector('.faq-chip-btn.active');
+    if (activeChip && typeof filterFaqCategory === 'function') {
+      filterFaqCategory(activeChip.getAttribute('data-cat'), activeChip);
+    }
+  }
+
+  function renderInfoPentingFromKb(info) {
+    if (!info || !info.title) return; // belum ada Info Penting di KB: pertahankan banner statis
+
+    const titleEl = document.querySelector('.info-penting-card .info-card-title');
+    const bodyEl = document.querySelector('.info-penting-card .info-card-body');
+    if (titleEl) titleEl.textContent = info.title;
+    if (bodyEl) bodyEl.innerHTML = info.bodyHtml || '';
+  }
+</script>

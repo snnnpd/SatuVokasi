@@ -1,0 +1,276 @@
+<script>
+/* =====================================================================
+   APP: utilitas, router, beranda, FAQ, footer
+   ===================================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^(https?:|mailto:|tel:)/i.test(u || '') ? u : '';
+const linkAttrs = u => /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : (u ? ' target="_top"' : '');
+const nowWIB = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':') + ' WIB';
+
+/* Panggil fungsi di Code.gs. Di luar Apps Script (preview lokal) hasilnya undefined. */
+function gsRun(name, ...args) {
+  return new Promise((resolve, reject) => {
+    if (!(window.google && google.script && google.script.run)) return resolve(undefined);
+    try { google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args); }
+    catch (e) { reject(e); }
+  });
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); $('#toast-msg').textContent = msg;
+  t.classList.remove('-translate-y-32', 'opacity-0'); t.classList.add('translate-y-0', 'opacity-100');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.add('-translate-y-32', 'opacity-0'); t.classList.remove('translate-y-0', 'opacity-100'); }, 3200);
+}
+
+/* Jawaban FAQ: HTML atau teks biasa (baris kosong = paragraf baru) */
+function faqAnswer(t) {
+  t = String(t || '');
+  if (/<[a-z][\s\S]*>/i.test(t)) return t;
+  return t.split(/\n\s*\n/).map(p => '<p class="mt-3 first:mt-0">' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
+}
+
+/* ---------- Router (#beranda, #edubot, #faq) ---------- */
+let faqCat = 'all', faqQuery = '', faqOpen = -1, pendingChat = null;
+function currentRoute() {
+  const h = (location.hash || '').replace('#', '');
+  return h === 'edubot' ? 'edubot' : h === 'faq' ? 'faq' : 'beranda';
+}
+function route() {
+  const r = currentRoute();
+  ['beranda', 'edubot', 'faq'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== r));
+  $('#site-footer').classList.toggle('hidden', r === 'edubot');
+  $('#hdr-pill').textContent = PILL[r] || PILL.beranda;
+  $$('#hdr-nav [data-nav]').forEach(a => {
+    const on = a.dataset.nav === r;
+    a.classList.toggle('bg-surface-container', on); a.classList.toggle('text-primary', on); a.classList.toggle('text-on-surface-variant', !on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  closePanel();
+  if (r === 'faq') { renderFaq(); if (faqOpen >= 0) { const c = $(`.faq-card[data-i="${faqOpen}"]`); if (c) { openCard(c); c.scrollIntoView({ block: 'center' }); } faqOpen = -1; } else window.scrollTo(0, 0); }
+  else window.scrollTo(0, 0);
+  if (r === 'edubot') applyPending();
+}
+window.addEventListener('hashchange', route);
+
+function goFaq(cat, query, openIdx) {
+  faqCat = cat || 'all'; faqQuery = query || ''; faqOpen = openIdx == null ? -1 : openIdx;
+  if (location.hash === '#faq') route(); else location.hash = '#faq';
+}
+function goChat(text) {
+  pendingChat = text || null;
+  if (location.hash === '#edubot') applyPending(); else location.hash = '#edubot';
+}
+
+/* ---------- Klik global ---------- */
+document.addEventListener('click', e => {
+  const an = e.target.closest('a[href^="#"]');                       // navigasi antar halaman (aman di iframe Apps Script)
+  if (an && an.getAttribute('href').length > 1) { e.preventDefault(); const h = an.getAttribute('href'); if (location.hash !== h) location.hash = h; else route(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { const [, cat] = go.dataset.go.split(':'); goFaq(cat || 'all'); return; }
+  const ch = e.target.closest('[data-chat]');
+  if (ch) { goChat(ch.dataset.chat); return; }
+  const fo = e.target.closest('[data-faq-open]');
+  if (fo) { const f = FAQS[+fo.dataset.faqOpen]; if (f) goFaq(f.cat, '', +fo.dataset.faqOpen); return; }
+  const nl = e.target.closest('[data-nolink]');
+  if (nl) toast('Link ' + nl.dataset.nolink + ' belum diatur. Isi di Data.html.');
+});
+
+/* ---------- Header: pencarian & menu ---------- */
+function closePanel() { $('#hdr-panel').classList.add('hidden'); $('#btn-search').setAttribute('aria-expanded', 'false'); }
+$('#btn-search').addEventListener('click', () => {
+  const p = $('#hdr-panel'), open = p.classList.toggle('hidden') === false;
+  $('#btn-search').setAttribute('aria-expanded', open);
+  if (open) $('#hdr-search').focus();
+});
+$('#hdr-search-form').addEventListener('submit', e => { e.preventDefault(); const v = $('#hdr-search').value.trim(); closePanel(); goFaq('all', v); });
+
+/* ---------- Hero (dipakai Beranda & FAQ) ---------- */
+function heroHtml() {
+  return `<section class="relative w-full overflow-hidden bg-gradient-to-r from-primary via-primary-container to-tertiary-container text-on-primary">
+    <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-secondary/20 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 right-1/4 w-96 h-96 rounded-full bg-primary-fixed-dim/20 blur-3xl pointer-events-none"></div>
+    <div class="relative max-w-7xl mx-auto px-6 sm:px-10 pt-16 md:pt-[130px] pb-20 md:pb-24 md:min-h-[553px]">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/10 backdrop-blur-md text-surface text-label-caps tracking-wider uppercase"><span class="w-2 h-2 rounded-full bg-secondary-container"></span>SatuVokasi IPB University</div>
+        <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-surface">Halo, Sobat Vokasi</h1>
+        <p class="text-body-lg text-surface-container-high max-w-2xl leading-relaxed">Temukan jawaban cepat seputar perkuliahan, KRS, jadwal dosen, ujian, magang industri, dan administrasi akademik Sekolah Vokasi IPB University langsung dari pedoman resmi mahasiswa.</p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-label-caps uppercase tracking-wider text-surface-container-high mr-1">Topik Populer:</span>
+          ${HERO_CHIPS.map(c => `<button type="button" data-go="faq:${esc(c.cat)}" class="px-3 py-1 rounded-full bg-surface/15 hover:bg-surface/25 text-surface text-label-md transition-colors">${esc(c.label)}</button>`).join('')}
+        </div>
+      </div>
+      <span class="hidden md:inline-flex absolute bottom-24 right-[12%] items-center gap-2 px-4 py-2 rounded-full bg-surface text-primary text-label-lg shadow-lg"><span class="w-2 h-2 rounded-full bg-secondary"></span>Halo Mahasiswa SV!</span>
+    </div>
+  </section>`;
+}
+$$('[data-hero]').forEach(el => el.innerHTML = heroHtml());
+
+/* ---------- Teks dari Data.html ---------- */
+function fillStatic() {
+  $$('[data-user]').forEach(el => el.textContent = USER[el.dataset.user]);
+  $$('[data-app]').forEach(el => el.textContent = APP[el.dataset.app]);
+  $('#hdr-pill').textContent = PILL[currentRoute()] || PILL.beranda;
+  const halo = safeUrl(CONTACT.halo);
+  ['#bn-halo', '#faq-halo', '#ft-halo'].forEach(s => { const a = $(s); if (halo) a.href = halo; else a.addEventListener('click', () => toast('Link Halo Admisi belum diatur.')); });
+  const ph = $('#ft-phone'); ph.href = 'tel:' + CONTACT.phoneTel; ph.target = '_top'; $('#ft-phone-t').textContent = CONTACT.phoneLabel;
+  const ml = $('#ft-mail'); ml.href = 'mailto:' + CONTACT.email; ml.target = '_top'; $('#ft-mail-t').textContent = CONTACT.email;
+}
+fillStatic();
+gsRun('getUser').then(u => { if (u && u.name) { Object.assign(USER, u); if (!u.first) USER.first = String(u.name).split(' ')[0]; if (!u.initials) USER.initials = String(u.name).split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase(); fillStatic(); } }).catch(() => {});
+
+/* ---------- Footer ---------- */
+$('#footer-campuses').innerHTML = CAMPUSES.map(c => `<p class="flex items-start gap-2"><span class="material-symbols-outlined text-[18px] text-secondary">location_on</span><span>${esc(c)}</span></p>`).join('');
+$('#footer-links').innerHTML = FOOTER_LINKS.map(l => {
+  const u = safeUrl(l.url), arrow = '<span class="material-symbols-outlined text-[18px] text-primary-container">arrow_right</span>';
+  return u ? `<li><a href="${esc(u)}"${linkAttrs(u)} class="hover:text-primary transition-colors flex items-center gap-1">${arrow}${esc(l.label)}</a></li>`
+           : `<li><button type="button" data-nolink="${esc(l.label)}" class="hover:text-primary transition-colors flex items-center gap-1 text-left">${arrow}${esc(l.label)}</button></li>`;
+}).join('');
+
+/* ---------- BERANDA ---------- */
+$('#home-quick').innerHTML = HOME_QUICK.map(q => `<button type="button" data-chat="${esc(q.prompt)}" class="text-left text-body-sm px-3 py-2 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg transition-colors flex items-center gap-2">“${esc(q.label)}”<span class="material-symbols-outlined text-[16px] text-secondary">arrow_outward</span></button>`).join('');
+$('#home-cats').innerHTML = HOME_CATS.map(c => `<button type="button" data-go="faq:${esc(c.cat)}" class="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center gap-2 text-on-surface text-left transition-colors"><span class="material-symbols-outlined text-primary text-[20px]">${esc(c.icon)}</span><span class="text-label-md font-semibold truncate">${esc(c.label)}</span></button>`).join('');
+
+function serviceCard(s) {
+  const inner = `
+    <div class="flex items-start justify-between gap-3">
+      <div class="w-12 h-12 rounded-lg bg-primary-fixed/60 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined">${esc(s.icon || 'link')}</span></div>
+      <span class="text-label-caps px-2 py-1 rounded bg-surface-container text-tertiary font-bold">${esc(s.tag || '')}</span>
+    </div>
+    <div class="mt-4 space-y-2">
+      <h3 class="text-headline-sm text-primary font-bold group-hover:text-secondary transition-colors">${esc(s.name)}</h3>
+      <p class="text-body-sm text-on-surface-variant leading-relaxed">${esc(s.desc)}</p>
+    </div>
+    <div class="mt-4 flex justify-end text-primary group-hover:text-secondary"><span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span></div>`;
+  const cls = 'group text-left bg-surface-container-lowest rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between';
+  const u = safeUrl(s.url);
+  return u ? `<a href="${esc(u)}"${linkAttrs(u)} class="${cls}">${inner}</a>`
+           : `<button type="button" data-nolink="${esc(s.name)}" class="${cls}">${inner}</button>`;
+}
+$('#service-grid').innerHTML = SERVICE_LINKS.map(serviceCard).join('');
+
+$('#home-popular').innerHTML = POPULAR.map(f => `
+  <button type="button" data-chat="${esc(f.prompt)}"
+    class="group w-full flex items-center gap-4 p-4 rounded-xl bg-surface-container-lowest text-left shadow-sm border border-surface-container-high hover:border-secondary/40 hover:shadow-md transition-all">
+    <span class="w-11 h-11 shrink-0 rounded-xl bg-primary-fixed/60 text-primary-container flex items-center justify-center">
+      <span class="material-symbols-outlined text-[22px]">${esc(f.icon)}</span>
+    </span>
+    <span class="min-w-0 flex-1 flex flex-col gap-0.5">
+      <span class="text-headline-sm text-primary font-semibold">${esc(f.q)}</span>
+      <span class="text-body-sm text-on-surface-variant">${esc(f.desc)}</span>
+    </span>
+    <span class="material-symbols-outlined shrink-0 text-outline-variant group-hover:text-secondary transition-colors">north_east</span>
+  </button>`).join('');
+
+$('#home-stats').innerHTML = STATS.map(s => `<div><div class="text-3xl font-bold ${s.accent ? 'text-secondary-fixed-dim' : 'text-surface'}">${esc(s.v)}</div><div class="text-body-sm text-surface-container-high">${esc(s.l)}</div></div>`).join('');
+
+/* ---------- Sinkronisasi FAQ dengan Knowledge Base ----------
+   Baris KB yang kolom tampil_di-nya memuat "faq" menggantikan FAQ statis di DeskData.
+   Bila KB belum punya baris bertanda faq, FAQ statis tetap dipakai. */
+function faqCatFromKb(category) {
+  const c = String(category || '').toLowerCase();
+  if (/krs|simak|registrasi|cuti/.test(c)) return 'krs';
+  if (/ukt|dispensasi|beasiswa|biaya/.test(c)) return 'ukt';
+  if (/mbkm|magang|pkl/.test(c)) return 'magang';
+  if (/wisuda|tugas akhir|skripsi|lulus/.test(c)) return 'wisuda';
+  if (/surat|legalisir|layanan/.test(c)) return 'layanan';
+  return 'akademik';
+}
+async function syncFaqFromKb() {
+  try {
+    const items = await gsRun('getFaqItems');
+    if (!items || !items.length) return;
+    FAQS.splice(0, FAQS.length, ...items.map(it => ({
+      cat: faqCatFromKb(it.category),
+      tag: String(it.category || 'FAQ').toUpperCase().slice(0, 16),
+      q: it.question,
+      a: '<p>' + sanitizeBotHtml(it.answerHtml, 'text-secondary underline break-all') + '</p>'
+    })));
+    if (currentRoute() === 'faq') renderFaq();
+  } catch (e) { /* tetap pakai FAQ statis */ }
+}
+
+/* ---------- FAQ ---------- */
+function faqMatches(f, q) {
+  if (!q) return true;
+  const hay = (f.q + ' ' + (f.tag || '') + ' ' + String(f.a || '').replace(/<[^>]+>/g, ' ')).toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(w => w.length > 1).some(w => hay.includes(w));
+}
+function openCard(card) {
+  const h = $('.faq-head', card); h.setAttribute('aria-expanded', 'true');
+  $('.faq-body', card).classList.remove('hidden'); $('.chev', card).classList.add('rotate-180');
+}
+function renderFaq() {
+  const tabsEl = $('#faq-tabs'), keep = tabsEl.scrollLeft;
+  const tabs = [{ id: 'all', tab: 'Semua Kategori' }, ...CATS];
+  tabsEl.innerHTML = tabs.map(t => {
+    const on = t.id === faqCat;
+    return `<button type="button" data-cat="${esc(t.id)}" class="px-6 py-2.5 rounded-lg text-label-md whitespace-nowrap transition-all duration-200 ${on ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low text-on-surface hover:bg-surface-container hover:text-primary'}">${esc(t.tab)}</button>`;
+  }).join('');
+  tabsEl.scrollLeft = keep;
+
+  const matched = c => FAQS.map((f, i) => ({ f, i })).filter(x => x.f.cat === c.id && faqMatches(x.f, faqQuery));
+  $('#faq-topics').innerHTML = CATS.filter(c => FAQS.some(f => f.cat === c.id)).map(c => `
+    <button type="button" data-cat="${esc(c.id)}" class="group w-full flex items-center justify-between p-2 rounded-lg hover:bg-surface-container transition-colors text-on-surface text-left ${c.id === faqCat ? 'bg-surface-container' : ''}">
+      <span class="group-hover:text-primary transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>${esc(c.topic)}</span>
+      <span class="px-2 py-0.5 rounded-full bg-surface-container text-label-caps text-on-surface-variant">${FAQS.filter(f => f.cat === c.id).length}</span></button>`).join('');
+
+  const cats = CATS.filter(c => faqCat === 'all' || c.id === faqCat);
+  let html = '';
+  cats.forEach(c => {
+    const items = matched(c);
+    if (!items.length) return;
+    html += `<div class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl ${c.tone} flex items-center justify-center shrink-0"><span class="material-symbols-outlined">${esc(c.icon)}</span></div>
+        <div><span class="text-label-caps uppercase tracking-wider text-secondary font-bold">${esc(c.eyebrow)}</span><h2 class="text-headline-lg text-primary">${esc(c.title)}</h2></div>
+      </div>
+      <div class="space-y-2">${items.map(({ f, i }) => `
+        <div class="faq-card bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-200" data-i="${i}">
+          <button type="button" class="faq-head w-full p-6 text-left flex items-start justify-between gap-4 hover:bg-surface-container-low transition-colors" aria-expanded="false">
+            <span class="flex items-start gap-3 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-surface-container text-primary text-label-caps font-bold mt-0.5 shrink-0">${esc(f.tag || '')}</span>
+              <span class="text-headline-sm text-on-surface font-semibold">${esc(f.q)}</span></span>
+            <span class="chev material-symbols-outlined text-primary-container transition-transform duration-300 shrink-0">expand_more</span>
+          </button>
+          <div class="faq-body hidden px-6 pb-6 pt-1 text-on-surface-variant text-body-md leading-relaxed">
+            ${faqAnswer(f.a)}
+            <div class="fb pt-4 flex items-center justify-between text-body-sm text-outline" data-ref="${esc(f.q)}">
+              <span>Apakah jawaban ini membantu?</span>
+              <span class="flex items-center gap-1">
+                <button type="button" data-vote="ya" class="px-3 py-1 rounded-md hover:bg-surface-container hover:text-primary transition-colors flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">thumb_up</span>Ya</button>
+                <button type="button" data-vote="tidak" class="px-3 py-1 rounded-md hover:bg-surface-container hover:text-error transition-colors flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">thumb_down</span>Tidak</button>
+              </span>
+            </div>
+          </div>
+        </div>`).join('')}</div></div>`;
+  });
+  if (!html) {
+    html = `<div class="bg-surface-container-lowest rounded-xl p-10 text-center space-y-3 shadow-sm">
+      <span class="material-symbols-outlined text-4xl text-outline">${faqQuery ? 'search_off' : 'inbox'}</span>
+      <p class="text-headline-sm text-primary">${faqQuery ? 'Tidak ada hasil untuk “' + esc(faqQuery) + '”' : 'Belum ada pertanyaan di kategori ini'}</p>
+      <p class="text-body-md text-on-surface-variant">Coba kata kunci atau kategori lain, atau tanyakan langsung ke ${esc(APP.botName)}.</p>
+      <button type="button" data-chat="${esc(faqQuery || '')}" class="mt-1 px-6 py-2 rounded-lg bg-secondary text-on-secondary text-label-lg hover:bg-secondary-container transition-colors">Tanya ${esc(APP.botName)}</button></div>`;
+  }
+  $('#faq-list').innerHTML = html;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('#view-faq [data-cat]');
+  if (t) { faqCat = t.dataset.cat; renderFaq(); return; }
+});
+$('#faq-list').addEventListener('click', e => {
+  const v = e.target.closest('[data-vote]');
+  if (v) {
+    const fb = v.closest('.fb');
+    fb.innerHTML = '<span class="text-primary font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">check_circle</span>Terima kasih atas tanggapan Anda</span>';
+    gsRun('logFeedback', { type: 'faq', vote: v.dataset.vote, ref: fb.dataset.ref, at: new Date().toISOString() }).catch(() => {});
+    return;
+  }
+  const h = e.target.closest('.faq-head'); if (!h) return;
+  const open = h.getAttribute('aria-expanded') === 'true', card = h.closest('.faq-card');
+  h.setAttribute('aria-expanded', !open); $('.faq-body', card).classList.toggle('hidden', open); $('.chev', card).classList.toggle('rotate-180', !open);
+});
+</script>

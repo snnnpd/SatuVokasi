@@ -1,0 +1,115 @@
+<section id="view-beranda" class="hidden">
+
+  <div data-hero></div>
+
+  <!-- Lencana kepercayaan -->
+  <div class="w-full bg-surface-container py-4 px-6 sm:px-10">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary-container shadow-sm shrink-0"><span class="material-symbols-outlined">menu_book</span></div>
+        <div class="flex flex-col"><span class="text-label-lg text-primary font-bold">Buku Pedoman Akademik</span><span class="text-body-sm text-on-surface-variant">Sesuai Kurikulum SV IPB 2026/2027</span></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-secondary shadow-sm shrink-0"><span class="material-symbols-outlined">hub</span></div>
+        <div class="flex flex-col"><span class="text-label-lg text-primary font-bold">Terintegrasi Sistem Kampus</span><span class="text-body-sm text-on-surface-variant">Sinkron dengan SIMAK &amp; MONIKA SV</span></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-tertiary-container shadow-sm shrink-0"><span class="material-symbols-outlined">verified_user</span></div>
+        <div class="flex flex-col"><span class="text-label-lg text-primary font-bold">Layanan Terverifikasi</span><span class="text-body-sm text-on-surface-variant">Sub-Bagian Pendidikan SV IPB</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dua kartu utama -->
+  <section class="w-full py-12 px-6 sm:px-10">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Chatbot -->
+      <div class="group relative bg-surface-container-lowest rounded-2xl p-8 shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col justify-between overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-52 h-52 bg-secondary-fixed/60 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 space-y-4">
+          <div class="flex items-start justify-between gap-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-caps"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>Tersedia 24/7 • Respons Instan</span>
+            <div class="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary flex items-center justify-center shadow-md shrink-0"><span class="material-symbols-outlined">smart_toy</span></div>
+          </div>
+          <div class="space-y-2">
+            <h2 class="text-headline-lg text-primary font-bold tracking-tight">Chatbot SatuVokasi</h2>
+            <p class="text-body-md text-on-surface-variant leading-relaxed">Tanyakan langsung pertanyaan akademikmu kepada asisten cerdas SV IPB. Dapatkan jawaban akurat berbasis Buku Pedoman Akademik SV IPB &amp; Panduan Perkuliahan.</p>
+          </div>
+          <div class="space-y-2 pt-1">
+            <span class="text-label-caps uppercase text-outline tracking-wider">Coba Pertanyaan Cepat:</span>
+            <div id="home-quick" class="flex flex-col items-start gap-2"></div>
+          </div>
+        </div>
+        <div class="relative z-10 pt-6">
+          <a href="#edubot" class="flex w-full items-center justify-center gap-2 py-3 px-6 rounded-xl bg-secondary hover:bg-secondary-container text-on-secondary text-label-lg font-bold shadow-md transition-colors">Mulai Chat Akademik <span class="material-symbols-outlined">forum</span></a>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="group relative bg-surface-container-lowest rounded-2xl p-8 shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col justify-between overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-52 h-52 bg-primary-fixed/50 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 space-y-4">
+          <div class="flex items-start justify-between gap-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-caps"><span class="material-symbols-outlined text-[16px] text-primary">fact_check</span>Terverifikasi Bagian Akademik</span>
+            <div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-md shrink-0"><span class="material-symbols-outlined">quiz</span></div>
+          </div>
+          <div class="space-y-2">
+            <h2 class="text-headline-lg text-primary font-bold tracking-tight">FAQ (Kumpulan Tanya Jawab)</h2>
+            <p class="text-body-md text-on-surface-variant leading-relaxed">Jelajahi kumpulan tanya jawab paling sering diajukan oleh mahasiswa Sekolah Vokasi seputar perkuliahan, praktikum laboratorium, dispensasi UKT, dan wisuda.</p>
+          </div>
+          <div class="space-y-2 pt-1">
+            <span class="text-label-caps uppercase text-outline tracking-wider">Kategori Paling Sering Dicari:</span>
+            <div id="home-cats" class="grid grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+        <div class="relative z-10 pt-6">
+          <button type="button" data-go="faq:all" class="flex w-full items-center justify-center gap-2 py-3 px-6 rounded-xl bg-primary-container hover:bg-primary text-on-primary text-label-lg font-bold shadow-md transition-colors">Buka Direktori FAQ Lengkap <span class="material-symbols-outlined">arrow_forward</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYANAN AKADEMIK (kartu link website – data dari SERVICE_LINKS di Data.html) -->
+  <section class="w-full py-12 bg-surface-container-low px-6 sm:px-10">
+    <div class="max-w-7xl mx-auto space-y-8">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span><span class="text-label-caps uppercase tracking-wider text-secondary font-bold">Navigasi Utama Akademik</span></div>
+        <h2 class="text-headline-lg text-primary font-bold tracking-tight">Layanan Akademik</h2>
+        <p class="text-body-md text-on-surface-variant max-w-xl">Akses langsung panduan prosedural, tautan aplikasi internal, dan berkas standar operasional mahasiswa Vokasi.</p>
+      </div>
+      <div id="service-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Pertanyaan terpopuler -->
+  <section class="w-full py-12 px-6 sm:px-10">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <div class="text-center space-y-1">
+        <span class="text-label-caps uppercase tracking-wider text-secondary font-bold">Solusi Instan</span>
+        <h2 class="text-headline-lg text-primary font-bold">Pertanyaan Terpopuler Pekan Ini</h2>
+        <p class="text-body-md text-on-surface-variant">Penyelesaian kendala teknis dan akademik yang paling sering diajukan pada loket helpdesk SV IPB.</p>
+      </div>
+      <div id="home-popular" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- Banner bantuan -->
+  <section class="w-full pb-12 px-6 sm:px-10">
+    <div class="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-primary via-primary-container to-tertiary p-6 sm:p-10 text-on-primary shadow-xl relative overflow-hidden">
+      <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-secondary/20 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div class="space-y-4 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-highest/20 text-surface text-label-caps"><span class="material-symbols-outlined text-[16px] text-secondary-fixed-dim">support_agent</span>Helpdesk Terpadu Kampus Cilibende &amp; Baranangsiang</div>
+          <h2 class="text-headline-lg font-bold text-surface">Butuh Bantuan Lebih Lanjut yang Belum Terjawab?</h2>
+          <p class="text-body-md text-surface-container-high leading-relaxed">Tim layanan akademik dan Halo Admisi Sekolah Vokasi IPB University siap melayani konsultasi administrasi, teknis akun, dan legalitas perkuliahan Anda setiap hari kerja.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 shrink-0">
+          <a id="bn-halo" target="_blank" rel="noopener" class="px-8 py-3 rounded-xl bg-surface hover:bg-surface-container-low text-primary text-headline-sm font-bold shadow-lg transition-colors">HALO ADMISI</a>
+          <button type="button" data-go="faq:all" class="px-8 py-3 rounded-xl bg-secondary hover:bg-secondary-container text-on-secondary text-headline-sm font-bold shadow-lg transition-colors">FAQ RESMI</button>
+        </div>
+      </div>
+      <div id="home-stats" class="relative z-10 mt-8 grid grid-cols-2 lg:grid-cols-4 gap-6 rounded-2xl bg-primary/40 backdrop-blur p-6"></div>
+    </div>
+  </section>
+</section>

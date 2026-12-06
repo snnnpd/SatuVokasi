@@ -1,0 +1,244 @@
+<script>
+/* =====================================================================
+   EDUBOT — tampilan chat + penyambung ke chatbot (askBot di Code.gs)
+   Alur jawaban:
+     1) google.script.run.askBot(payload)  -> jawaban dari chatbot Anda
+     2) hasil null / tidak di Apps Script   -> jawaban bawaan dari data FAQ (Data.html)
+     3) error                               -> pesan "tidak dapat dihubungi" + tombol coba lagi
+   ===================================================================== */
+const SESSION_ID = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const chatHistory = [];          // [{role:'user'|'assistant', text}]
+let chatBusy = false;
+
+const cStream = $('#chat-stream'), cInput = $('#chat-input'), cSend = $('#btn-send');
+
+/* ---------- Markdown mini (aman: semua teks di-escape dulu) ---------- */
+function mdInline(t) {
+  t = esc(t);
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" class="underline text-secondary-fixed">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-on-primary font-semibold">$1</strong>');
+  t = t.replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  t = t.replace(/`([^`]+)`/g, '<code class="px-1 rounded bg-surface-container-lowest/10">$1</code>');
+  return t;
+}
+function md(src) {
+  const lines = String(src).replace(/\r/g, '').split('\n'); let out = '', list = null, m;
+  const close = () => { if (list) { out += list === 'ul' ? '</ul>' : '</ol>'; list = null; } };
+  for (const l of lines) {
+    if (!l.trim()) { close(); continue; }
+    if ((m = l.match(/^#{1,4}\s+(.*)/))) { close(); out += `<h4 class="text-body-md font-semibold text-secondary-fixed pt-1">${mdInline(m[1])}</h4>`; }
+    else if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { if (list !== 'ul') { close(); out += '<ul class="list-disc pl-5 space-y-1">'; list = 'ul'; } out += `<li>${mdInline(m[1])}</li>`; }
+    else if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out += '<ol class="list-decimal pl-5 space-y-1">'; list = 'ol'; } out += `<li>${mdInline(m[1])}</li>`; }
+    else { close(); out += `<p>${mdInline(l)}</p>`; }
+  }
+  close(); return out;
+}
+/* Sanitizer allow-list untuk HTML dari server (jawaban chatbot & FAQ dari Knowledge Base) */
+function sanitizeBotHtml(html, linkClass) {
+  const OK = { B: 1, STRONG: 1, I: 1, EM: 1, BR: 1, A: 1, P: 1, UL: 1, OL: 1, LI: 1 };
+  const tpl = document.createElement('template'); tpl.innerHTML = String(html || '');
+  (function walk(node) {
+    [...node.childNodes].forEach(ch => {
+      if (ch.nodeType === 3) return;
+      if (ch.nodeType !== 1) { ch.remove(); return; }
+      if (!OK[ch.tagName]) { ch.replaceWith(document.createTextNode(ch.textContent)); return; }
+      [...ch.attributes].forEach(a => { if (!(ch.tagName === 'A' && a.name === 'href')) ch.removeAttribute(a.name); });
+      if (ch.tagName === 'A') {
+        if (!/^https?:/i.test(ch.getAttribute('href') || '')) { ch.replaceWith(document.createTextNode(ch.textContent)); return; }
+        ch.setAttribute('target', '_blank'); ch.setAttribute('rel', 'noopener');
+        ch.className = linkClass || 'underline text-secondary-fixed break-all';
+      } else {
+        if (ch.tagName === 'B' || ch.tagName === 'STRONG') ch.className = linkClass ? 'font-semibold' : 'text-on-primary font-semibold';
+        walk(ch);
+      }
+    });
+  })(tpl.content);
+  return tpl.innerHTML;
+}
+function htmlToMd(html) {            // dipakai agar jawaban FAQ (HTML terang) tampil rapi di kartu gelap
+  const d = document.createElement('div'); d.innerHTML = html;
+  $$('ol', d).forEach(ol => [...ol.children].forEach((li, i) => li.insertAdjacentText('afterbegin', (i + 1) + '. ')));
+  $$('ul > li', d).forEach(li => li.insertAdjacentText('afterbegin', '- '));
+  $$('strong,b', d).forEach(e => { e.textContent = '**' + e.textContent + '**'; });
+  $$('li,p,div', d).forEach(e => e.insertAdjacentText('afterend', '\n'));
+  return d.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* ---------- Blok tampilan ---------- */
+const refChip = (icon, label, attrs = '') => `<span ${attrs} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest/10 hover:bg-surface-container-lowest/20 text-body-sm text-surface-variant transition-colors border border-surface-container-highest/20 cursor-pointer"><span class="material-symbols-outlined text-[16px] text-secondary-fixed">${icon}</span><span>${label}</span><span class="material-symbols-outlined text-[16px]">north_east</span></span>`;
+const answerCard = (inner, refs) => `<div class="bg-surface-container-lowest/5 border border-surface-container-highest/15 rounded-2xl p-6 text-on-primary space-y-4 backdrop-blur-xl shadow-lg">${inner}${refs ? `<div class="pt-1 flex flex-wrap items-center gap-2">${refs}</div>` : ''}</div>`;
+const h4 = (icon, t) => `<h4 class="text-body-md font-semibold text-secondary-fixed flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">${icon}</span>${t}</h4>`;
+const step = (n, t) => `<div class="flex items-start gap-2 bg-primary-container/20 p-2 rounded-lg"><span class="font-bold text-secondary-fixed text-label-md mt-0.5">L${n}.</span><p>${t}</p></div>`;
+
+function richCuti() {
+  return answerCard(`
+    <p class="leading-relaxed text-surface-variant">Halo ${esc(USER.first)}! Berdasarkan <strong class="text-on-primary font-medium">Buku Pedoman Akademik Sekolah Vokasi IPB ${esc(APP.semester.replace('Ganjil ', ''))} (Bab IV: Status Akademik &amp; Cuti)</strong>, berikut adalah rincian lengkap mengenai pengajuan cuti akademik:</p>
+    <div class="space-y-1">${h4('checklist', '1. Syarat Umum Pengajuan Cuti')}
+      <ul class="list-disc pl-8 space-y-1 text-body-sm text-surface-variant leading-relaxed">
+        <li>Mahasiswa telah aktif menempuh perkuliahan minimal <strong class="text-on-primary">2 (dua) semester berturut-turut</strong>.</li>
+        <li>Tidak sedang menjalani sanksi pelanggaran kode etik akademik atau skorsing.</li>
+        <li>Batas akumulasi cuti akademik maksimal adalah <strong class="text-on-primary">2 (dua) semester</strong> selama masa studi program sarjana terapan/diploma.</li></ul></div>
+    <div class="space-y-1">${h4('account_tree', '2. Alur Prosedur Pengajuan (3 Langkah)')}
+      <div class="grid gap-1 text-body-sm text-surface-variant pl-2">
+        ${step(1, 'Unduh formulir permohonan cuti resmi pada portal SIMAK / Helpdesk Kemahasiswaan SV IPB.')}
+        ${step(2, 'Konsultasikan dan peroleh persetujuan serta tanda tangan dari <strong class="text-on-primary">Dosen Pembimbing Akademik (DPA)</strong> dan Ketua Program Studi.')}
+        ${step(3, 'Unggah berkas persetujuan ke SIMAK sebelum jadwal penutupan masa KRS Semester ' + esc(APP.semester) + ' berakhir.')}</div></div>
+    <div class="space-y-1 bg-surface-container-lowest/5 p-3 rounded-xl border border-secondary/20">${h4('payments', '3. Ketentuan Pembayaran UKT Saat Cuti')}
+      <p class="text-body-sm text-surface-variant leading-relaxed pl-2">Mahasiswa yang pengajuan cuti akademiknya <strong class="text-on-primary">disetujui secara resmi sebelum batas akhir registrasi/KRS</strong> semester berjalan <strong class="text-secondary-fixed font-semibold">DIBEBASKAN</strong> dari kewajiban pembayaran UKT semester tersebut. Apabila diajukan melewati batas penutupan, UKT tetap terhitung berjalan.</p></div>`,
+    refChip('menu_book', 'Buku Pedoman Akademik ' + esc(APP.semester.replace('Ganjil ', '')) + ' (Bab IV Hal. 28)') + refChip('support_agent', 'Halo Admisi IPB', 'data-halo'));
+}
+
+/* ---------- Jawaban bawaan dari data FAQ ---------- */
+const STOP = new Set('yang dengan untuk dapat apakah bagaimana berapa dari pada akan atau saya mahasiswa sebelum setelah dalam adalah harus jika cara apa'.split(' '));
+const tokens = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 3 && !STOP.has(w));
+function localAnswer(q) {
+  const ql = q.toLowerCase();
+  if (/cuti/.test(ql) && /(prosedur|syarat|alur|ketentuan)/.test(ql)) return { html: richCuti(), plain: 'Panduan pengajuan cuti akademik (lihat FAQ Registrasi & Cuti Akademik).' };
+  const toks = tokens(q); let best = -1, score = 0;
+  FAQS.forEach((f, i) => {
+    const hay = (f.q + ' ' + (f.tag || '') + ' ' + String(f.a).replace(/<[^>]+>/g, ' ')).toLowerCase();
+    const s = toks.filter(t => hay.includes(t)).length;
+    if (s > score) { score = s; best = i; }
+  });
+  if (best >= 0 && score >= 2) {
+    const f = FAQS[best], text = /<[a-z][\s\S]*>/i.test(f.a) ? htmlToMd(f.a) : f.a;
+    return { html: answerCard(`<h4 class="text-body-md font-semibold text-secondary-fixed">${esc(f.q)}</h4>${md(text)}`, refChip('quiz', 'Lihat di FAQ', `data-faq-open="${best}"`)), plain: text };
+  }
+  const t = 'Maaf, EduBot belum menemukan jawaban pasti di Buku Pedoman Akademik. Coba telusuri halaman FAQ atau hubungi Halo Admisi IPB agar dijawab staf Sub-Bagian Pendidikan.';
+  return { html: answerCard(`<p class="text-surface-variant leading-relaxed">${esc(t.replace('EduBot', APP.botName))}</p>`, refChip('quiz', 'Buka direktori FAQ', 'data-go="faq:all"') + refChip('support_agent', 'Halo Admisi IPB', 'data-halo')), plain: t };
+}
+
+/* ---------- Normalisasi hasil dari askBot() ---------- */
+function fromBackend(r) {
+  if (r == null) return null;
+  const obj = typeof r === 'string' ? { answer: r } : r;
+  const answer = String(obj.answer || obj.text || obj.message || '').trim();
+  if (!answer) return null;
+  const refs = (obj.sources || []).map(s => {
+    const u = safeUrl(s && s.url), label = esc((s && (s.title || s.label)) || 'Sumber');
+    return u ? `<a href="${esc(u)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest/10 hover:bg-surface-container-lowest/20 text-body-sm text-surface-variant border border-surface-container-highest/20"><span class="material-symbols-outlined text-[16px] text-secondary-fixed">menu_book</span>${label}<span class="material-symbols-outlined text-[16px]">open_in_new</span></a>` : '';
+  }).join('');
+  const follow = (obj.followups || []).filter(Boolean).slice(0, 4).map(t => ({ label: String(t), prompt: String(t) }));
+  const safe = obj.html ? sanitizeBotHtml(obj.html) : '';
+  const body = safe ? safe : md(answer);
+  return { html: answerCard(`<div class="space-y-2 text-surface-variant leading-relaxed">${body}</div>`, refs), plain: answer, followups: follow, iid: obj.interactionId || '' };
+}
+async function resolveAnswer(q) {
+  const payload = { question: q, history: chatHistory.slice(0, -1).slice(-10), sessionId: SESSION_ID, user: { name: USER.name, email: USER.email || '' } };
+  let res;
+  try { res = await gsRun('askBot', payload); }
+  catch (err) {
+    return { error: true, html: answerCard(`<p class="text-surface-variant leading-relaxed">Maaf, ${esc(APP.botName)} sedang tidak dapat dihubungi. Silakan coba lagi beberapa saat, atau hubungi Halo Admisi IPB.</p>`, `<button type="button" data-retry class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary text-on-secondary text-body-sm"><span class="material-symbols-outlined text-[16px]">refresh</span>Coba lagi</button>` + refChip('support_agent', 'Halo Admisi IPB', 'data-halo')) };
+  }
+  return fromBackend(res) || localAnswer(q);
+}
+
+/* ---------- Render pesan ---------- */
+function addUser(text) {
+  cStream.insertAdjacentHTML('beforeend', `
+    <div class="flex justify-end items-start gap-2">
+      <div class="flex flex-col items-end max-w-2xl">
+        <div class="flex items-center gap-2 mb-1 text-body-sm"><span class="text-surface-variant font-medium">${esc(USER.name)} (Mahasiswa)</span><span class="text-label-caps text-outline-variant">${nowWIB()}</span></div>
+        <div class="bg-primary-container/40 border border-surface-container-highest/20 text-on-primary p-4 rounded-2xl rounded-tr-none shadow-sm backdrop-blur-md"><p class="leading-relaxed whitespace-pre-line">${esc(text)}</p></div>
+      </div>
+      <div class="w-9 h-9 rounded-full bg-secondary flex items-center justify-center text-on-secondary font-bold text-label-md shrink-0 shadow">${esc(USER.initials)}</div>
+    </div>`);
+}
+function botShell(id, q, body, iid) {
+  return `<div id="${id}" data-q="${esc(q)}" data-iid="${esc(iid || '')}" class="bot-msg flex justify-start items-start gap-2">
+    <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary shrink-0 border border-primary-fixed-dim/30 shadow"><span class="material-symbols-outlined fill-1 text-secondary-fixed">auto_awesome</span></div>
+    <div class="flex-1 min-w-0 max-w-2xl space-y-2">
+      <div class="flex flex-wrap items-center gap-2"><span class="text-label-lg font-bold text-on-primary">${esc(APP.botName)}</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/10 text-secondary-fixed text-label-caps uppercase tracking-wider"><span class="material-symbols-outlined text-[14px]">verified</span>Terverifikasi Sub-Bagian Pendidikan SV IPB</span></div>
+      ${body}</div></div>`;
+}
+const toolbar = () => `<div class="flex items-center justify-between px-1 text-outline-variant">
+  <div class="flex items-center gap-1">
+    <button type="button" class="act-copy p-1.5 rounded-lg hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors" title="Salin Jawaban"><span class="material-symbols-outlined text-[20px]">content_copy</span></button>
+    <button type="button" data-fb="ya" class="p-1.5 rounded-lg hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors" title="Membantu"><span class="material-symbols-outlined text-[20px]">thumb_up</span></button>
+    <button type="button" data-fb="tidak" class="p-1.5 rounded-lg hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors" title="Kurang Membantu"><span class="material-symbols-outlined text-[20px]">thumb_down</span></button>
+    <button type="button" class="act-refresh p-1.5 rounded-lg hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors" title="Buat Ulang Tanggapan"><span class="material-symbols-outlined text-[20px]">refresh</span></button>
+  </div><span class="text-body-sm hidden sm:inline">Respons diverifikasi AI Sistem SIMAK SV</span></div>`;
+
+function setRelated(list) {
+  const el = $('#chat-related');
+  if (!list || !list.length) { el.classList.add('hidden'); el.classList.remove('flex'); el.innerHTML = ''; return; }
+  el.innerHTML = '<span class="text-body-sm text-outline-variant flex items-center gap-1 shrink-0"><span class="material-symbols-outlined text-[18px] text-secondary-fixed">lightbulb</span>Pertanyaan Terkait:</span>' +
+    list.map(f => `<button type="button" data-chat="${esc(f.prompt)}" class="px-3 py-1.5 rounded-full bg-surface-container-lowest/10 hover:bg-surface-container-lowest/15 text-body-sm text-surface-variant hover:text-on-primary whitespace-nowrap transition-colors border border-surface-container-highest/20">${esc(f.label)}</button>`).join('');
+  el.classList.remove('hidden'); el.classList.add('flex');
+}
+const defaultRelated = () => DEFAULT_FOLLOWUPS.map((p, i) => ({ label: FOLLOWUP_LABELS[i] || p, prompt: p }));
+
+function enterConvo() {
+  $('#chat-hero').classList.add('hidden'); $('#chat-starters').classList.add('hidden');
+  cStream.classList.remove('hidden'); cStream.classList.add('flex');
+  cInput.placeholder = 'Ketik pertanyaan lanjutan untuk ' + APP.botName + '...';
+}
+function scrollEnd() {
+  // Gulirkan hanya area percakapan; halaman dan kotak input tetap pada posisinya.
+  if (cStream) cStream.scrollTo({ top: cStream.scrollHeight, behavior: 'smooth' });
+}
+function setBusy(b) { chatBusy = b; cSend.disabled = b; }
+
+async function ask(q, silent) {
+  setBusy(true); setRelated(null);
+  const id = 'b' + Date.now();
+  cStream.insertAdjacentHTML('beforeend', botShell(id, q, `<div class="inline-flex gap-1.5 bg-surface-container-lowest/5 border border-surface-container-highest/15 rounded-2xl px-5 py-3" role="status" aria-label="${esc(APP.botName)} sedang mengetik"><span class="dot w-2 h-2 rounded-full bg-secondary-fixed"></span><span class="dot w-2 h-2 rounded-full bg-secondary-fixed"></span><span class="dot w-2 h-2 rounded-full bg-secondary-fixed"></span></div>`));
+  scrollEnd();
+  const t0 = Date.now(), r = await resolveAnswer(q);
+  if (!window.google && Date.now() - t0 < 700) await new Promise(res => setTimeout(res, 700 - (Date.now() - t0)));   // jeda kecil di preview lokal
+  const el = $('#' + id); if (!el) { setBusy(false); return; }
+  el.outerHTML = botShell(id, q, r.html + (r.error ? '' : toolbar()), r.iid);
+  if (!r.error) chatHistory.push({ role: 'assistant', text: r.plain || '' });
+  setRelated(r.error ? null : (r.followups && r.followups.length ? r.followups : defaultRelated()));
+  setBusy(false); cInput.focus(); scrollEnd();
+}
+function send(text) {
+  text = (text || '').trim();
+  if (!text || chatBusy) return;
+  cInput.value = ''; enterConvo(); addUser(text); chatHistory.push({ role: 'user', text });
+  ask(text);
+}
+function applyPending() { if (pendingChat) { const t = pendingChat; pendingChat = null; send(t); } }
+
+/* ---------- Kartu topik awal ---------- */
+$('#chat-starters').innerHTML = STARTERS.map(s => `
+  <button type="button" data-chat="${esc(s.prompt)}" class="p-4 rounded-xl bg-surface-container-lowest/5 hover:bg-surface-container-lowest/10 transition-colors flex flex-col justify-between group shadow-sm text-left min-h-[132px]">
+    <div class="flex items-center justify-between mb-2">
+      <span class="w-8 h-8 rounded-lg bg-primary-container/40 flex items-center justify-center text-secondary-fixed"><span class="material-symbols-outlined text-[18px]">${esc(s.icon)}</span></span>
+      <span class="material-symbols-outlined text-outline-variant opacity-0 group-hover:opacity-100 transition-opacity text-[18px]">north_east</span>
+    </div>
+    <div><p class="text-label-lg text-on-primary font-medium line-clamp-2">${esc(s.title)}</p><p class="text-body-sm text-outline-variant line-clamp-1 mt-1">${esc(s.desc)}</p></div>
+  </button>`).join('');
+
+/* ---------- Interaksi ---------- */
+cSend.addEventListener('click', () => send(cInput.value));
+cInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(cInput.value); } });
+
+cStream.addEventListener('click', e => {
+  const copy = e.target.closest('.act-copy');
+  if (copy) {
+    const txt = copy.closest('.bot-msg').querySelector('.backdrop-blur-xl').innerText;
+    const done = () => { const ic = copy.querySelector('span'); ic.textContent = 'check'; setTimeout(() => ic.textContent = 'content_copy', 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => { fallbackCopy(txt); done(); });
+    else { fallbackCopy(txt); done(); }
+    return;
+  }
+  const fb = e.target.closest('[data-fb]');
+  if (fb) {
+    const msg = fb.closest('.bot-msg');
+    $$('[data-fb]', msg).forEach(b => b.classList.remove('text-secondary-fixed')); fb.classList.add('text-secondary-fixed');
+    gsRun('logFeedback', { type: 'chat', vote: fb.dataset.fb, ref: msg.dataset.q, interactionId: msg.dataset.iid || '', at: new Date().toISOString() }).catch(() => {});
+    toast('Terima kasih atas tanggapan Anda'); return;
+  }
+  const rf = e.target.closest('.act-refresh');
+  if (rf && !chatBusy) { const msg = rf.closest('.bot-msg'), q = msg.dataset.q; msg.remove(); chatHistory.pop(); ask(q, true); return; }
+  const rt = e.target.closest('[data-retry]');
+  if (rt && !chatBusy) { const msg = rt.closest('.bot-msg'), q = msg.dataset.q; msg.remove(); ask(q, true); return; }
+  const halo = e.target.closest('[data-halo]');
+  if (halo) { if (CONTACT.halo) window.open(CONTACT.halo, '_blank', 'noopener'); else toast('Link Halo Admisi belum diatur.'); }
+});
+function fallbackCopy(txt) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
+
+/* Input suara dihilangkan: pertanyaan dikirim melalui teks saja. */
+</script>

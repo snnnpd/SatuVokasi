@@ -1,0 +1,396 @@
+
+  let chartUnmatchedInstance = null;
+  let chartCategoryInstance = null;
+  let chartRoleWeeklyInstance = null;
+
+  // Daftar pertanyaan yang sedang tampil di tabel Actionable Insights (dipakai tombol hapus)
+  let insightsListCache = [];
+  let pendingDeleteQuestion = '';
+  let lowRatedEditItem = null;
+
+  // Data halaman Riwayat Pelatihan
+  const HISTORY_BASE_CATEGORIES = ['Akademik', 'KRS & SIMAK', 'UKT & Dispensasi', 'Perkuliahan', 'Magang MBKM'];
+  let historyRecordsCache = [];   // seluruh record dari server
+  let historyDisplayed = [];      // record yang sedang tampil (setelah filter & urutan)
+  let historyEditRecord = null;
+  let historyDeleteRecord = null;
+
+  // Token sesi admin (diverifikasi server pada setiap fungsi admin)
+  function adminToken() {
+    return currentAdmin && currentAdmin.token ? currentAdmin.token : '';
+  }
+
+  // Jika server menolak karena sesi berakhir: tutup portal & minta login ulang. Mengembalikan true bila sesi berakhir.
+  function handleSessionExpired(res) {
+    if (res && res.code === 'SESSION_EXPIRED') {
+      alert(res.message || 'Sesi admin berakhir. Silakan login ulang.');
+      currentAdmin = null;
+      try { localStorage.removeItem('satuvokasi_admin_session'); } catch (e) {}
+      document.getElementById('admin-portal-wrapper').style.display = 'none';
+      return true;
+    }
+    return false;
+  }
+
+  // Diekspos secara eksplisit pada window agar dapat dipanggil oleh bootstrap
+  // AdminDashboardPage.html setelah kode handoff berhasil diverifikasi.
+  window.openFullAdminPortal = function openFullAdminPortal(adminObj) {
+    document.getElementById('admin-topbar-subtitle').innerText = `${adminObj.role} (${adminObj.adminName})`;
+    document.getElementById('admin-portal-wrapper').style.display = 'flex';
+
+    // switchAdminSubPage('dashboard') sudah memanggil loadAdminDashboardAnalytics().
+    // Jangan mengirim permintaan analytics kedua kali.
+    switchAdminSubPage('dashboard');
+  };
+
+  function logoutAdminPortal() {
+    // Cegah submit logout berulang.
+    if (window.__svAdminLogoutInProgress) return;
+
+    const tokenToRevoke = adminToken();
+    const baseUrl = String(window.SV_WEB_APP_URL || '').split('?')[0].split('#')[0];
+    const returnUi = String(window.SV_RETURN_UI || 'desktop').toLowerCase() === 'mobile'
+      ? 'mobile'
+      : 'desktop';
+
+    const logoutForm = document.getElementById('sv-admin-logout-form');
+    const tokenInput = document.getElementById('sv-admin-logout-token');
+    const returnUiInput = document.getElementById('sv-admin-logout-return-ui');
+
+    if (!baseUrl || !logoutForm || !tokenInput || !returnUiInput) {
+      alert('Form logout tidak tersedia. Silakan muat ulang halaman dan coba kembali.');
+      return;
+    }
+
+    // Token dikirim melalui body POST, bukan query URL. doPost(e) akan
+    // menghapus sesi di CacheService lalu merender Index atau DeskIndex.
+    tokenInput.value = tokenToRevoke;
+    returnUiInput.value = returnUi;
+    logoutForm.action = baseUrl;
+    logoutForm.method = 'post';
+    logoutForm.target = '_top';
+
+    window.__svAdminLogoutInProgress = true;
+    const logoutButton = document.getElementById('admin-logout-button');
+    if (logoutButton) {
+      logoutButton.disabled = true;
+      logoutButton.setAttribute('aria-busy', 'true');
+    }
+
+    // Submit sinkron di dalam event klik mempertahankan user activation,
+    // sehingga browser mengizinkan target="_top" pada iframe HtmlService.
+    // Server mencabut token dan mengembalikan halaman utama sesuai orientasi.
+    logoutForm.submit();
+  }
+
+  // Ekspos handler secara eksplisit pada window agar tombol Logout yang
+  // menggunakan inline onclick tetap dapat memanggilnya di halaman mandiri.
+  window.logoutAdminPortal = logoutAdminPortal;
+
+  function switchAdminSubPage(page) {
+    document.getElementById('admin-page-dashboard').style.display = (page === 'dashboard') ? 'flex' : 'none';
+    document.getElementById('admin-page-train').style.display = (page === 'train') ? 'flex' : 'none';
+    document.getElementById('admin-page-history').style.display = (page === 'history') ? 'flex' : 'none';
+
+    document.getElementById('tab-btn-dashboard').classList.toggle('active', page === 'dashboard');
+    document.getElementById('tab-btn-train').classList.toggle('active', page === 'train');
+    document.getElementById('tab-btn-history').classList.toggle('active', page === 'history');
+
+    if (page === 'dashboard') {
+      loadAdminDashboardAnalytics();
+    }
+    if (page === 'history') {
+      if (typeof window.loadTrainingHistory === 'function') {
+        window.loadTrainingHistory();
+      } else {
+        var historyDiagnosticMessage;
+        if (!window.__SV_HISTORY_MODULE_STARTED__) {
+          historyDiagnosticMessage =
+            'Diagnostik Riwayat: kode AdminDashboardHistory.html tidak mulai dieksekusi. Periksa hasil include pada AdminDashboardPage.html dan deployment yang aktif.';
+        } else if (!window.__SV_HISTORY_MODULE_REGISTERED__) {
+          historyDiagnosticMessage =
+            'Diagnostik Riwayat: file mulai dieksekusi, tetapi fungsi loadTrainingHistory belum berhasil didaftarkan. Periksa inisialisasi AdminDashboardHistory.html.';
+        } else if (!window.__SV_HISTORY_MODULE_COMPLETED__) {
+          historyDiagnosticMessage =
+            'Diagnostik Riwayat: fungsi loadTrainingHistory sudah didaftarkan, tetapi eksekusi modul tidak mencapai bagian akhir.';
+        } else {
+          historyDiagnosticMessage =
+            'Diagnostik Riwayat: modul selesai dieksekusi, tetapi fungsi loadTrainingHistory tidak tersedia saat dipanggil. Periksa kemungkinan fungsi tertimpa oleh script lain.';
+        }
+        setAdminTableStatus(
+          'history-table-body',
+          historyDiagnosticMessage,
+          '#E11D48'
+        );
+      }
+    }
+  }
+
+  // ID permintaan mencegah respons lama menimpa hasil permintaan terbaru.
+  let adminAnalyticsRequestId = 0;
+  let adminChartJsPromise = null;
+
+  function setAdminTableStatus(tbodyId, message, color) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = tbodyId === 'insights-table-body' ? 3 : (tbodyId === 'history-table-body' ? 4 : 5);
+    cell.style.cssText =
+      'text-align:center;padding:20px;font-weight:600;color:' +
+      (color || '#64748B');
+
+    // textContent mencegah pesan error diperlakukan sebagai HTML.
+    cell.textContent = message;
+    row.appendChild(cell);
+    tbody.replaceChildren(row);
+  }
+
+  function setAdminChartStatus(canvasId, message) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !canvas.parentElement) return;
+
+    const box = canvas.parentElement;
+    let status = box.querySelector('.admin-chart-status');
+
+    if (!status) {
+      status = document.createElement('div');
+      status.className = 'admin-chart-status';
+      status.style.cssText =
+        'position:absolute;inset:0;display:flex;align-items:center;' +
+        'justify-content:center;text-align:center;padding:16px;' +
+        'color:#64748B;font-size:13px;line-height:1.5;';
+      box.appendChild(status);
+    }
+
+    status.textContent = message;
+  }
+
+  function clearAdminChartStatus(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !canvas.parentElement) return;
+
+    const status = canvas.parentElement.querySelector('.admin-chart-status');
+    if (status) status.remove();
+  }
+
+  // Chart.js dimuat setelah data tabel berhasil diproses. Ini menghindari
+  // kegagalan satu grafik yang menghentikan rendering komponen dashboard lain.
+  function ensureAdminChartJs() {
+    if (window.Chart) return Promise.resolve(window.Chart);
+    if (adminChartJsPromise) return adminChartJsPromise;
+
+    adminChartJsPromise = new Promise(function(resolve, reject) {
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+      script.async = true;
+
+      script.onload = function() {
+        if (window.Chart) resolve(window.Chart);
+        else reject(new Error('Chart.js berhasil dimuat, tetapi objek Chart tidak tersedia.'));
+      };
+
+      script.onerror = function() {
+        reject(new Error('Pustaka Chart.js gagal dimuat. Periksa koneksi internet atau CDN.'));
+      };
+
+      document.head.appendChild(script);
+    }).catch(function(error) {
+      adminChartJsPromise = null;
+      throw error;
+    });
+
+    return adminChartJsPromise;
+  }
+
+  function renderAdminChartsSafely(res) {
+    ensureAdminChartJs().then(function(ChartLibrary) {
+      ChartLibrary.defaults.font.family = "'Inter', 'Poppins', sans-serif";
+
+      const chartJobs = [
+        {
+          id: 'chartUnmatchedBar',
+          render: function() {
+            renderUnmatchedBarChart(
+              Array.isArray(res.unmatchedChartLabels) ? res.unmatchedChartLabels : [],
+              Array.isArray(res.unmatchedChartValues) ? res.unmatchedChartValues : []
+            );
+          }
+        },
+        {
+          id: 'chartCategoryBar',
+          render: function() {
+            renderCategoryBarChart(
+              Array.isArray(res.categoryLabels) ? res.categoryLabels : [],
+              Array.isArray(res.categoryValues) ? res.categoryValues : []
+            );
+          }
+        },
+        {
+          id: 'chartRoleWeeklyLine',
+          render: function() {
+            renderRoleWeeklyLineChart(
+              Array.isArray(res.weeklyLabels) ? res.weeklyLabels : [],
+              res.roleContributions || {}
+            );
+          }
+        }
+      ];
+
+      chartJobs.forEach(function(job) {
+        try {
+          clearAdminChartStatus(job.id);
+          job.render();
+        } catch (error) {
+          setAdminChartStatus(
+            job.id,
+            'Grafik gagal ditampilkan: ' +
+            (error && error.message ? error.message : String(error))
+          );
+        }
+      });
+    }).catch(function(error) {
+      ['chartUnmatchedBar', 'chartCategoryBar', 'chartRoleWeeklyLine'].forEach(function(id) {
+        setAdminChartStatus(
+          id,
+          'Grafik tidak dapat dimuat: ' +
+          (error && error.message ? error.message : String(error))
+        );
+      });
+    });
+  }
+
+  function showAdminAnalyticsError(message) {
+    const safeMessage = String(message || 'Terjadi kesalahan yang tidak diketahui.');
+
+    setAdminTableStatus(
+      'insights-table-body',
+      'Gagal memuat Actionable Insights: ' + safeMessage,
+      '#E11D48'
+    );
+
+    setAdminTableStatus(
+      'lowrated-table-body',
+      'Gagal memuat jawaban kurang membantu: ' + safeMessage,
+      '#E11D48'
+    );
+
+    ['chartUnmatchedBar', 'chartCategoryBar', 'chartRoleWeeklyLine'].forEach(function(id) {
+      setAdminChartStatus(id, 'Gagal memuat data grafik: ' + safeMessage);
+    });
+
+    ['adm-kpi-kb', 'adm-kpi-unmatched', 'adm-kpi-accuracy', 'adm-kpi-feedback'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el && (el.textContent.trim() === '...' || el.textContent.trim() === 'Memuat...')) {
+        el.textContent = '-';
+      }
+    });
+  }
+
+  function loadAdminDashboardAnalytics() {
+    const requestId = ++adminAnalyticsRequestId;
+    const token = adminToken();
+
+    // Jangan mengirim request tanpa token; kondisi ini sebelumnya dapat terlihat
+    // seperti dashboard yang terus memuat data karena respons tidak ditangani.
+    if (!token) {
+      showAdminAnalyticsError('Token sesi admin tidak ditemukan. Silakan logout dan login kembali.');
+      return;
+    }
+
+    setAdminTableStatus('insights-table-body', 'Memuat data...', '#64748B');
+    setAdminTableStatus('lowrated-table-body', 'Memuat data...', '#64748B');
+
+    const timeoutId = setTimeout(function() {
+      if (requestId !== adminAnalyticsRequestId) return;
+      showAdminAnalyticsError(
+        'Server belum memberikan respons dalam 35 detik. Periksa eksekusi getAdminFullAnalytics() pada Apps Script.'
+      );
+    }, 35000);
+
+    if (!window.google || !google.script || !google.script.run) {
+      clearTimeout(timeoutId);
+      showAdminAnalyticsError('google.script.run tidak tersedia pada halaman ini.');
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (requestId !== adminAnalyticsRequestId) return;
+        clearTimeout(timeoutId);
+
+        if (handleSessionExpired(res)) return;
+
+        if (!res || res.success !== true) {
+          showAdminAnalyticsError(
+            res && res.message
+              ? res.message
+              : 'Server mengembalikan respons kosong atau tidak valid.'
+          );
+          return;
+        }
+
+        // KPI dan tabel diproses dengan isolasi try/catch agar satu komponen gagal
+        // tidak menghentikan komponen atau grafik dashboard lainnya.
+        try {
+          document.getElementById('adm-kpi-kb').innerText = Number(res.totalKB || 0);
+          document.getElementById('adm-kpi-unmatched').innerText = Number(res.totalUnmatched || 0);
+
+          const accEl = document.getElementById('adm-kpi-accuracy');
+          const accuracy = Number(res.accuracyScore || 0);
+          accEl.innerText = accuracy + '%';
+          accEl.style.color =
+            accuracy >= 80 ? '#059669' :
+            (accuracy >= 50 ? '#D97706' : '#E11D48');
+
+          renderFeedbackKpi(res.feedback || null);
+        } catch (kpiErr) {
+          console.error('KPI render error:', kpiErr);
+        }
+
+        try {
+          renderLowRatedTable(
+            res.feedback && Array.isArray(res.feedback.lowRated)
+              ? res.feedback.lowRated
+              : []
+          );
+        } catch (lowRatedErr) {
+          setAdminTableStatus(
+            'lowrated-table-body',
+            'Gagal menampilkan jawaban kurang membantu: ' +
+              (lowRatedErr && lowRatedErr.message ? lowRatedErr.message : String(lowRatedErr)),
+            '#E11D48'
+          );
+        }
+
+        try {
+          renderActionableInsightsTable(
+            Array.isArray(res.actionableInsights)
+              ? res.actionableInsights
+              : []
+          );
+        } catch (insightsErr) {
+          setAdminTableStatus(
+            'insights-table-body',
+            'Gagal menampilkan Actionable Insights: ' +
+              (insightsErr && insightsErr.message ? insightsErr.message : String(insightsErr)),
+            '#E11D48'
+          );
+        }
+
+        // Grafik dirender secara terpisah dan tidak memblokir tabel/KPI.
+        renderAdminChartsSafely(res);
+      })
+      .withFailureHandler(function(error) {
+        if (requestId !== adminAnalyticsRequestId) return;
+        clearTimeout(timeoutId);
+
+        showAdminAnalyticsError(
+          error && error.message
+            ? error.message
+            : String(error || 'Komunikasi dengan Google Apps Script gagal.')
+        );
+      })
+      .getAdminFullAnalytics(token);
+  }

@@ -1,0 +1,147 @@
+<style>
+  /* Layout desktop chatbot: area kerja setinggi viewport di bawah header. */
+  main:has(#view-edubot:not(.hidden)) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  #view-edubot {
+    height: calc(100dvh - 5rem);
+    min-height: 0;
+    overflow: hidden;
+  }
+  #view-edubot > .edubot-page {
+    height: 100%;
+    min-height: 0;
+  }
+  #view-edubot #chat-workspace {
+    min-height: 0;
+  }
+  #view-edubot #chat-stream {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    /* Beri ruang di atas agar pesan pertama tidak menempel pada header. */
+    padding-top: 1.5rem;
+    box-sizing: border-box;
+  }
+  #view-edubot #chat-stream::-webkit-scrollbar { display: none; }
+
+  /* Composer dibuat lebih ringkas dan tombol selalu tepat di tengah vertikal. */
+  #view-edubot #chat-composer {
+    width: min(100%, 56rem) !important;
+    max-width: 56rem !important;
+    margin-inline: auto;
+  }
+  #view-edubot #chat-composer .chat-input-shell {
+    width: 100%;
+    height: 4.75rem;
+    min-height: 4.75rem;
+    max-height: 4.75rem;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border-radius: 9999px;
+    padding: 0 .75rem 0 1.15rem;
+  }
+  #view-edubot #chat-composer .chat-input-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+  #view-edubot #chat-composer #chat-input {
+    display: block;
+    flex: 1 1 auto;
+    width: 0;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    max-height: 2.75rem;
+    margin: 0;
+    padding-top: .55rem;
+    padding-bottom: .55rem;
+    line-height: 1.5rem;
+    box-sizing: border-box;
+    overflow-y: auto;
+    align-self: center;
+  }
+  #view-edubot #chat-composer #btn-send {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    max-width: 2.75rem;
+    max-height: 2.75rem;
+    flex: 0 0 2.75rem;
+    padding: 0;
+    margin: 0;
+    align-self: center;
+  }
+  #view-edubot .edubot-disclaimer {
+    padding-top: .75rem;
+    padding-bottom: 1.5rem;
+    transform: translateY(0);
+  }
+  @media (max-height: 760px) and (min-width: 768px) {
+    #view-edubot .edubot-content { padding-top: .75rem; padding-bottom: .5rem; }
+    #view-edubot #chat-workspace { gap: 1rem; }
+    #view-edubot #chat-hero { gap: .65rem; }
+    #view-edubot #chat-starters { gap: .5rem; }
+    #view-edubot .edubot-disclaimer { padding-top: .5rem; }
+  }
+</style>
+
+<section id="view-edubot" class="hidden">
+  <div class="edubot-page relative flex flex-col bg-primary text-on-primary overflow-hidden">
+    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] max-w-full h-[350px] bg-primary-container/30 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-10 right-10 w-72 h-72 bg-secondary/15 rounded-full blur-[90px] pointer-events-none"></div>
+
+    <div class="edubot-content relative z-10 flex-1 min-h-0 flex flex-col items-center px-6 sm:px-10 pt-5 pb-4 w-full">
+      <div id="chat-workspace" class="w-full max-w-4xl flex-1 min-h-0 flex flex-col justify-center gap-5">
+
+        <!-- Sapaan awal -->
+        <div id="chat-hero" class="text-center space-y-4 shrink-0">
+          <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-surface-container-lowest/10 backdrop-blur-md shadow-sm">
+            <span class="material-symbols-outlined text-[18px] text-secondary-fixed fill-1">auto_awesome</span>
+            <span class="text-label-caps uppercase tracking-wider text-secondary-fixed"><span data-app="botName"></span></span>
+            <span class="text-outline-variant">•</span>
+            <span class="text-label-caps text-surface-variant">Terintegrasi SV IPB</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-[1.2] max-w-4xl mx-auto">Halo <span data-user="first"></span>, apa rencana akademikmu hari ini?</h1>
+          <p class="text-xs sm:text-sm text-surface-variant max-w-2xl mx-auto leading-relaxed">Asisten AI Resmi Sekolah Vokasi IPB terhubung dengan Buku Pedoman Akademik 2026/2027, SIMAK.</p>
+        </div>
+
+        <!-- Percakapan -->
+        <div id="chat-stream" class="hidden flex-col gap-6 text-left w-full"></div>
+
+        <!-- Input (menempel di bawah saat percakapan panjang) -->
+        <div id="chat-composer" class="w-full space-y-2 shrink-0 z-20">
+          <div id="chat-related" class="hidden items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          <div class="chat-input-shell w-full rounded-full bg-surface-container-lowest/10 backdrop-blur-2xl shadow-xl border border-surface-container-highest/20 focus-within:bg-surface-container-lowest/15 transition-colors">
+            <div class="chat-input-row">
+              <textarea id="chat-input" rows="1" aria-label="Pertanyaan" class="flex-1 min-w-0 bg-transparent resize-none outline-none text-body-md text-on-primary placeholder:text-outline-variant/70 px-1 leading-normal" placeholder="Tanyakan seputar KRS, jadwal, cuti, UKT, atau magang..."></textarea>
+              <button id="btn-send" type="button" title="Kirim Pertanyaan" class="rounded-full bg-secondary hover:bg-secondary-container text-on-secondary flex items-center justify-center shadow-lg transition active:scale-95 disabled:opacity-50"><span class="material-symbols-outlined">arrow_upward</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu topik awal -->
+        <div id="chat-starters" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-left"></div>
+      </div>
+
+      <p class="edubot-disclaimer w-full max-w-2xl text-center pt-4 text-xs sm:text-sm text-outline-variant leading-relaxed shrink-0"><span data-app="botName"></span> menyajikan informasi berbasis regulasi resmi Buku Pedoman Akademik SV IPB. Untuk keputusan final administratif, hubungi Sub-Bagian Pendidikan &amp; Halo Admisi IPB.</p>
+    </div>
+  </div>
+</section>

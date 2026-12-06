@@ -1,0 +1,85 @@
+  function renderUnmatchedBarChart(labels, values) {
+    const ctx = document.getElementById('chartUnmatchedBar').getContext('2d');
+    if (chartUnmatchedInstance) chartUnmatchedInstance.destroy();
+
+    chartUnmatchedInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels.length ? labels : ['Belum ada data'],
+        datasets: [{
+          label: 'Frekuensi Ditanyakan',
+          data: values.length ? values : [0],
+          backgroundColor: '#E11D48',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F1F5F9' } }
+        }
+      }
+    });
+  }
+
+  function renderCategoryBarChart(labels, values) {
+    const ctx = document.getElementById('chartCategoryBar').getContext('2d');
+    if (chartCategoryInstance) chartCategoryInstance.destroy();
+
+    chartCategoryInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels.length ? labels : ['Umum'],
+        datasets: [{
+          label: 'Jumlah Materi KB',
+          data: values.length ? values : [0],
+          backgroundColor: ['#071E3D', '#C2185B', '#1E40AF', '#0284C7', '#059669'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F1F5F9' } }
+        }
+      }
+    });
+  }
+
+  function renderRoleWeeklyLineChart(weekLabels, roleContributions) {
+    const ctx = document.getElementById('chartRoleWeeklyLine').getContext('2d');
+    if (chartRoleWeeklyInstance) chartRoleWeeklyInstance.destroy();
+
+    const colors = ['#071E3D', '#C2185B', '#1E40AF', '#059669'];
+    const datasets = Object.keys(roleContributions).map((roleName, idx) => ({
+      label: roleName,
+      data: roleContributions[roleName],
+      borderColor: colors[idx % colors.length],
+      backgroundColor: colors[idx % colors.length],
+      tension: 0.3,
+      fill: false
+    }));
+
+    chartRoleWeeklyInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: weekLabels,
+        datasets: datasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F1F5F9' } }
+        }
+      }
+    });
+  }
+

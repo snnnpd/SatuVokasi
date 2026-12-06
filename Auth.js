@@ -1,0 +1,208 @@
+// ============================================================================
+// UTILS & AUTENTIKASI ADMIN
+// ============================================================================
+const ADMIN_SESSION_PREFIX = "ADM_SESS_";
+const ADMIN_SESSION_TTL = 21600;        // 6 jam (batas maksimum CacheService)
+const ADMIN_LOGIN_MAX_FAIL = 5;         // gagal login berturut-turut sebelum dikunci
+const ADMIN_LOGIN_LOCK_SECONDS = 900;   // 15 menit
+
+function hashPassword(password) {
+  if (!password) return "";
+  const rawHash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(password).trim());
+  return rawHash.map(byte => ('0' + (byte & 0xFF).toString(16)).slice(-2)).join('');
+}
+
+function adminLogin(email, password) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheet = ss.getSheetByName("Admin_Users");
+
+    if (!sheet) {
+      sheet = ss.insertSheet("Admin_Users");
+      sheet.appendRow(["Admin_ID", "Nama_Lengkap", "Email", "Password_Hash", "Role", "Status", "Last_Login"]);
+      const defaultHash = hashPassword("admin123");
+      sheet.appendRow(["ADM001", "Administrator SV IPB", "admin@apps.ipb.ac.id", defaultHash, "Super Admin", "Aktif", new Date()]);
+    }
+
+    const data = sheet.getDataRange().getValues();
+    const inputEmail = String(email).trim().toLowerCase();
+    const inputPass = String(password).trim();
+    const inputHash = hashPassword(inputPass);
+
+    // Pembatasan percobaan login per email
+    const cache = CacheService.getScriptCache();
+    const failKey = "ADM_FAIL_" + textHash_(inputEmail);
+    const failCount = parseInt(cache.get(failKey) || "0", 10);
+    if (failCount >= ADMIN_LOGIN_MAX_FAIL) {
+      return { success: false, message: "Terlalu banyak percobaan login yang gagal. Silakan coba lagi dalam 15 menit." };
+    }
+    const registerFail = function () {
+      try { cache.put(failKey, String(failCount + 1), ADMIN_LOGIN_LOCK_SECONDS); } catch (e) { }
+    };
+
+    for (let i = 1; i < data.length; i++) {
+      const rowEmail = String(data[i][2]).trim().toLowerCase();
+      const rowStoredPass = String(data[i][3]).trim();
+      const rowStatus = String(data[i][5]).trim().toLowerCase();
+
+      if (rowEmail === inputEmail) {
+        if (rowStatus !== "aktif") {
+          return { success: false, message: "Akses ditolak. Akun Anda sedang dalam status Nonaktif." };
+        }
+
+        // Mendukung password hash SHA-256 maupun plain text pada sheet Admin_Users.
+        // Jika yang tersimpan berupa hash, hanya hash yang boleh cocok (hash tidak bisa dipakai sebagai password).
+        // Jika masih plain text, password dicocokkan lalu otomatis diubah menjadi hash.
+        const storedIsHash = /^[a-f0-9]{64}$/i.test(rowStoredPass);
+        const passOk = storedIsHash
+          ? rowStoredPass.toLowerCase() === inputHash
+          : (rowStoredPass !== "" && rowStoredPass === inputPass);
+
+        if (passOk) {
+          if (!storedIsHash) sheet.getRange(i + 1, 4).setValue(inputHash);
+          sheet.getRange(i + 1, 7).setValue(new Date());
+          cache.remove(failKey);
+
+          const adminData = {
+            adminId: data[i][0],
+            adminName: data[i][1] || "Admin Akademik",
+            email: data[i][2],
+            role: data[i][4] || "Admin Akademik"
+          };
+          return {
+            success: true,
+            adminId: adminData.adminId,
+            adminName: adminData.adminName,
+            email: adminData.email,
+            role: adminData.role,
+            token: createAdminSession_(adminData)
+          };
+        } else {
+          registerFail();
+          return { success: false, message: "Email atau password yang Anda masukkan salah." };
+        }
+      }
+    }
+    registerFail();
+    return { success: false, message: "Akun email admin tidak ditemukan." };
+  } catch (err) {
+    return { success: false, message: "Terjadi kesalahan autentikasi: " + err.message };
+  }
+}
+
+// ----------------------------------------------------------------------------
+// SESI ADMIN (diverifikasi di SERVER pada setiap fungsi admin)
+// Fungsi berakhiran "_" tidak dapat dipanggil dari browser lewat google.script.run.
+// ----------------------------------------------------------------------------
+function createAdminSession_(adminData) {
+  const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "");
+  const payload = {
+    adminId: adminData.adminId,
+    adminName: adminData.adminName,
+    email: adminData.email,
+    role: adminData.role,
+    createdAt: Date.now()
+  };
+  CacheService.getScriptCache().put(ADMIN_SESSION_PREFIX + token, JSON.stringify(payload), ADMIN_SESSION_TTL);
+  return token;
+}
+
+// Mengembalikan data sesi atau null bila token tidak valid/kedaluwarsa. Masa berlaku diperpanjang setiap dipakai.
+function requireAdminSession_(token) {
+  const t = String(token || "").trim();
+  if (!/^[a-f0-9]{64}$/.test(t)) return null;
+
+  const cache = CacheService.getScriptCache();
+  const raw = cache.get(ADMIN_SESSION_PREFIX + t);
+  if (!raw) return null;
+
+  try {
+    const session = JSON.parse(raw);
+    cache.put(ADMIN_SESSION_PREFIX + t, raw, ADMIN_SESSION_TTL);
+    return session;
+  } catch (e) {
+    return null;
+  }
+}
+
+function sessionExpiredResponse_() {
+  return { success: false, code: "SESSION_EXPIRED", message: "Sesi admin berakhir atau tidak valid. Silakan login ulang." };
+}
+
+function adminLogout(token) {
+  try {
+    const t = String(token || "").trim();
+    if (/^[a-f0-9]{64}$/.test(t)) CacheService.getScriptCache().remove(ADMIN_SESSION_PREFIX + t);
+  } catch (e) { }
+  return { success: true };
+}
+
+// Memvalidasi token sesi yang dipulihkan browser setelah halaman dimuat ulang.
+function validateAdminSession(token) {
+  const session = requireAdminSession_(token);
+  if (!session) return sessionExpiredResponse_();
+  return { success: true, adminId: session.adminId, adminName: session.adminName, email: session.email, role: session.role, token: String(token) };
+}
+
+
+// ----------------------------------------------------------------------------
+// HANDOFF SEKALI PAKAI UNTUK MEMINDAHKAN SESI KE HALAMAN DASHBOARD MANDIRI.
+// Token admin tidak diletakkan pada URL karena fragment dapat hilang ketika
+// Google Apps Script mengalihkan /exec ke userCodeAppPanel.
+const ADMIN_HANDOFF_PREFIX = "ADM_HANDOFF_";
+const ADMIN_HANDOFF_TTL = 120; // 2 menit
+
+function createAdminDashboardHandoff(token, returnUi) {
+  const session = requireAdminSession_(token);
+  if (!session) return sessionExpiredResponse_();
+
+  const code = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "");
+  const payload = {
+    token: String(token),
+    returnUi: String(returnUi || "desktop") === "mobile" ? "mobile" : "desktop",
+    createdAt: Date.now()
+  };
+
+  CacheService.getScriptCache().put(
+    ADMIN_HANDOFF_PREFIX + code,
+    JSON.stringify(payload),
+    ADMIN_HANDOFF_TTL
+  );
+
+  return { success: true, handoff: code };
+}
+
+// Mengambil dan langsung menghapus kode handoff agar hanya dapat digunakan sekali.
+function consumeAdminDashboardHandoff(handoffCode) {
+  const code = String(handoffCode || "").trim();
+  if (!/^[a-f0-9]{64}$/i.test(code)) {
+    return { success: false, message: "Kode pemindahan sesi tidak valid. Silakan login kembali." };
+  }
+
+  const cache = CacheService.getScriptCache();
+  const key = ADMIN_HANDOFF_PREFIX + code;
+  const raw = cache.get(key);
+  if (!raw) {
+    return { success: false, message: "Kode pemindahan sesi sudah kedaluwarsa atau telah digunakan. Silakan login kembali." };
+  }
+
+  cache.remove(key);
+
+  try {
+    const handoff = JSON.parse(raw);
+    const session = requireAdminSession_(handoff.token);
+    if (!session) return sessionExpiredResponse_();
+
+    return {
+      success: true,
+      adminId: session.adminId,
+      adminName: session.adminName,
+      email: session.email,
+      role: session.role,
+      token: handoff.token,
+      returnUi: handoff.returnUi === "mobile" ? "mobile" : "desktop"
+    };
+  } catch (err) {
+    return { success: false, message: "Data pemindahan sesi tidak dapat dibaca. Silakan login kembali." };
+  }
+}
