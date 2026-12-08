@@ -104,7 +104,7 @@ function localAnswer(q) {
     const f = FAQS[best], text = /<[a-z][\s\S]*>/i.test(f.a) ? htmlToMd(f.a) : f.a;
     return { html: answerCard(`<h4 class="text-body-md font-semibold text-secondary-fixed">${esc(f.q)}</h4>${md(text)}`, refChip('quiz', 'Lihat di FAQ', `data-faq-open="${best}"`)), plain: text };
   }
-  const t = 'Maaf, EduBot belum menemukan jawaban pasti di Buku Pedoman Akademik. Coba telusuri halaman FAQ atau hubungi Halo Admisi IPB agar dijawab staf Sub-Bagian Pendidikan.';
+  const t = 'Maaf, DIVA belum menemukan jawaban pasti di Buku Pedoman Akademik. Coba telusuri halaman FAQ atau hubungi Halo Admisi IPB agar dijawab staf Sub-Bagian Pendidikan.';
   return { html: answerCard(`<p class="text-surface-variant leading-relaxed">${esc(t.replace('EduBot', APP.botName))}</p>`, refChip('quiz', 'Buka direktori FAQ', 'data-go="faq:all"') + refChip('support_agent', 'Halo Admisi IPB', 'data-halo')), plain: t };
 }
 

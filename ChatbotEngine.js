@@ -34,7 +34,7 @@ const MATCH_CONFIG = {
                       "ajukan", "syarat", "persyaratan", "ketentuan", "aturan", "langkah", "lengkap", "mekanisme"],
   // Kata institusi: muncul di hampir semua pertanyaan/jawaban KB ("SV IPB", "Sekolah Vokasi IPB"),
   // sehingga tidak membedakan topik. Tidak dianggap bukti topik.
-  INSTITUTION_TOKENS: ["ipb", "sv", "vokasi", "sekolah", "university", "universitas", "kampus", "akademik", "edubot"]
+  INSTITUTION_TOKENS: ["ipb", "sv", "vokasi", "sekolah", "university", "universitas", "kampus", "akademik", "diva"]
 };
 
 // Himpunan kata non-topik (umum + prosedural + institusi), termasuk bentuk setelah stemming.
@@ -77,7 +77,7 @@ function askChatbot(userQuery, attachmentData) {
     if (!rawQuery) {
       return { 
         success: true, 
-        answer: "Halo! Saya EduBot, asisten virtual resmi Layanan Akademik SV IPB. Ada yang bisa saya bantu?" 
+        answer: "Halo! Saya DIVA (Digital Interactive Vocational Assistant), asisten virtual akademik resmi Sekolah Vokasi IPB. Ada yang bisa saya bantu?" 
       };
     }
 
@@ -587,7 +587,7 @@ function debugChatbot(query) {
 function analyzeAttachmentWithGemini(userQuery, attachmentData) {
   try {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-    const prompt = `Anda adalah EduBot, asisten virtual resmi Layanan Akademik Sekolah Vokasi IPB University (SatuVokasi). Analisis berkas lampiran mahasiswa berikut dan jawab pertanyaannya secara jelas:\n\nPertanyaan: ${userQuery || "Tolong bantu jelaskan isi dokumen/gambar akademik ini."}`;
+    const prompt = `Anda adalah DIVA (Digital Interactive Vocational Assistant), asisten virtual resmi Layanan Akademik Sekolah Vokasi IPB University (SatuVokasi). Analisis berkas lampiran mahasiswa berikut dan jawab pertanyaannya secara jelas:\n\nPertanyaan: ${userQuery || "Tolong bantu jelaskan isi dokumen/gambar akademik ini."}`;
 
     const payload = {
       contents: [{

@@ -350,4 +350,120 @@
   .stat-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; }
   .stat-num { font-size: 1.15rem; font-weight: 800; color: #071E3D; }
   .stat-label { font-size: 0.65rem; color: #64748B; font-weight: 600; }
+
+
+  /* =========================================================
+     DIVA HERO CARD — PENYEMPURNAAN TAMPILAN MOBILE
+     Hanya mengatur kartu DIVA pada halaman Beranda.
+     ========================================================= */
+  #view-home .edubot-hero-card {
+    box-sizing: border-box;
+    padding: 16px;
+    gap: 14px;
+    width: 100%;
+  }
+
+  #view-home .hero-content-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  #view-home .hero-bot-icon {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    line-height: 1;
+  }
+
+  #view-home .hero-text-block {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #view-home .hero-text-block .hero-title {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  #view-home .hero-text-block .hero-desc:first-of-type {
+    margin: 2px 0 6px !important;
+    font-size: 0.82rem !important;
+    line-height: 1.3;
+    font-weight: 700 !important;
+    overflow-wrap: anywhere;
+  }
+
+  #view-home .hero-text-block .hero-desc:last-of-type {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+  }
+
+  #view-home .btn-start-chat-hero {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    gap: 12px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+
+  #view-home .btn-start-chat-hero > span:first-child {
+    text-align: left;
+  }
+
+  #view-home .btn-start-chat-hero .arrow-icon {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  @media (max-width: 380px) {
+    #view-home .edubot-hero-card {
+      padding: 14px;
+      gap: 12px;
+    }
+
+    #view-home .hero-content-row {
+      gap: 10px;
+    }
+
+    #view-home .hero-bot-icon {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 14px;
+      font-size: 1.45rem;
+    }
+
+    #view-home .hero-text-block .hero-title {
+      font-size: 1.08rem;
+    }
+
+    #view-home .hero-text-block .hero-desc:first-of-type {
+      font-size: 0.76rem !important;
+    }
+
+    #view-home .hero-text-block .hero-desc:last-of-type {
+      font-size: 0.76rem;
+    }
+
+    #view-home .btn-start-chat-hero {
+      min-height: 46px;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+    }
+  }
+
 </style>

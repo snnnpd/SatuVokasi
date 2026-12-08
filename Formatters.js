@@ -97,7 +97,7 @@ const MATCH_STOP_WORDS = new Set([
   "dan", "atau", "itu", "bisa", "dapat", "gimana", "gmn", "akan", "sudah", "sih", "dong", "nih",
   "ya", "kah", "dari", "ke", "oleh", "mohon", "minta", "ingin", "mau", "tahu", "tau", "agar",
   "supaya", "jika", "kalau", "bila", "harus", "perlu", "tersebut", "setelah", "sebelum", "sedang",
-  "lagi", "masih", "belum", "min", "admin", "bot", "edubot", "halo", "hai", "hi", "selamat",
+  "lagi", "masih", "belum", "min", "admin", "bot", "diva", "halo", "hai", "hi", "selamat",
   "pagi", "siang", "sore", "malam", "terima", "kasih", "makasih", "dilaksanakan", "diadakan",
   "berlangsung", "pelaksanaan", "mengenai", "seputar", "terkait", "sebuah", "para"
 ]);

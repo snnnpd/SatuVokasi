@@ -1,5 +1,5 @@
 // ============================================================================
-// KONFIGURASI UTAMA EDUBOT SV IPB
+// KONFIGURASI UTAMA DIVA — DIGITAL INTERACTIVE VOCATIONAL ASSISTANT
 // ============================================================================
 const SPREADSHEET_ID = "1PdTKI0h5fMwpTFupVtYRq39i9aXaRByfSpSOGiAb6Ds";
 
