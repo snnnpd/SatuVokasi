@@ -16,20 +16,20 @@ SatuVokasi merupakan platform layanan informasi akademik berbasis mobile web yan
 <table>
   <tbody>
     <tr>
-      <td align="center" nowrap><strong><a href="#sekilas-tentang"><span style="font-size:14px;">Sekilas Tentang</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#fitur-utama"><span style="font-size:14px;">Fitur Utama</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#teknologi-yang-digunakan"><span style="font-size:14px;">Teknologi</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#arsitektur-sistem"><span style="font-size:14px;">Arsitektur Sistem</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#mekanisme-kerja-diva"><span style="font-size:14px;">DIVA</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#panduan-penggunaan"><span style="font-size:14px;">Panduan Penggunaan</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#sekilas-tentang"><span style="font-size:12px;">Sekilas Tentang</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#fitur-utama"><span style="font-size:12px;">Fitur Utama</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#teknologi-yang-digunakan"><span style="font-size:12px;">Teknologi</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#arsitektur-sistem"><span style="font-size:12px;">Arsitektur Sistem</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#mekanisme-kerja-diva"><span style="font-size:12px;">DIVA</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#panduan-penggunaan"><span style="font-size:12px;">Panduan Penggunaan</span></a></strong></td>
     </tr>
     <tr>
-      <td align="center" nowrap><strong><a href="#mode-admin"><span style="font-size:14px;">Mode Admin</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#pengembangan-sistem"><span style="font-size:14px;">Pengembangan</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#struktur-proyek"><span style="font-size:14px;">Struktur Proyek</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#deployment"><span style="font-size:14px;">Deployment</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#pemeliharaan-dan-keamanan"><span style="font-size:14px;">Pemeliharaan</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#referensi"><span style="font-size:14px;">Referensi</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#mode-admin"><span style="font-size:12px;">Mode Admin</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#pengembangan-sistem"><span style="font-size:12px;">Pengembangan</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#struktur-proyek"><span style="font-size:12px;">Struktur Proyek</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#deployment"><span style="font-size:12px;">Deployment</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#pemeliharaan-dan-keamanan"><span style="font-size:12px;">Pemeliharaan</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#referensi"><span style="font-size:12px;">Referensi</span></a></strong></td>
     </tr>
   </tbody>
 </table>
