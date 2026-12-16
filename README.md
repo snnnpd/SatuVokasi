@@ -27,11 +27,9 @@ SatuVokasi merupakan platform layanan informasi akademik berbasis mobile web yan
 </p>
 
 ### Latar Belakang
-
 Mahasiswa Sekolah Vokasi IPB University membutuhkan berbagai informasi terkait kegiatan akademik dan administrasi perkuliahan, seperti kalender akademik, registrasi, magang, tugas akhir, serta layanan administrasi lainnya. Informasi tersebut sering kali tersebar pada berbagai platform dan dokumen sehingga membutuhkan waktu untuk menemukan informasi yang sesuai. SatuVokasi dikembangkan sebagai solusi digital untuk mengintegrasikan berbagai sumber informasi akademik dan menyediakan fasilitas pencarian informasi berbasis kecerdasan buatan.
 
 ### Tujuan Pengembangan
-
 1. **Integrasi Informasi Akademik:** Menghimpun berbagai informasi dan layanan akademik dalam satu platform.
 2. **Kemudahan Akses Informasi:** Mempermudah mahasiswa dalam menemukan informasi akademik.
 3. **Pemanfaatan Kecerdasan Buatan:** Menghadirkan DIVA sebagai asisten informasi akademik.
@@ -153,7 +151,6 @@ SatuVokasi dikembangkan menggunakan kombinasi teknologi web, layanan cloud, data
 SatuVokasi menggunakan arsitektur berbasis layanan cloud dengan Google Apps Script sebagai backend utama yang menghubungkan antarmuka website dengan berbagai layanan penyimpanan dan kecerdasan buatan.
 
 ### Komponen Sistem
-
 1. **Frontend:** Menyediakan antarmuka mobile dan desktop menggunakan HTML, CSS, serta JavaScript.
 2. **Backend:** Menggunakan Google Apps Script untuk menangani permintaan pengguna dan pemrosesan data.
 3. **Database:** Menggunakan Supabase sebagai penyimpanan utama Knowledge Base.
@@ -163,7 +160,6 @@ SatuVokasi menggunakan arsitektur berbasis layanan cloud dengan Google Apps Scri
 ### Alur Komunikasi Sistem
 
 Secara umum, komunikasi antarkomponen berlangsung melalui tahapan berikut:
-
 1. Pengguna mengakses website melalui browser.
 2. Frontend mengirimkan permintaan kepada backend Google Apps Script.
 3. Backend memproses permintaan sesuai fungsi yang dipanggil.
@@ -187,31 +183,24 @@ DIVA SatuVokasi menggunakan pendekatan **Retrieval-Augmented Generation (RAG)** 
 Secara umum, mekanisme kerjanya terdiri atas beberapa tahapan:
 
 ### 1. Query Understanding
-
 Pertanyaan pengguna diproses untuk memahami maksud dan konteks pertanyaan sebelum dilakukan pencarian informasi.
 
 ### 2. Semantic Search
-
 Sistem melakukan pencarian informasi berdasarkan kemiripan makna pertanyaan menggunakan embedding dan PostgreSQL pgvector pada Supabase.
 
 ### 3. Retrieval Knowledge Base
-
 Sistem mengambil sejumlah informasi yang paling relevan dari Knowledge Base berdasarkan hasil pencarian.
 
 ### 4. Context Preparation
-
 Informasi yang ditemukan disiapkan sebagai konteks untuk membantu proses penyusunan jawaban.
 
 ### 5. Answer Generation
-
 Google Gemini API digunakan untuk membantu menyusun jawaban berdasarkan konteks informasi yang telah diperoleh.
 
 ### 6. Response Delivery
-
 Jawaban ditampilkan kepada pengguna melalui antarmuka DIVA. Apabila informasi yang sesuai belum ditemukan, sistem dapat memberikan respons alternatif.
 
 ### Knowledge Base
-
 Knowledge Base merupakan kumpulan informasi akademik terstruktur yang menjadi sumber pengetahuan DIVA. Dalam implementasinya, Knowledge Base disimpan pada tabel `knowledge_base` di Supabase dan dilengkapi dengan embedding untuk mendukung pencarian semantik.
 
 ---
@@ -223,21 +212,18 @@ Knowledge Base merupakan kumpulan informasi akademik terstruktur yang menjadi su
 </p>
 
 ### Persyaratan Akses
-
 Untuk menggunakan SatuVokasi, pengguna memerlukan:
 - Smartphone, tablet, laptop, atau komputer.
 - Koneksi internet.
 - Web browser, seperti Google Chrome, Mozilla Firefox, atau Microsoft Edge.
 
-### Mengakses Website
-
+### Mengakses Website 
 1. Buka aplikasi web browser.
 2. Masukkan alamat website SatuVokasi.
 3. Tunggu hingga halaman utama selesai dimuat.
 4. Pilih layanan yang ingin digunakan.
 
 ### Navigasi Website
-
 SatuVokasi menyediakan tiga halaman utama:
 
 | Halaman | Fungsi |
@@ -247,7 +233,6 @@ SatuVokasi menyediakan tiga halaman utama:
 | FAQ | Menyediakan kumpulan pertanyaan dan jawaban berdasarkan kategori informasi. |
 
 ### Penggunaan DIVA
-
 1. Buka halaman Chatbot.
 2. Masukkan pertanyaan pada kolom percakapan.
 3. Kirim pertanyaan.
@@ -257,7 +242,6 @@ SatuVokasi menyediakan tiga halaman utama:
 7. Berikan penilaian terhadap jawaban untuk membantu evaluasi kualitas chatbot.
 
 ### Penggunaan FAQ
-
 1. Buka halaman FAQ.
 2. Pilih kategori informasi yang dibutuhkan.
 3. Telusuri pertanyaan yang tersedia.
@@ -274,9 +258,7 @@ SatuVokasi menyediakan tiga halaman utama:
 Mode Admin merupakan fasilitas khusus administrator untuk mengelola dan memantau sistem SatuVokasi.
 
 ### Dashboard Admin
-
 Dashboard menyediakan informasi mengenai kondisi dan aktivitas sistem, antara lain:
-
 - Total materi Knowledge Base.
 - Unmatched Queries atau pertanyaan yang belum terjawab.
 - Statistik penilaian jawaban chatbot.
@@ -284,9 +266,7 @@ Dashboard menyediakan informasi mengenai kondisi dan aktivitas sistem, antara la
 - Grafik pemantauan sistem dan aktivitas pengelolaan.
 
 ### Knowledge Base Management
-
 Administrator dapat melakukan beberapa aktivitas berikut:
-
 1. Menambahkan informasi akademik baru.
 2. Memperbarui materi yang telah tersimpan.
 3. Menghapus informasi yang tidak relevan.
@@ -295,18 +275,14 @@ Administrator dapat melakukan beberapa aktivitas berikut:
 6. Menguji informasi melalui fitur DIVA.
 
 ### Training History
-
 Halaman Training History digunakan untuk melihat dan mengelola riwayat perubahan Knowledge Base.
-
 Fitur yang tersedia meliputi:
-
 - Melihat riwayat pelatihan.
 - Mencari dan memfilter riwayat.
 - Memperbarui materi yang telah tersimpan.
 - Menghapus riwayat dan materi terkait.
 
 ### DIVA Testing
-
 Administrator dapat menguji respons DIVA melalui Mode Admin untuk memastikan informasi yang baru ditambahkan telah tersedia dan menghasilkan jawaban yang sesuai.
 
 ---
@@ -320,9 +296,7 @@ Administrator dapat menguji respons DIVA melalui Mode Admin untuk memastikan inf
 Pengembangan SatuVokasi dilakukan melalui Google Apps Script sebagai lingkungan pengembangan utama.
 
 ### Persyaratan Pengembangan
-
 Beberapa kebutuhan yang perlu disiapkan:
-
 - Akun Google dengan akses ke proyek Google Apps Script.
 - Google Apps Script Editor.
 - Akun GitHub untuk pengelolaan kode sumber.
@@ -331,27 +305,18 @@ Beberapa kebutuhan yang perlu disiapkan:
 - Akses ke Google Spreadsheet dan Google Drive yang digunakan oleh sistem.
 
 ### Lingkungan Pengembangan
-
-Google Apps Script berfungsi sebagai lingkungan backend sekaligus penghubung antara frontend dan berbagai layanan eksternal.
-
-Komunikasi antara frontend dan backend dilakukan menggunakan mekanisme `google.script.run`, sedangkan pemanggilan komponen HTML dilakukan melalui fungsi template yang tersedia dalam proyek.
+Google Apps Script berfungsi sebagai lingkungan backend sekaligus penghubung antara frontend dan berbagai layanan eksternal. Komunikasi antara frontend dan backend dilakukan menggunakan mekanisme `google.script.run`, sedangkan pemanggilan komponen HTML dilakukan melalui fungsi template yang tersedia dalam proyek.
 
 ### Pengembangan Frontend
-
 Pengembangan antarmuka dilakukan menggunakan:
-
 - HTML untuk struktur halaman.
 - CSS untuk pengaturan tampilan.
 - JavaScript untuk interaksi dan pengelolaan antarmuka.
-
 Perubahan frontend perlu memperhatikan konsistensi tampilan mobile dan desktop.
 
 ### Pengembangan Backend
-
 Backend dikembangkan menggunakan Google Apps Script dengan pembagian fungsi berdasarkan modul.
-
 Beberapa tanggung jawab backend meliputi:
-
 - Pengelolaan permintaan pengguna.
 - Autentikasi administrator.
 - Pengolahan data Knowledge Base.
@@ -360,7 +325,6 @@ Beberapa tanggung jawab backend meliputi:
 - Pencatatan aktivitas dan riwayat sistem.
 
 ### Pengelolaan Database
-
 Pengelolaan data dilakukan melalui beberapa layanan:
 
 | Layanan | Penggunaan |
@@ -370,12 +334,8 @@ Pengelolaan data dilakukan melalui beberapa layanan:
 | Google Drive | Penyimpanan dokumen pendukung. |
 
 ### Version Control
-
 Git dan GitHub digunakan untuk mengelola perubahan kode sumber, menyimpan riwayat pengembangan, serta menjaga ketersediaan salinan proyek.
-
-Repository resmi:
-
-[https://github.com/snnnpd/SatuVokasi](https://github.com/snnnpd/SatuVokasi)
+Repository resmi: [https://github.com/snnnpd/SatuVokasi](https://github.com/snnnpd/SatuVokasi)
 
 ---
 
@@ -386,7 +346,6 @@ Repository resmi:
 </p>
 
 Proyek SatuVokasi disusun menggunakan pendekatan modular untuk memisahkan komponen antarmuka, backend, konfigurasi, dan fungsi pendukung sistem.
-
 Secara umum, struktur file proyek dikelompokkan menjadi:
 
 | Kelompok File | Fungsi |
@@ -400,13 +359,10 @@ Secara umum, struktur file proyek dikelompokkan menjadi:
 | File Dokumentasi | Menyediakan dokumentasi teknis dan panduan pengembangan. |
 
 ### Hubungan Antarfile
-
 Hubungan antarfile dalam proyek berlangsung melalui tiga mekanisme utama:
-
 1. **Pemuatan Antarmuka:** Google Apps Script menentukan halaman yang ditampilkan melalui fungsi `doGet()` dan mekanisme pemanggilan template HTML.
 2. **Komunikasi Frontend dan Backend:** Frontend memanggil fungsi server melalui `google.script.run`.
 3. **Pemrosesan Data:** Backend meneruskan permintaan ke modul terkait untuk berkomunikasi dengan layanan penyimpanan maupun AI.
-
 Pengembang perlu memahami hubungan antarfile sebelum melakukan perubahan agar fungsi yang saling bergantung tetap berjalan dengan baik.
 
 ---
@@ -420,7 +376,6 @@ Pengembang perlu memahami hubungan antarfile sebelum melakukan perubahan agar fu
 SatuVokasi dipublikasikan menggunakan fitur Web App pada Google Apps Script.
 
 ### Tahapan Deployment
-
 1. Buka proyek Google Apps Script.
 2. Pastikan seluruh file dan fungsi telah tersimpan.
 3. Lakukan pengujian terhadap perubahan yang diterapkan.
@@ -432,7 +387,6 @@ SatuVokasi dipublikasikan menggunakan fitur Web App pada Google Apps Script.
 9. Buka kembali URL Web App untuk memastikan pembaruan berhasil.
 
 ### Konfigurasi Deployment
-
 Konfigurasi deployment Web App SatuVokasi menggunakan:
 
 | Pengaturan | Konfigurasi |
@@ -454,9 +408,7 @@ Meskipun endpoint Web App dapat diakses secara publik, seluruh fungsi administra
 Pemeliharaan diperlukan untuk menjaga ketersediaan, keamanan, dan kualitas layanan SatuVokasi.
 
 ### Pemeliharaan Sistem
-
 Beberapa aktivitas pemeliharaan yang perlu dilakukan:
-
 1. Memeriksa fungsi dan performa website secara berkala.
 2. Memastikan integrasi Google Apps Script berjalan dengan baik.
 3. Memeriksa koneksi dan struktur database Supabase.
@@ -465,9 +417,7 @@ Beberapa aktivitas pemeliharaan yang perlu dilakukan:
 6. Menguji kembali fitur setelah perubahan sistem.
 
 ### Keamanan Sistem
-
 Beberapa prinsip keamanan yang perlu diperhatikan:
-
 - Membatasi hak akses administrator.
 - Melakukan validasi sesi pada backend.
 - Tidak menyimpan kredensial rahasia secara langsung dalam kode sumber.
@@ -475,7 +425,6 @@ Beberapa prinsip keamanan yang perlu diperhatikan:
 - Memastikan akses database menggunakan kredensial dengan hak akses yang sesuai.
 
 ### Backup dan Pemulihan Data
-
 Komponen sistem yang perlu dicadangkan meliputi:
 
 | Komponen | Data yang Dicadangkan |
@@ -498,32 +447,25 @@ Pencadangan sebaiknya dilakukan sebelum perubahan besar, seperti migrasi databas
 Berikut merupakan referensi utama yang digunakan dalam pengembangan dan pengelolaan SatuVokasi.
 
 ### Referensi Institusi
-
 1. [Sekolah Vokasi IPB University](https://sv.ipb.ac.id/) — Website resmi Sekolah Vokasi IPB University sebagai referensi informasi dan layanan akademik.
 
 ### Dokumentasi Teknologi
-
 2. [Google Apps Script Documentation](https://developers.google.com/apps-script?hl=id) — Dokumentasi resmi pengembangan aplikasi menggunakan Google Apps Script.
 3. [Supabase Documentation](https://supabase.com/docs) — Dokumentasi pengelolaan database, autentikasi, dan layanan Supabase.
 4. [Google AI for Developers](https://ai.google.dev/gemini-api/docs) — Dokumentasi resmi integrasi Gemini API.
 5. [GitHub Documentation](https://docs.github.com/) — Dokumentasi pengelolaan repository dan version control menggunakan GitHub.
 
 ### Referensi Repository
-
 6. [SatuVokasi Repository](https://github.com/snnnpd/SatuVokasi) — Repository utama kode sumber proyek SatuVokasi.
 7. [PrestaShop Repository — README Reference](https://github.com/snnnpd/prestashop#sekilas-tentang) — Referensi struktur dokumentasi README menggunakan Markdown Table dan Anchor Links.
 
 ### Dokumentasi Internal
-
 8. **Guidebook SatuVokasi — Panduan Penggunaan, Pengembangan, & Pengelolaan Website SatuVokasi.**
 
 ---
 
 ## Penutup
-
-SatuVokasi dikembangkan sebagai platform pendukung layanan informasi akademik mahasiswa Sekolah Vokasi IPB University. Melalui integrasi teknologi web, database, dan kecerdasan buatan, SatuVokasi diharapkan dapat meningkatkan kemudahan akses informasi serta efektivitas layanan akademik.
-
-Pengembangan dan pemeliharaan secara berkelanjutan menjadi bagian penting untuk menjaga kualitas informasi, keandalan sistem, dan relevansi layanan terhadap kebutuhan mahasiswa.
+SatuVokasi dikembangkan sebagai platform pendukung layanan informasi akademik mahasiswa Sekolah Vokasi IPB University. Melalui integrasi teknologi web, database, dan kecerdasan buatan, SatuVokasi diharapkan dapat meningkatkan kemudahan akses informasi serta efektivitas layanan akademik. Pengembangan dan pemeliharaan secara berkelanjutan menjadi bagian penting untuk menjaga kualitas informasi, keandalan sistem, dan relevansi layanan terhadap kebutuhan mahasiswa.
 
 ---
 
