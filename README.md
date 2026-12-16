@@ -204,9 +204,7 @@ Jawaban ditampilkan kepada pengguna melalui antarmuka DIVA. Apabila informasi ya
 
 ### Knowledge Base
 
-Knowledge Base merupakan kumpulan informasi akademik terstruktur yang menjadi sumber pengetahuan DIVA.
-
-Dalam implementasinya, Knowledge Base disimpan pada tabel `knowledge_base` di Supabase dan dilengkapi dengan embedding untuk mendukung pencarian semantik.
+Knowledge Base merupakan kumpulan informasi akademik terstruktur yang menjadi sumber pengetahuan DIVA. Dalam implementasinya, Knowledge Base disimpan pada tabel `knowledge_base` di Supabase dan dilengkapi dengan embedding untuk mendukung pencarian semantik.
 
 ---
 
@@ -219,7 +217,6 @@ Dalam implementasinya, Knowledge Base disimpan pada tabel `knowledge_base` di Su
 ### Persyaratan Akses
 
 Untuk menggunakan SatuVokasi, pengguna memerlukan:
-
 - Smartphone, tablet, laptop, atau komputer.
 - Koneksi internet.
 - Web browser, seperti Google Chrome, Mozilla Firefox, atau Microsoft Edge.
