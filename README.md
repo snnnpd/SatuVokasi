@@ -356,6 +356,12 @@ Beberapa kebutuhan yang perlu disiapkan:
 
 ### Lingkungan Pengembangan
 
+<p align="center">
+  <img src="assets/readme/10lingkungan-pengembangan.png" width="800">
+  <br>
+  <span>Gambar 10. Lingkungan pengembangan SatuVokasi pada Google Appscript</span>
+</p>
+
 Google Apps Script berfungsi sebagai lingkungan backend sekaligus penghubung antara frontend dan berbagai layanan eksternal. Komunikasi antara frontend dan backend dilakukan menggunakan mekanisme `google.script.run`, sedangkan pemanggilan komponen HTML dilakukan melalui fungsi template yang tersedia dalam proyek.
 
 ### Pengembangan Frontend
@@ -391,8 +397,24 @@ Pengelolaan data dilakukan melalui beberapa layanan:
 | Google Spreadsheet | Penyimpanan data pendukung dan pencatatan aktivitas. |
 | Google Drive | Penyimpanan dokumen pendukung. |
 
+<p align="center">
+  <img src="assets/readme/11supabase.png" width="800">
+  <br>
+  <span>Gambar 11. Tampilan Supabase SatuVokasi</span>
+</p>
+<p align="center">
+  <img src="assets/readme/12spreadsheet.png" width="800">
+  <br>
+  <span>Gambar 12. Tampilan Google Spreadsheet SatuVokasi</span>
+</p>
+
 ### Version Control
 
+<p align="center">
+  <img src="assets/readme/13github.png" width="800">
+  <br>
+  <span>Gambar 13. Tampilan Repository Github SatuVokasi</span>
+</p>
 Git dan GitHub digunakan untuk mengelola perubahan kode sumber, menyimpan riwayat pengembangan, serta menjaga ketersediaan salinan proyek.
 
 Repository resmi: [https://github.com/snnnpd/SatuVokasi](https://github.com/snnnpd/SatuVokasi)
@@ -440,7 +462,11 @@ Pengembang perlu memahami hubungan antarfile sebelum melakukan perubahan agar fu
 SatuVokasi dipublikasikan menggunakan fitur Web App pada Google Apps Script.
 
 ### Tahapan Deployment
-
+<p align="center">
+  <img src="assets/readme/14deployment.png" width="800">
+  <br>
+  <span>Gambar 14. Halaman Deployment SatuVokasi pada Google Appscript</span>
+</p>
 1. Buka proyek Google Apps Script.
 2. Pastikan seluruh file dan fungsi telah tersimpan.
 3. Lakukan pengujian terhadap perubahan yang diterapkan.
