@@ -2,7 +2,11 @@
 
 # SatuVokasi — Platform Layanan Informasi Akademik Sekolah Vokasi IPB University
 
-SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web** yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop. SatuVokasi dilengkapi dengan **AI Chatbot** yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem. Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
+SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web** yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop.
+
+SatuVokasi dilengkapi dengan **AI Chatbot** yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem.
+
+Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
 
 ---
 
@@ -11,7 +15,7 @@ SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web**
 | Navigasi | Navigasi | Navigasi | Navigasi |
 | :---: | :---: | :---: | :---: |
 | [Sekilas Tentang](#sekilas-tentang) | [Fitur Utama](#fitur-utama) | [Teknologi](#teknologi-yang-digunakan) | [Arsitektur Sistem](#arsitektur-sistem) |
-| [AI Chatbot](#mekanisme-kerja-ai-chatbot) | [Panduan Penggunaan](#panduan-penggunaan) | [Mode Admin](#mode-admin) | [Pengembangan](#pengembangan-sistem) |
+| [DIVA](#mekanisme-kerja-ai-chatbot) | [Panduan Penggunaan](#panduan-penggunaan) | [Mode Admin](#mode-admin) | [Pengembangan](#pengembangan-sistem) |
 | [Struktur Proyek](#struktur-proyek) | [Deployment](#deployment) | [Pemeliharaan](#pemeliharaan-dan-keamanan) | [Referensi](#referensi) |
 
 ---
@@ -34,7 +38,7 @@ SatuVokasi dikembangkan sebagai solusi digital untuk mengintegrasikan berbagai s
 
 1. **Integrasi Informasi Akademik:** Menghimpun berbagai informasi dan layanan akademik dalam satu platform.
 2. **Kemudahan Akses Informasi:** Mempermudah mahasiswa dalam menemukan informasi akademik.
-3. **Pemanfaatan Kecerdasan Buatan:** Menghadirkan AI Chatbot sebagai asisten informasi akademik.
+3. **Pemanfaatan Kecerdasan Buatan:** Menghadirkan DIVA sebagai asisten informasi akademik.
 4. **Efektivitas Layanan:** Mempercepat proses pencarian dan penyampaian informasi.
 5. **Pengelolaan Informasi Berkelanjutan:** Memungkinkan administrator memperbarui dan mengevaluasi informasi secara berkala.
 
@@ -42,7 +46,7 @@ SatuVokasi dikembangkan sebagai solusi digital untuk mengintegrasikan berbagai s
 
 | Pengguna | Deskripsi |
 | :--- | :--- |
-| Mahasiswa | Mengakses informasi akademik, menggunakan AI Chatbot, menelusuri FAQ, dan mengakses layanan akademik. |
+| Mahasiswa | Mengakses informasi akademik, menggunakan DIVA, menelusuri FAQ, dan mengakses layanan akademik. |
 | Administrator | Mengelola Knowledge Base, memantau aktivitas sistem, mengevaluasi performa chatbot, dan memelihara infrastruktur website. |
 
 ### Informasi Website
@@ -76,7 +80,7 @@ Menyediakan akses menuju berbagai informasi, dokumen, dan layanan akademik melal
 - FRIDA SV
 - MONIKA SV
 
-### 2. AI Chatbot
+### 2. DIVA
 
 Asisten virtual berbasis kecerdasan buatan yang memungkinkan mahasiswa mengajukan pertanyaan seputar informasi akademik melalui percakapan.
 
@@ -88,11 +92,11 @@ Menyediakan kumpulan pertanyaan dan jawaban akademik yang dikelompokkan berdasar
 
 ### 4. Dashboard Admin
 
-Halaman khusus administrator untuk memantau aktivitas dan performa sistem, mengelola informasi, serta mengevaluasi kualitas jawaban AI Chatbot.
+Halaman khusus administrator untuk memantau aktivitas dan performa sistem, mengelola informasi, serta mengevaluasi kualitas jawaban DIVA.
 
 ### 5. Knowledge Base Management
 
-Memungkinkan administrator menambahkan, memperbarui, dan menghapus informasi akademik yang digunakan sebagai sumber pengetahuan AI Chatbot.
+Memungkinkan administrator menambahkan, memperbarui, dan menghapus informasi akademik yang digunakan sebagai sumber pengetahuan DIVA.
 
 ### 6. Training History
 
@@ -119,7 +123,7 @@ SatuVokasi dikembangkan menggunakan kombinasi teknologi web, layanan cloud, data
 | Supabase | Menyimpan Knowledge Base dan embedding untuk Semantic Search. |
 | PostgreSQL | Menjadi basis data relasional pada Supabase. |
 | pgvector | Mendukung penyimpanan dan pencarian embedding berbasis vektor. |
-| Google Gemini API | Mendukung pemahaman pertanyaan dan penyusunan jawaban AI Chatbot. |
+| Google Gemini API | Mendukung pemahaman pertanyaan dan penyusunan jawaban DIVA. |
 | Git & GitHub | Mengelola kode sumber dan version control proyek. |
 
 ---
@@ -152,13 +156,13 @@ Secara umum, komunikasi antarkomponen berlangsung melalui tahapan berikut:
 
 ---
 
-# Mekanisme Kerja AI Chatbot
+# Mekanisme Kerja DIVA
 
 <p align="right">
   <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
 </p>
 
-AI Chatbot SatuVokasi menggunakan pendekatan **Retrieval-Augmented Generation (RAG)** untuk membantu menghasilkan jawaban berdasarkan informasi yang tersedia dalam Knowledge Base.
+DIVA SatuVokasi menggunakan pendekatan **Retrieval-Augmented Generation (RAG)** untuk membantu menghasilkan jawaban berdasarkan informasi yang tersedia dalam Knowledge Base.
 
 Secara umum, mekanisme kerjanya terdiri atas beberapa tahapan:
 
@@ -184,11 +188,11 @@ Google Gemini API digunakan untuk membantu menyusun jawaban berdasarkan konteks 
 
 ### 6. Response Delivery
 
-Jawaban ditampilkan kepada pengguna melalui antarmuka AI Chatbot. Apabila informasi yang sesuai belum ditemukan, sistem dapat memberikan respons alternatif.
+Jawaban ditampilkan kepada pengguna melalui antarmuka DIVA. Apabila informasi yang sesuai belum ditemukan, sistem dapat memberikan respons alternatif.
 
 ### Knowledge Base
 
-Knowledge Base merupakan kumpulan informasi akademik terstruktur yang menjadi sumber pengetahuan AI Chatbot.
+Knowledge Base merupakan kumpulan informasi akademik terstruktur yang menjadi sumber pengetahuan DIVA.
 
 Dalam implementasinya, Knowledge Base disimpan pada tabel `knowledge_base` di Supabase dan dilengkapi dengan embedding untuk mendukung pencarian semantik.
 
@@ -225,7 +229,7 @@ SatuVokasi menyediakan tiga halaman utama:
 | Chatbot | Memungkinkan pengguna memperoleh informasi akademik melalui percakapan dengan AI. |
 | FAQ | Menyediakan kumpulan pertanyaan dan jawaban berdasarkan kategori informasi. |
 
-### Penggunaan AI Chatbot
+### Penggunaan DIVA
 
 1. Buka halaman Chatbot.
 2. Masukkan pertanyaan pada kolom percakapan.
@@ -271,7 +275,7 @@ Administrator dapat melakukan beberapa aktivitas berikut:
 3. Menghapus informasi yang tidak relevan.
 4. Mengelola kategori dan kata kunci.
 5. Menambahkan dokumen atau tautan pendukung.
-6. Menguji informasi melalui fitur AI Chatbot.
+6. Menguji informasi melalui fitur DIVA.
 
 ### Training History
 
@@ -284,9 +288,9 @@ Fitur yang tersedia meliputi:
 - Memperbarui materi yang telah tersimpan.
 - Menghapus riwayat dan materi terkait.
 
-### AI Chatbot Testing
+### DIVA Testing
 
-Administrator dapat menguji respons AI Chatbot melalui Mode Admin untuk memastikan informasi yang baru ditambahkan telah tersedia dan menghasilkan jawaban yang sesuai.
+Administrator dapat menguji respons DIVA melalui Mode Admin untuk memastikan informasi yang baru ditambahkan telah tersedia dan menghasilkan jawaban yang sesuai.
 
 ---
 
