@@ -604,7 +604,7 @@ Berikut merupakan referensi utama yang digunakan dalam pengembangan dan pengelol
 
 ### Dokumentasi Internal
 
-8. **Guidebook SatuVokasi — Panduan Penggunaan, Pengembangan, & Pengelolaan Website SatuVokasi.**
+8. [Guidebook SatuVokasi](https://docs.google.com/document/d/1PB1GH1vH2E9LkERFPqwPHlSSO2ZDuN3w0YEK940dylE/edit?tab=t.0) — Panduan Penggunaan, Pengembangan, & Pengelolaan Website SatuVokasi.
 
 ---
 
