@@ -13,7 +13,7 @@ SatuVokasi merupakan platform layanan informasi akademik berbasis mobile web yan
 
 ## Daftar Isi
 
-<table>
+<table width="100%">
   <tbody>
     <tr>
       <td align="center" nowrap><strong><a href="#sekilas-tentang">Sekilas Tentang</a></strong></td>
