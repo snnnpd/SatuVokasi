@@ -2,11 +2,11 @@
 
 # SatuVokasi — Platform Layanan Informasi Akademik Sekolah Vokasi IPB University
 
-SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web** yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop.
-
-SatuVokasi dilengkapi dengan **AI Chatbot** yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem.
-
-Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
+<p align="center">
+  <img src="assets/readme/1sv-desktop-sekilastentang.png" width="850">
+  <img src="assets/readme/2sv-mobile-sekilastentang.png" width="850">
+</p>
+SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web** yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop. SatuVokasi dilengkapi dengan **AI Chatbot** yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem. Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
 
 ---
 
@@ -28,11 +28,7 @@ Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, me
 
 ### Latar Belakang
 
-Mahasiswa Sekolah Vokasi IPB University membutuhkan berbagai informasi terkait kegiatan akademik dan administrasi perkuliahan, seperti kalender akademik, registrasi, magang, tugas akhir, serta layanan administrasi lainnya.
-
-Informasi tersebut sering kali tersebar pada berbagai platform dan dokumen sehingga membutuhkan waktu untuk menemukan informasi yang sesuai.
-
-SatuVokasi dikembangkan sebagai solusi digital untuk mengintegrasikan berbagai sumber informasi akademik dan menyediakan fasilitas pencarian informasi berbasis kecerdasan buatan.
+Mahasiswa Sekolah Vokasi IPB University membutuhkan berbagai informasi terkait kegiatan akademik dan administrasi perkuliahan, seperti kalender akademik, registrasi, magang, tugas akhir, serta layanan administrasi lainnya. Informasi tersebut sering kali tersebar pada berbagai platform dan dokumen sehingga membutuhkan waktu untuk menemukan informasi yang sesuai. SatuVokasi dikembangkan sebagai solusi digital untuk mengintegrasikan berbagai sumber informasi akademik dan menyediakan fasilitas pencarian informasi berbasis kecerdasan buatan.
 
 ### Tujuan Pengembangan
 
