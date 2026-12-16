@@ -2,11 +2,7 @@
 
 # SatuVokasi — Platform Layanan Informasi Akademik Sekolah Vokasi IPB University
 
-SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web** yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop.
-
-SatuVokasi dilengkapi dengan **AI Chatbot** yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem.
-
-Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
+SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web** yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop. SatuVokasi dilengkapi dengan **AI Chatbot** yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem. Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
 
 ---
 
@@ -54,7 +50,7 @@ SatuVokasi dikembangkan sebagai solusi digital untuk mengintegrasikan berbagai s
 | Keterangan | Deskripsi |
 | :--- | :--- |
 | Nama Proyek | SatuVokasi |
-| Jenis Aplikasi | Mobile Web |
+| Jenis Aplikasi | Web App |
 | Institusi | Sekolah Vokasi IPB University |
 | Platform Backend | Google Apps Script |
 | Database Knowledge Base | Supabase |
