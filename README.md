@@ -13,9 +13,26 @@ SatuVokasi merupakan platform layanan informasi akademik berbasis mobile web yan
 
 ## Daftar Isi
 
-| [Sekilas Tentang](#sekilas-tentang) | [Fitur Utama](#fitur-utama) | [Teknologi](#teknologi-yang-digunakan) | [Arsitektur Sistem](#arsitektur-sistem) | [DIVA](#mekanisme-kerja-diva) | [Panduan Penggunaan](#panduan-penggunaan) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| <strong>[Mode Admin](#mode-admin)</strong> | <strong>[Pengembangan](#pengembangan-sistem)</strong> | <strong>[Struktur Proyek](#struktur-proyek)</strong> | <strong>[Deployment](#deployment)</strong> | <strong>[Pemeliharaan](#pemeliharaan-dan-keamanan)</strong> | <strong>[Referensi](#referensi)</strong> |
+<table>
+  <tbody>
+    <tr>
+      <td align="center" nowrap><strong><a href="#sekilas-tentang">Sekilas Tentang</a></strong></td>
+      <td align="center" nowrap><strong><a href="#fitur-utama">Fitur Utama</a></strong></td>
+      <td align="center" nowrap><strong><a href="#teknologi-yang-digunakan">Teknologi</a></strong></td>
+      <td align="center" nowrap><strong><a href="#arsitektur-sistem">Arsitektur Sistem</a></strong></td>
+      <td align="center" nowrap><strong><a href="#mekanisme-kerja-diva">DIVA</a></strong></td>
+      <td align="center" nowrap><strong><a href="#panduan-penggunaan">Panduan Penggunaan</a></strong></td>
+    </tr>
+    <tr>
+      <td align="center" nowrap><strong><a href="#mode-admin">Mode Admin</a></strong></td>
+      <td align="center" nowrap><strong><a href="#pengembangan-sistem">Pengembangan</a></strong></td>
+      <td align="center" nowrap><strong><a href="#struktur-proyek">Struktur Proyek</a></strong></td>
+      <td align="center" nowrap><strong><a href="#deployment">Deployment</a></strong></td>
+      <td align="center" nowrap><strong><a href="#pemeliharaan-dan-keamanan">Pemeliharaan</a></strong></td>
+      <td align="center" nowrap><strong><a href="#referensi">Referensi</a></strong></td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
