@@ -1,9 +1,10 @@
 <a id="top"></a>
 
-# SatuVokasi — Platform Layanan Informasi Akademik Sekolah Vokasi IPB University
+# SatuVokasi - Platform Layanan Informasi Akademik Sekolah Vokasi IPB University
 
 <p align="center">
-  <img src="assets/readme/1sv-desktop-sekilastentang.png" width="850">
+  <img src="assets/readme/1sv-desktop-sekilastentang.png" width="800">
+  <br> <em>Gambar 1. Tampilan Beranda SatuVokasi.</em>
 </p>
 SatuVokasi merupakan platform layanan informasi akademik berbasis **mobile web** yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop. SatuVokasi dilengkapi dengan **AI Chatbot** yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem. Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
 
@@ -77,9 +78,7 @@ Menyediakan akses menuju berbagai informasi, dokumen, dan layanan akademik melal
 
 ### 2. DIVA
 
-Asisten virtual berbasis kecerdasan buatan yang memungkinkan mahasiswa mengajukan pertanyaan seputar informasi akademik melalui percakapan.
-
-Chatbot memanfaatkan Knowledge Base sebagai sumber pengetahuan untuk menghasilkan jawaban yang relevan dengan pertanyaan pengguna.
+Asisten virtual berbasis kecerdasan buatan yang memungkinkan mahasiswa mengajukan pertanyaan seputar informasi akademik melalui percakapan. Chatbot memanfaatkan Knowledge Base sebagai sumber pengetahuan untuk menghasilkan jawaban yang relevan dengan pertanyaan pengguna.
 
 ### 3. Frequently Asked Questions (FAQ)
 
