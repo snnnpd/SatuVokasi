@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="assets/readme/1sv-desktop-sekilastentang.png" width="800">
-  <br> <span>Gambar 1. Tampilan Beranda SatuVokasi</span>
+  <br> <span>Gambar 1. Tampilan beranda SatuVokasi</span>
 </p>
 SatuVokasi merupakan platform layanan informasi akademik berbasis mobile web yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop. SatuVokasi dilengkapi dengan DIVA (Digital Interactive Vocational Assistant) AI Chatbot yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem. Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
 
@@ -70,7 +70,7 @@ SatuVokasi menyediakan beberapa fitur utama untuk mendukung kebutuhan informasi 
 ### 1. Portal Informasi Akademik
 <p align="center">
   <img src="assets/readme/2portal-layanan-akademik-fiturutama.png" width="800">
-  <br> <span>Gambar 2. Portal Informasi Layanan Akademik</span>
+  <br> <span>Gambar 2. Portal informasi layanan akademik</span>
 </p>
 Menyediakan akses menuju berbagai informasi, dokumen, dan layanan akademik melalui tautan ke platform eksternal, seperti:
 
@@ -82,7 +82,7 @@ Menyediakan akses menuju berbagai informasi, dokumen, dan layanan akademik melal
 ### 2. DIVA
 <p align="center">
   <img src="assets/readme/3diva-fiturutama.png" width="800">
-  <br> <span>Gambar 3. DIVA (Digital Interactive Vocational Assistant)</span>
+  <br> <span>Gambar 3. Halaman beranda DIVA (Digital Interactive Vocational Assistant)</span>
 </p>
 Asisten virtual berbasis kecerdasan buatan yang memungkinkan mahasiswa mengajukan pertanyaan seputar informasi akademik melalui percakapan. Chatbot memanfaatkan Knowledge Base sebagai sumber pengetahuan untuk menghasilkan jawaban yang relevan dengan pertanyaan pengguna.
 
@@ -95,20 +95,23 @@ Menyediakan kumpulan pertanyaan dan jawaban akademik yang dikelompokkan berdasar
 
 ### 4. Dashboard Admin
 <p align="center">
-  <img src="assets/readme/5kbmanage-fiturutama.png" width="800">
-  <br> <span>Gambar 5. Halaman Beranda Dashboard Admin</span>
+  <img src="assets/readme/5dashboardadmin-fiturutama.png" width="800">
+  <br> <span>Gambar 5. Halaman beranda Dashboard Admin</span>
 </p>
 Halaman khusus administrator untuk memantau aktivitas dan performa sistem, mengelola informasi, serta mengevaluasi kualitas jawaban DIVA.
 
 ### 5. Knowledge Base Management
 <p align="center">
-  <img src="assets/readme/5kbmanage-fiturutama.png" width="800">
-  <br> <span>Gambar 6. Halaman Pelatihan KB pada Dashboard Admin</span>
+  <img src="assets/readme/6kbmanage-fiturutama.png" width="800">
+  <br> <span>Gambar 6. Halaman pelatihan KB pada Dashboard Admin</span>
 </p>
 Memungkinkan administrator menambahkan, memperbarui, dan menghapus informasi akademik yang digunakan sebagai sumber pengetahuan DIVA.
 
 ### 6. Training History
-
+<p align="center">
+  <img src="assets/readme/7trainhistory-fiturutama.png" width="800">
+  <br> <span>Gambar 7. Halaman daftar riwayat pelatihan KB</span>
+</p>
 Menyediakan riwayat pengelolaan dan pelatihan Knowledge Base untuk membantu administrator memantau perubahan informasi yang telah dilakukan.
 
 ---
