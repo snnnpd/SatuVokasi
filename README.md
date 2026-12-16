@@ -146,6 +146,10 @@ SatuVokasi dikembangkan menggunakan kombinasi teknologi web, layanan cloud, data
   <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
 </p>
 
+<p align="center">
+  <img src="assets/readme/8arsitektursistem.png" width="800">
+  <br> <span>Gambar 8. Arsitektur sistem SatuVokasi</span>
+</p>
 SatuVokasi menggunakan arsitektur berbasis layanan cloud dengan Google Apps Script sebagai backend utama yang menghubungkan antarmuka website dengan berbagai layanan penyimpanan dan kecerdasan buatan.
 
 ### Komponen Sistem
@@ -174,6 +178,10 @@ Secara umum, komunikasi antarkomponen berlangsung melalui tahapan berikut:
   <a href="#top"><sup>↑ Kembali ke Atas</sup></a>
 </p>
 
+<p align="center">
+  <img src="assets/readme/9alurkerjadiva.png" width="800">
+  <br> <span>Gambar 9. Alur Kerja DIVA pada SatuVokasi</span>
+</p>
 DIVA SatuVokasi menggunakan pendekatan **Retrieval-Augmented Generation (RAG)** untuk membantu menghasilkan jawaban berdasarkan informasi yang tersedia dalam Knowledge Base.
 
 Secara umum, mekanisme kerjanya terdiri atas beberapa tahapan:
