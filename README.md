@@ -16,20 +16,22 @@ SatuVokasi merupakan platform layanan informasi akademik berbasis mobile web yan
 <table>
   <tbody>
     <tr>
-      <td align="center" nowrap><strong><a href="#sekilas-tentang"><span style="font-size:10px;">Sekilas Tentang</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#fitur-utama"><span style="font-size:10px;">Fitur Utama</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#teknologi-yang-digunakan"><span style="font-size:10px;">Teknologi</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#arsitektur-sistem"><span style="font-size:10px;">Arsitektur Sistem</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#mekanisme-kerja-diva"><span style="font-size:10px;">DIVA</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#panduan-penggunaan"><span style="font-size:10px;">Panduan Penggunaan</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#sekilas-tentang">Sekilas Tentang</a></strong></td>
+      <td align="center" nowrap><strong><a href="#fitur-utama">Fitur Utama</a></strong></td>
+      <td align="center" nowrap><strong><a href="#teknologi-yang-digunakan">Teknologi</a></strong></td>
+      <td align="center" nowrap><strong><a href="#arsitektur-sistem">Arsitektur Sistem</a></strong></td>
     </tr>
     <tr>
-      <td align="center" nowrap><strong><a href="#mode-admin"><span style="font-size:10px;">Mode Admin</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#pengembangan-sistem"><span style="font-size:10px;">Pengembangan</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#struktur-proyek"><span style="font-size:10px;">Struktur Proyek</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#deployment"><span style="font-size:10px;">Deployment</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#pemeliharaan-dan-keamanan"><span style="font-size:10px;">Pemeliharaan</span></a></strong></td>
-      <td align="center" nowrap><strong><a href="#referensi"><span style="font-size:10px;">Referensi</span></a></strong></td>
+      <td align="center" nowrap><strong><a href="#mekanisme-kerja-diva">DIVA</a></strong></td>
+      <td align="center" nowrap><strong><a href="#panduan-penggunaan">Panduan Penggunaan</a></strong></td>
+      <td align="center" nowrap><strong><a href="#mode-admin">Mode Admin</a></strong></td>
+      <td align="center" nowrap><strong><a href="#pengembangan-sistem">Pengembangan</a></strong></td>
+    </tr>
+    <tr>
+      <td align="center" nowrap><strong><a href="#struktur-proyek">Struktur Proyek</a></strong></td>
+      <td align="center" nowrap><strong><a href="#deployment">Deployment</a></strong></td>
+      <td align="center" nowrap><strong><a href="#pemeliharaan-dan-keamanan">Pemeliharaan</a></strong></td>
+      <td align="center" nowrap><strong><a href="#referensi">Referensi</a></strong></td>
     </tr>
   </tbody>
 </table>
