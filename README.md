@@ -13,6 +13,7 @@ SatuVokasi merupakan platform layanan informasi akademik berbasis mobile web yan
 
 ## Daftar Isi
 
+| Navigasi | Navigasi | Navigasi | Navigasi |
 | :---: | :---: | :---: | :---: |
 | [Sekilas Tentang](#sekilas-tentang) | [Fitur Utama](#fitur-utama) | [Teknologi](#teknologi-yang-digunakan) | [Arsitektur Sistem](#arsitektur-sistem) |
 | [DIVA](#mekanisme-kerja-diva) | [Panduan Penggunaan](#panduan-penggunaan) | [Mode Admin](#mode-admin) | [Pengembangan](#pengembangan-sistem) |
