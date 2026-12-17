@@ -344,6 +344,10 @@
   .modal-body { display: flex; flex-direction: column; gap: 10px; }
   .modal-desc { font-size: 0.76rem; color: #64748B; }
   .modal-input { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 0.8rem; }
+  .password-field { position: relative; width: 100%; }
+  .password-field .modal-input { padding-right: 44px; }
+  .pw-toggle-btn { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: none; border-radius: 8px; color: #64748B; cursor: pointer; }
+  .pw-toggle-btn:hover, .pw-toggle-btn:focus-visible { color: #C2185B; outline: none; }
   .btn-primary-full { width: 100%; background: #C2185B; color: #FFFFFF; border: none; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
   .error-text { color: #E11D48; font-size: 0.74rem; font-weight: 600; }
   .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

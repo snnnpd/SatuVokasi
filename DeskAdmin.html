@@ -38,6 +38,40 @@
     margin-top: 14px;
   }
 
+  .desk-password-wrap {
+    position: relative;
+    margin-top: 14px;
+  }
+
+  .desk-password-wrap .desk-login-input {
+    margin-top: 0;
+    padding-right: 56px;
+  }
+
+  .pw-toggle-btn {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+  }
+
+  .pw-toggle-btn:hover,
+  .pw-toggle-btn:focus-visible {
+    color: #b6005a;
+    background: rgba(182,0,90,.06);
+    outline: none;
+  }
+
   .desk-login-input:focus {
     border-color: #b6005a;
     box-shadow: 0 0 0 3px rgba(182,0,90,.10);
@@ -123,14 +157,31 @@
         required
       >
 
-      <input
-        class="desk-login-input"
-        type="password"
-        id="desk-admin-password"
-        placeholder="Password"
-        autocomplete="current-password"
-        required
-      >
+      <div class="desk-password-wrap">
+
+        <input
+          class="desk-login-input"
+          type="password"
+          id="desk-admin-password"
+          placeholder="Password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button
+          type="button"
+          class="pw-toggle-btn"
+          data-target="desk-admin-password"
+          aria-label="Tampilkan password"
+          title="Tampilkan password"
+          aria-pressed="false"
+          onclick="togglePasswordVisibility(this)"
+        >
+          <svg class="pw-icon-show" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="pw-icon-hide" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
+
+      </div>
 
       <p id="desk-admin-login-error"
          class="hidden text-sm mt-3"
@@ -192,6 +243,35 @@
     var overlay = document.getElementById('desk-admin-login-overlay');
 
     if (overlay) overlay.style.display = 'none';
+
+    // Selalu sembunyikan kembali password saat modal ditutup.
+    var toggle = document.querySelector('#desk-admin-login-overlay .pw-toggle-btn');
+
+    if (toggle) togglePasswordVisibility(toggle, false);
+
+  }
+
+
+  // Menampilkan/menyembunyikan isi kolom password.
+  // forceShow (opsional): true = tampilkan, false = sembunyikan.
+  function togglePasswordVisibility(button, forceShow) {
+
+    var input = document.getElementById(button.getAttribute('data-target'));
+
+    if (!input) return;
+
+    var show = typeof forceShow === 'boolean' ? forceShow : input.type === 'password';
+
+    input.type = show ? 'text' : 'password';
+
+    var label = show ? 'Sembunyikan password' : 'Tampilkan password';
+
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
+    button.setAttribute('aria-pressed', show ? 'true' : 'false');
+
+    button.querySelector('.pw-icon-show').style.display = show ? 'none' : '';
+    button.querySelector('.pw-icon-hide').style.display = show ? '' : 'none';
 
   }
 
