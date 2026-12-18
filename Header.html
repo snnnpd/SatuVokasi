@@ -21,6 +21,25 @@
     flex: 0 0 auto;
     min-width: 0;
   }
+  .header-semester {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: #e8eefb;
+    color: #071e3d;
+    font: 700 10px/1.25 Inter, sans-serif;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+  .header-semester-dot {
+    flex: 0 0 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #b90058;
+  }
+  .header-semester-text span { display: block; }
   .btn-switch-desktop-mobile {
     display: inline-flex;
     align-items: center;
@@ -40,11 +59,18 @@
   .btn-switch-desktop-mobile:active {
     background: #f1f5f9;
   }
-  @media (max-width: 360px) {
+  /* Ponsel: ringkas agar logo, semester, dan kedua tombol tetap satu baris. */
+  @media (max-width: 420px) {
     .app-header { padding-left: 10px; padding-right: 10px; gap: 6px; }
-    .header-logo-brand { max-width: min(220px, calc(100vw - 142px)); }
-    .header-actions { gap: 6px; }
-    .btn-switch-desktop-mobile { min-height: 34px; padding: 0 8px; font-size: 11px; }
+    .header-logo-brand { height: auto; max-width: 100%; max-height: 38px; }
+    .header-actions { gap: 5px; }
+    .header-semester { padding: 4px 7px; font-size: 9px; }
+    .header-semester-dot { display: none; }
+    .btn-switch-desktop-mobile { padding: 0 8px; gap: 4px; font-size: 11px; }
+  }
+  @media (max-width: 360px) {
+    .header-semester { padding: 4px 5px; font-size: 8px; }
+    .btn-switch-desktop-mobile { min-height: 34px; padding: 0 6px; }
     .btn-user-profile { flex: 0 0 36px; }
   }
 </style>
@@ -55,13 +81,17 @@
   </div>
   
   <div class="header-actions">
+    <div class="header-semester" aria-label="Semester Ganjil 2026/2027">
+      <span class="header-semester-dot" aria-hidden="true"></span>
+      <span class="header-semester-text"><span>Semester Ganjil</span><span>2026/2027</span></span>
+    </div>
     <a class="btn-switch-desktop-mobile"
        id="btn-switch-desktop"
        href="#"
        target="_top"
        aria-label="Beralih ke tampilan Desktop"
        title="Beralih ke tampilan Desktop">
-      <span aria-hidden="true">▣</span>
+      <span aria-hidden="true">🖥️</span>
       <span>Desktop</span>
     </a>
     <button class="btn-user-profile" id="btn-user-profile" type="button" onclick="openLoginModal()" title="Login Admin" aria-label="Login Admin">

@@ -18,18 +18,6 @@
         <a href="#faq" data-nav="faq" class="px-3 py-2 rounded-lg text-label-md text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors">FAQ</a>
       </nav>
 
-      <!-- Tombol Tampilan Mobile -->
-      <a href="<?= ScriptApp.getService().getUrl() ?>?ui=mobile"
-         target="_top"
-         title="Beralih ke tampilan mobile"
-         aria-label="Beralih ke tampilan mobile"
-         class="h-10 px-3 sm:px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container flex items-center justify-center gap-2 text-label-md transition-colors whitespace-nowrap shrink-0">
-
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smartphone</span>
-        <span class="hidden sm:inline">Tampilan Mobile</span>
-
-      </a>
-
       <!-- Tombol Pencarian -->
       <button id="btn-search"
               type="button"
@@ -48,6 +36,18 @@
         <span id="hdr-pill"></span>
 
       </div>
+
+      <!-- Tombol Tampilan Mobile -->
+      <a href="<?= ScriptApp.getService().getUrl() ?>?ui=mobile"
+         target="_top"
+         title="Beralih ke tampilan mobile"
+         aria-label="Beralih ke tampilan mobile"
+         class="h-10 px-3 sm:px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container flex items-center justify-center gap-2 text-label-md transition-colors whitespace-nowrap shrink-0">
+
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smartphone</span>
+        <span class="hidden sm:inline">Tampilan Mobile</span>
+
+      </a>
 
       <!-- Tombol Login Admin -->
       <button id="btn-admin-login"
