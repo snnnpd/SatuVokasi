@@ -29,6 +29,10 @@
     box-sizing: border-box;
   }
   #view-edubot #chat-stream::-webkit-scrollbar { display: none; }
+  /* Layar lebih sempit: beri ruang agar tombol Sesi Baru tidak menimpa percakapan. */
+  @media (max-width: 1240px) {
+    #view-edubot > .edubot-page > .edubot-content { padding-top: 3.75rem; }
+  }
 
   /* Composer dibuat lebih ringkas dan tombol selalu tepat di tengah vertikal. */
   #view-edubot #chat-composer {
@@ -107,6 +111,16 @@
   <div class="edubot-page relative flex flex-col bg-primary text-on-primary overflow-hidden">
     <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] max-w-full h-[350px] bg-primary-container/30 rounded-full blur-[120px] pointer-events-none"></div>
     <div class="absolute bottom-10 right-10 w-72 h-72 bg-secondary/15 rounded-full blur-[90px] pointer-events-none"></div>
+
+    <!-- Tombol Sesi Baru: memulai percakapan baru (seperti tampilan mobile) -->
+    <button id="btn-new-session"
+            type="button"
+            title="Mulai sesi percakapan baru"
+            aria-label="Mulai sesi percakapan baru"
+            class="absolute top-4 right-6 z-30 inline-flex items-center gap-2 h-10 px-4 rounded-full border border-surface-container-highest/25 bg-surface-container-lowest/10 hover:bg-surface-container-lowest/20 text-on-primary text-label-md backdrop-blur-md shadow-sm transition-colors whitespace-nowrap">
+      <span class="text-[16px] leading-none" aria-hidden="true">➕</span>
+      <span>Sesi Baru</span>
+    </button>
 
     <div class="edubot-content relative z-10 flex-1 min-h-0 flex flex-col items-center px-6 sm:px-10 pt-5 pb-4 w-full">
       <div id="chat-workspace" class="w-full max-w-4xl flex-1 min-h-0 flex flex-col justify-center gap-5">

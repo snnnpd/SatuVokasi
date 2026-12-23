@@ -6,11 +6,13 @@
      2) hasil null / tidak di Apps Script   -> jawaban bawaan dari data FAQ (Data.html)
      3) error                               -> pesan "tidak dapat dihubungi" + tombol coba lagi
    ===================================================================== */
-const SESSION_ID = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const newSessionId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+let SESSION_ID = newSessionId();
 const chatHistory = [];          // [{role:'user'|'assistant', text}]
 let chatBusy = false;
 
 const cStream = $('#chat-stream'), cInput = $('#chat-input'), cSend = $('#btn-send');
+const INITIAL_PLACEHOLDER = cInput.placeholder;
 
 /* ---------- Markdown mini (aman: semua teks di-escape dulu) ---------- */
 function mdInline(t) {
@@ -199,6 +201,17 @@ function send(text) {
   cInput.value = ''; enterConvo(); addUser(text); chatHistory.push({ role: 'user', text });
   ask(text);
 }
+/* ---------- Sesi baru: kosongkan percakapan dan kembali ke sapaan awal ---------- */
+function resetChatSession() {
+  // Jawaban yang masih diproses akan diabaikan karena elemennya sudah dihapus (lihat ask()).
+  cStream.innerHTML = ''; cStream.classList.add('hidden'); cStream.classList.remove('flex');
+  $('#chat-hero').classList.remove('hidden'); $('#chat-starters').classList.remove('hidden');
+  chatHistory.length = 0; SESSION_ID = newSessionId();
+  setRelated(null); setBusy(false);
+  cInput.value = ''; cInput.placeholder = INITIAL_PLACEHOLDER; cInput.focus();
+}
+$('#btn-new-session').addEventListener('click', resetChatSession);
+
 function applyPending() { if (pendingChat) { const t = pendingChat; pendingChat = null; send(t); } }
 
 /* ---------- Kartu topik awal ---------- */
