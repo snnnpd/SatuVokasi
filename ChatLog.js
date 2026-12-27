@@ -4,7 +4,8 @@
 // Dua kolom pertama (Timestamp, Query) TIDAK berubah, sehingga hitungan total chat di dashboard tetap bekerja.
 const CHAT_LOG_SHEET_NAME = "Chat_Logs";
 const CHAT_LOG_HEADERS = ["Timestamp", "Query", "Hasil", "Skor", "Pertanyaan_KB", "Mode",
-  "Interaction_ID", "Feedback", "Waktu_Feedback", "Feedback_Resolved"];
+  "Interaction_ID", "Feedback", "Waktu_Feedback", "Feedback_Resolved",
+  "Pertanyaan_Lengkap"];   // versi lengkap pertanyaan lanjutan (kosong bila sama dengan Query)
 
 // Memastikan header kolom tambahan (kolom C dst.) tersedia.
 function ensureChatLogSchema_(sheet) {

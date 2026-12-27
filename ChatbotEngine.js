@@ -60,6 +60,12 @@ function askChatbot(userQuery, history) {
   const UNIVERSAL_FALLBACK = "Mohon maaf, belum ada jawaban yang sesuai dengan pertanyaan anda saat ini. Mohon untuk meneruskan pertanyaan anda beserta lampiran ke helpcenter.ipb.ac.id.";
   const rawQuery = (userQuery || "").trim();
   const logText = rawQuery;
+  // Pertanyaan lanjutan dilengkapi dari riwayat; log mencatat teks asli dan versi lengkapnya.
+  let searchQuery = rawQuery;
+  const logChat = function(meta) {
+    meta.fullQuery = searchQuery !== rawQuery ? searchQuery : "";
+    return logChatInteraction_(logText, meta);
+  };
 
   // Menyisipkan interactionId (dipakai tombol 👍/👎 di UI) bila log berhasil ditulis
   const withId = function(result, id) {
@@ -75,8 +81,7 @@ function askChatbot(userQuery, history) {
       };
     }
 
-    // Pertanyaan lanjutan dilengkapi dari riwayat; log tetap mencatat teks asli pengguna.
-    const searchQuery = contextualizeQuery_(rawQuery, history);
+    searchQuery = contextualizeQuery_(rawQuery, history);
     const kb = getCachedKnowledgeBase();
     const resolved = resolveQuery_(searchQuery, kb);
 
@@ -85,18 +90,18 @@ function askChatbot(userQuery, history) {
     const kbQuestion = (resolved.items || []).map(it => it.question).join(" || ").substring(0, 300);
 
     if (resolved.kind === "prodi") {
-      const prodiId = logChatInteraction_(logText, { kind: "prodi", score: "", kbQuestion: kbQuestion, mode: "shortcut_prodi" });
+      const prodiId = logChat({ kind: "prodi", score: "", kbQuestion: kbQuestion, mode: "shortcut_prodi" });
       return withId({ success: true, answer: resolved.html }, prodiId);
     }
 
     if (resolved.kind === "fallback") {
-      logChatInteraction_(logText, { kind: "fallback", score: topScore, kbQuestion: "", mode: "fallback" });
+      logChat({ kind: "fallback", score: topScore, kbQuestion: "", mode: "fallback" });
       logUnmatchedQuery_(searchQuery);
       return { success: true, answer: UNIVERSAL_FALLBACK };
     }
 
     if (resolved.kind === "clarify") {
-      const clarifyId = logChatInteraction_(logText, { kind: "klarifikasi", score: topScore, kbQuestion: kbQuestion, mode: "klarifikasi" });
+      const clarifyId = logChat({ kind: "klarifikasi", score: topScore, kbQuestion: kbQuestion, mode: "klarifikasi" });
       return withId({ success: true, answer: buildClarificationAnswer_(resolved.items) }, clarifyId);
     }
 
@@ -104,7 +109,7 @@ function askChatbot(userQuery, history) {
     const gen = generateGroundedAnswer_(searchQuery, resolved);
 
     if (gen && gen.status === "no_answer" && GEN_CONFIG.FALLBACK_ON_NO_ANSWER) {
-      logChatInteraction_(logText, { kind: "fallback", score: topScore, kbQuestion: kbQuestion, mode: "generation_no_answer" });
+      logChat({ kind: "fallback", score: topScore, kbQuestion: kbQuestion, mode: "generation_no_answer" });
       logUnmatchedQuery_(searchQuery);
       return { success: true, answer: UNIVERSAL_FALLBACK };
     }
@@ -117,11 +122,11 @@ function askChatbot(userQuery, history) {
     }
     if (!answerHtml) answerHtml = formatMultiBotAnswers(resolved.items);
 
-    const answerId = logChatInteraction_(logText, { kind: "jawaban", score: topScore, kbQuestion: kbQuestion, mode: mode });
+    const answerId = logChat({ kind: "jawaban", score: topScore, kbQuestion: kbQuestion, mode: mode });
     return withId({ success: true, answer: answerHtml }, answerId);
   } catch (err) {
     console.error("askChatbot gagal: " + (err && err.stack ? err.stack : err));
-    logChatInteraction_(logText, { kind: "error", mode: String(err.message).substring(0, 100) });
+    logChat({ kind: "error", mode: String(err.message).substring(0, 100) });
     return {
       success: false,
       answer: "Maaf, terjadi kendala pada sistem. Silakan coba lagi beberapa saat lagi."
@@ -595,9 +600,10 @@ function logChatInteraction_(queryText, meta) {
       logSheet.appendRow(CHAT_LOG_HEADERS);
     } else {
       const cache = CacheService.getScriptCache();
-      if (!cache.get("CHATLOG_SCHEMA_OK")) {
+      // Kunci diganti setiap ada kolom baru agar header langsung ditambahkan.
+      if (!cache.get("CHATLOG_SCHEMA_OK_V2")) {
         ensureChatLogSchema_(logSheet);
-        try { cache.put("CHATLOG_SCHEMA_OK", "1", 21600); } catch (e) {}
+        try { cache.put("CHATLOG_SCHEMA_OK_V2", "1", 21600); } catch (e) {}
       }
     }
 
@@ -611,7 +617,9 @@ function logChatInteraction_(queryText, meta) {
       meta.mode || "",
       interactionId,
       "",
-      ""
+      "",
+      "",
+      sheetSafeText_(meta.fullQuery || "")
     ]);
     return interactionId;
   } catch (e) {

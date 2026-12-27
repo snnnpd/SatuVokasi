@@ -187,3 +187,28 @@ test('askChatbot tidak menampilkan detail error ke pengguna', () => {
   assert.equal(r.success, false);
   assert.doesNotMatch(r.answer, /RAHASIA_INTERNAL/);
 });
+
+// ------------------------------------------------------------ Log chat
+test('log chat mencatat pertanyaan lengkap di kolom baru tanpa menggeser kolom lama', () => {
+  const g = loadGas(['Config.js', 'Formatters.js', 'SemanticEngine.js', 'QueryUnderstanding.js', 'ChatLog.js', 'ChatbotEngine.js']);
+  const headers = require('vm').runInContext('CHAT_LOG_HEADERS', g.ctx);   // const tidak terlihat sebagai g.ctx.X
+  assert.deepEqual([...headers].slice(0, 10), ['Timestamp', 'Query', 'Hasil', 'Skor', 'Pertanyaan_KB', 'Mode',
+    'Interaction_ID', 'Feedback', 'Waktu_Feedback', 'Feedback_Resolved']);
+  assert.equal(headers[10], 'Pertanyaan_Lengkap');
+
+  const rows = [];
+  const sheet = { appendRow: r => rows.push(r), getLastRow: () => 5, getLastColumn: () => 11,
+    getRange: () => ({ getValues: () => [[...headers]], setValue() {} }) };
+  g.ctx.SpreadsheetApp = { openById: () => ({ getSheetByName: () => sheet }) };
+  g.ctx.getCachedKnowledgeBase = () => [];
+  g.ctx.resolveQuery_ = () => ({ kind: 'fallback', items: [], ranked: [] });
+  g.ctx.logUnmatchedQuery_ = () => {};
+  g.ctx.callGeminiGenerate_ = () => ({ text: JSON.stringify({ standalone_question: '=Apa syarat cuti untuk D4?' }) });
+
+  g.ctx.askChatbot('kalau untuk D4?', [{ role: 'user', text: 'Apa syarat cuti?' }]);
+  g.ctx.askChatbot('cara cuti?', null);
+  assert.equal(rows[0].length, 11);
+  assert.equal(rows[0][1], 'kalau untuk D4?');
+  assert.equal(rows[0][10], "'=Apa syarat cuti untuk D4?", 'teks yang diawali = tidak dijadikan rumus');
+  assert.equal(rows[1][10], '', 'kosong bila sama dengan pertanyaan asli');
+});
