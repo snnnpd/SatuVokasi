@@ -515,7 +515,7 @@ Setiap perubahan dipublikasikan sebagai **deployment baru**, lalu deployment lam
 
 1. Buka proyek Google Apps Script.
 2. Pastikan seluruh file dan fungsi telah tersimpan.
-3. Lakukan pengujian terhadap perubahan yang diterapkan.
+3. Lakukan pengujian terhadap perubahan yang diterapkan, termasuk tes otomatis (lihat [Pengujian Otomatis](#pengujian-otomatis)).
 4. Pilih menu **Deploy** pada Google Apps Script Editor, lalu pilih **New deployment**.
 5. Pilih jenis **Web app**, isi deskripsi singkat perubahan, lalu pilih **Deploy**.
 6. Buka URL Web App yang baru untuk memastikan pembaruan berhasil.
@@ -537,6 +537,19 @@ Konfigurasi deployment Web App SatuVokasi menggunakan:
 | Who has access | Anyone |
 
 Meskipun endpoint Web App dapat diakses secara publik, seluruh fungsi administratif tetap harus melakukan validasi hak akses dan sesi pada sisi backend.
+
+### Pengujian Otomatis
+
+Folder `tests/` berisi tes yang dijalankan di komputer dengan Node.js 18 atau lebih baru, tanpa dependensi tambahan. Jalankan dari folder utama proyek:
+
+```bash
+node --test
+```
+
+- `tests/server.test.js` menguji logika server dengan layanan Google tiruan: login admin dan batas percobaan, pesan error publik, escape HTML, daftar FAQ, dan pertanyaan lanjutan DIVA.
+- `tests/browser.test.js` membuka halaman desktop dan mobile di Edge/Chrome headless: penyaring HTML jawaban bot, simpan-pulihkan percakapan, dan riwayat chat. Tes ini dilewati bila browser tidak ditemukan. Atur variabel `EDGE_PATH` bila browser terpasang di lokasi lain.
+
+Folder `tests/` tidak ikut di-push ke Apps Script karena dikecualikan oleh `.claspignore`.
 
 ---
 

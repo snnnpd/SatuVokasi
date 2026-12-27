@@ -1,0 +1,5 @@
+# Hanya file Apps Script di folder utama yang di-push. Folder lain (mis. tests/) tidak ikut.
+**/**
+!*.js
+!*.html
+!appsscript.json
