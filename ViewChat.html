@@ -834,6 +834,7 @@
   function appendBotMessage(answerText, interactionId, time) {
     const chatMessages = document.getElementById('chat-messages');
     const timeStr = time || (new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' WIB');
+    answerText = sanitizeBotHtml(answerText);
     chatLog.push({ role: 'bot', html: answerText, iid: interactionId || '', time: timeStr }); saveChat();
 
     const msgDiv = document.createElement('div');
@@ -931,11 +932,34 @@
     return wrap;
   }
 
-  // Mengubah HTML jawaban bot menjadi teks biasa (baris baru dipertahankan)
+  // Allow-list yang sama dengan desktop (DeskChat.html): hanya tag format dasar, link hanya http(s).
+  function sanitizeBotHtml(html) {
+    const OK = { B: 1, STRONG: 1, I: 1, EM: 1, BR: 1, A: 1, P: 1, UL: 1, OL: 1, LI: 1 };
+    const tpl = document.createElement('template'); tpl.innerHTML = String(html || '');
+    (function walk(node) {
+      Array.from(node.childNodes).forEach(function(ch) {
+        if (ch.nodeType === 3) return;
+        if (ch.nodeType !== 1) { ch.remove(); return; }
+        if (!OK[ch.tagName]) { ch.replaceWith(document.createTextNode(ch.textContent)); return; }
+        Array.from(ch.attributes).forEach(function(a) { if (!(ch.tagName === 'A' && a.name === 'href')) ch.removeAttribute(a.name); });
+        if (ch.tagName === 'A') {
+          if (!/^https?:/i.test(ch.getAttribute('href') || '')) { ch.replaceWith(document.createTextNode(ch.textContent)); return; }
+          ch.setAttribute('target', '_blank'); ch.setAttribute('rel', 'noopener');
+          ch.className = 'chat-link';
+        } else {
+          walk(ch);
+        }
+      });
+    })(tpl.content);
+    return tpl.innerHTML;
+  }
+
+  // Mengubah HTML jawaban bot menjadi teks biasa (baris baru dipertahankan).
+  // <template> dipakai karena isinya tidak dijalankan (div lepas tetap memuat <img onerror>).
   function htmlToPlainText(html) {
-    const tmp = document.createElement('div');
+    const tmp = document.createElement('template');
     tmp.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n');
-    return (tmp.textContent || tmp.innerText || '')
+    return (tmp.content.textContent || '')
       .replace(/\u00a0/g, ' ')
       .replace(/[ \t]+\n/g, '\n')
       .replace(/\n{3,}/g, '\n\n')
