@@ -190,7 +190,13 @@ function formatSpecificSemesterResponse(prodiItem, prodiName, semester) {
   return `Mohon maaf, informasi mata kuliah Semester ${semester} untuk Prodi ${prodiName} tidak ditemukan.`;
 }
 
-function logUnmatchedQuery(query) {
+// Teks pengguna yang diawali = + - @ akan dibaca Google Sheets sebagai rumus.
+// Tanda kutip satu di depan membuatnya tersimpan sebagai teks biasa (tidak ikut terbaca oleh getValues).
+function sheetSafeText_(value) {
+  return String(value == null ? "" : value).replace(/^([=+\-@])/, "'$1");
+}
+
+function logUnmatchedQuery_(query) {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     let logSheet = ss.getSheetByName("Unmatched_Queries");
@@ -198,6 +204,6 @@ function logUnmatchedQuery(query) {
       logSheet = ss.insertSheet("Unmatched_Queries");
       logSheet.appendRow(["Timestamp", "Pertanyaan Pengguna", "Status"]);
     }
-    logSheet.appendRow([new Date(), query, "Perlu Ditambahkan ke KB"]);
+    logSheet.appendRow([new Date(), sheetSafeText_(query), "Perlu Ditambahkan ke KB"]);
   } catch (e) {}
 }

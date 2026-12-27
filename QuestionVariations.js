@@ -80,6 +80,7 @@ function generateQuestionVariations_(question, keywords, category) {
 // Hanya mengisi baris yang kolom variasinya KOSONG; variasi yang ditulis manual tidak ditimpa.
 // Setelah selesai, jalankan generateVectorsForKnowledgeBase() agar vektor ikut diperbarui.
 function generateVariationsForExistingKB() {
+  requireEditor_();
   const deadline = Date.now() + 4.5 * 60 * 1000;
   let filled = 0, failed = 0, remaining = 0;
   const items = getSupabaseKnowledgeBaseData_();
@@ -116,7 +117,7 @@ function generateVariationsForExistingKB() {
     Utilities.sleep(300);
   }
 
-  clearKBCache();
+  clearKBCache_();
   Logger.log(`Variasi pertanyaan terisi: ${filled} record, gagal: ${failed}, tersisa (batas waktu): ${remaining}.`);
   if (remaining > 0) Logger.log("Masih ada record tersisa, jalankan fungsi ini sekali lagi.");
   Logger.log("Variasi dan embedding disimpan pada tabel Supabase knowledge_base.");

@@ -45,6 +45,7 @@ function getSupabaseConfig_() {
 // Jalankan manual dari editor untuk memeriksa konfigurasi.
 // Nilai maupun isi kunci tidak pernah dicetak ke log.
 function checkSecretsConfigured() {
+  requireEditor_();
   Logger.log("GEMINI_API_KEY               : " + (GEMINI_API_KEY ? "✅ terisi (" + GEMINI_API_KEY.length + " karakter)" : "❌ BELUM diisi"));
   Logger.log("GOOGLE_SEARCH_API_KEY        : " + (GOOGLE_SEARCH_API_KEY ? "✅ terisi" : "➖ kosong (opsional)"));
   Logger.log("GOOGLE_SEARCH_ENGINE_ID      : " + (GOOGLE_SEARCH_ENGINE_ID ? "✅ terisi" : "➖ kosong (opsional)"));

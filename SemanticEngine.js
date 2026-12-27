@@ -59,7 +59,7 @@ function callEmbeddingApi_(endpoint, payload) {
 }
 
 // taskType: "RETRIEVAL_QUERY" untuk pertanyaan pengguna, "RETRIEVAL_DOCUMENT" untuk data KB
-function getEmbedding(text, taskType) {
+function getEmbedding_(text, taskType) {
   if (!text || !isEmbeddingConfigured_()) return null;
 
   const type = taskType || "RETRIEVAL_DOCUMENT";
@@ -95,7 +95,7 @@ function getEmbedding(text, taskType) {
   return null;
 }
 
-function getEmbeddingsBatch(texts, taskType) {
+function getEmbeddingsBatch_(texts, taskType) {
   const type = taskType || "RETRIEVAL_DOCUMENT";
   const results = new Array(texts.length).fill(null);
   if (!isEmbeddingConfigured_()) return results;
@@ -182,7 +182,7 @@ function calculateCosineSimilarity(vecA, vecB) {
 // ----------------------------------------------------------------------------
 // Membuat/memperbarui vektor hanya untuk baris yang vektornya belum ada, berformat
 // lama, berasal dari model lain, atau teksnya sudah berubah (hash berbeda).
-function syncVectorsForSheet(sheet, options) {
+function syncVectorsForSheet_(sheet, options) {
   options = options || {};
   const result = { updated: 0, failed: 0, remaining: 0 };
 
@@ -219,7 +219,7 @@ function syncVectorsForSheet(sheet, options) {
       break;
     }
     const slice = todo.slice(start, start + EMBEDDING_BATCH_SIZE);
-    const vectors = getEmbeddingsBatch(slice.map(t => t.text), "RETRIEVAL_DOCUMENT");
+    const vectors = getEmbeddingsBatch_(slice.map(t => t.text), "RETRIEVAL_DOCUMENT");
     slice.forEach((t, k) => {
       if (vectors[k]) {
         columnValues[t.idx][0] = serializeVector(vectors[k], t.text);
@@ -260,21 +260,24 @@ function runVectorSync_(force) {
 
 // Jalankan manual setelah mengganti model: hanya memproses baris yang belum "terbaru"
 function generateVectorsForKnowledgeBase() {
+  requireEditor_();
   return runVectorSync_(false);
 }
 
 // Opsional: paksa semua vektor dibuat ulang walaupun sudah terbaru
 function regenerateAllVectors() {
+  requireEditor_();
   return runVectorSync_(true);
 }
 
 // Diagnosis cepat: jalankan dari editor Apps Script lalu lihat log
 function testEmbedding() {
+  requireEditor_();
   if (!isEmbeddingConfigured_()) {
     Logger.log("❌ GEMINI_API_KEY belum diisi di Config.gs");
     return;
   }
-  const vec = getEmbedding("Kapan jadwal UTS semester ini?", "RETRIEVAL_QUERY");
+  const vec = getEmbedding_("Kapan jadwal UTS semester ini?", "RETRIEVAL_QUERY");
   if (vec) {
     Logger.log("✅ Embedding OK, model: " + EMBEDDING_MODEL + ", dimensi: " + vec.length);
   } else {

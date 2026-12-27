@@ -7,6 +7,7 @@
  * Diberi awalan 'a_' agar langsung muncul paling atas pada dropdown fungsi Apps Script.
  */
 function a_OTORISASI_GOOGLE_DRIVE() {
+  requireEditor_();
   const testFile = DriveApp.createFile("satuvokasi_auth_test.txt", "Auth Check OK");
   testFile.setTrashed(true);
   SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -133,13 +134,19 @@ function getCachedKnowledgeBase() {
     }
   }
 
-  const data = getKnowledgeBaseData();
+  const data = getKnowledgeBaseData_();
   storeKbInCache_(data);
   _kbMemo_ = data;
   return data;
 }
 
+// Jalankan manual dari editor bila cache KB perlu dikosongkan.
 function clearKBCache() {
+  requireEditor_();
+  clearKBCache_();
+}
+
+function clearKBCache_() {
   _kbMemo_ = null;
   const cache = CacheService.getScriptCache();
   const keys = [KB_CACHE_PREFIX + "_N", "KB_DATA_V11_SEMANTIC", "KB_DATA_V12_HYBRID_N", "KB_DATA_V13_PACKED_N"];
@@ -159,7 +166,8 @@ function clearKBCache() {
 
 // Diagnosis cache: jalankan manual dari editor Apps Script lalu lihat log
 function diagnoseKbCache() {
-  const data = getKnowledgeBaseData();
+  requireEditor_();
+  const data = getKnowledgeBaseData_();
   const withVector = data.filter(i => i.vector).length;
   const jsonSize = JSON.stringify(slimKbForCache_(data)).length;
   const chunkCount = Math.ceil(jsonSize / KB_CACHE_CHUNK_SIZE);
@@ -167,7 +175,7 @@ function diagnoseKbCache() {
   Logger.log(`Baris KB: ${data.length} (punya vektor: ${withVector})`);
   Logger.log(`Ukuran data cache setelah kompresi: ${jsonSize} karakter dalam ${chunkCount} potongan`);
 
-  clearKBCache();
+  clearKBCache_();
   const ok = storeKbInCache_(data);
   if (!ok) {
     Logger.log("❌ Cache GAGAL: " + KB_CACHE_LAST_ERROR_);
@@ -180,7 +188,7 @@ function diagnoseKbCache() {
   Logger.log(`✅ Cache OK. Terbaca balik dari cache: ${back.length} baris, vektor terbaca: ${back.filter(i => i.vector).length}`);
 }
 
-function getKnowledgeBaseData() {
+function getKnowledgeBaseData_() {
   // Supabase menjadi sumber aktif Knowledge Base. Google Spreadsheet tetap
   // dipakai untuk riwayat pelatihan, admin, chat log, dan data pendukung lain.
   if (typeof getSupabaseKnowledgeBaseData_ !== "function") {
@@ -585,9 +593,9 @@ function addNewKnowledgeItem(category, keywords, question, answer, fileData, adm
     }
 
     const warnings = [];
-    try { resolveUnmatchedQueryStatus(cleanQuestion); }
+    try { resolveUnmatchedQueryStatus_(cleanQuestion); }
     catch (statusError) { warnings.push("status pertanyaan unmatched belum diperbarui"); }
-    try { clearKBCache(); }
+    try { clearKBCache_(); }
     catch (cacheError) { warnings.push("cache Knowledge Base perlu diperbarui"); }
     if (!embeddingFields.embedding) warnings.push("embedding belum berhasil dibuat; jalankan generateVectorsForKnowledgeBase() setelah konfigurasi embedding diperiksa");
 
@@ -626,7 +634,7 @@ function updateKnowledgeAnswerFromFeedback(question, answer, token, interactionI
 
     // Perbarui jawaban materi KB terlebih dahulu, seperti perilaku sebelumnya.
     updateSupabaseKnowledgeBaseRecord_(item.id, { answer: finalAnswer });
-    clearKBCache();
+    clearKBCache_();
 
     // Catat penyempurnaan jawaban sebagai pelatihan baru pada sheet riwayat.
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -677,7 +685,7 @@ function updateKnowledgeAnswerFromFeedback(question, answer, token, interactionI
   }
 }
 
-function resolveUnmatchedQueryStatus(targetQuestion) {
+function resolveUnmatchedQueryStatus_(targetQuestion) {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const unmatchedSheet = ss.getSheetByName("Unmatched_Queries");

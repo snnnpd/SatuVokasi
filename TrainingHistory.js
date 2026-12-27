@@ -433,7 +433,7 @@ function updateTrainingRecord(recordId, payload, fileData, token) {
     logSheet.getRange(r, 8, 1, 4).setValues([[keywords, answer, kbId, fileName]]);
     logSheet.getRange(r, 12).setValue(links.join("\n"));
     SpreadsheetApp.flush();
-    clearKBCache();
+    clearKBCache_();
 
     let message = item
       ? "Record pelatihan berhasil diperbarui dan materi Knowledge Base di Supabase ikut diperbarui."
@@ -499,7 +499,7 @@ function deleteTrainingRecord(recordId, token) {
       throw historyError;
     }
 
-    clearKBCache();
+    clearKBCache_();
     return {
       success: true,
       message: item

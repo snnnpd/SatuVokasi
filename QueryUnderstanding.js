@@ -28,7 +28,7 @@ const QU_SYSTEM_PROMPT =
   "6. intent: label singkat snake_case yang menggambarkan maksud pertanyaan (contoh: jadwal_ujian, syarat_presensi, prosedur_cuti).\n" +
   "7. is_academic: false jika pertanyaan bukan seputar akademik/kampus (sapaan, obrolan umum, permintaan di luar layanan kampus).";
 
-// Alasan terakhir understandQuery() mengembalikan null (dibaca oleh testQueryUnderstanding)
+// Alasan terakhir understandQuery_() mengembalikan null (dibaca oleh testQueryUnderstanding)
 let QU_LAST_ERROR_ = "";
 
 function getQueryModel_() {
@@ -197,7 +197,7 @@ function parseQueryUnderstanding_(apiJson) {
 }
 
 // Mengembalikan {canonical, keywords, intent, vector} atau null bila tidak tersedia/tidak relevan.
-function understandQuery(rawQuery) {
+function understandQuery_(rawQuery) {
   QU_LAST_ERROR_ = "";
   if (!QU_CONFIG.ENABLED) { QU_LAST_ERROR_ = "QU_CONFIG.ENABLED = false"; return null; }
   if (!isEmbeddingConfigured_()) { QU_LAST_ERROR_ = "GEMINI_API_KEY belum diisi"; return null; }
@@ -228,9 +228,9 @@ function understandQuery(rawQuery) {
     return null;
   }
 
-  // Embedding versi baku (di-cache oleh getEmbedding)
+  // Embedding versi baku (di-cache oleh getEmbedding_)
   const embedStartedAt = Date.now();
-  parsed.vector = getEmbedding(parsed.canonical, "RETRIEVAL_QUERY");
+  parsed.vector = getEmbedding_(parsed.canonical, "RETRIEVAL_QUERY");
   Logger.log(`QueryUnderstanding: embedding versi baku selesai dalam ${Date.now() - embedStartedAt} ms`);
   return parsed;
 }
@@ -239,6 +239,7 @@ function understandQuery(rawQuery) {
 // ALAT DIAGNOSIS (jalankan manual dari editor Apps Script, lalu lihat log)
 // ----------------------------------------------------------------------------
 function testQueryUnderstanding() {
+  requireEditor_();
   if (!isEmbeddingConfigured_()) {
     Logger.log("❌ GEMINI_API_KEY belum diisi di Config.gs");
     return;
@@ -273,6 +274,7 @@ function testQueryUnderstanding() {
 
 // Mencetak model teks yang tersedia untuk API key Anda
 function listGeminiModels() {
+  requireEditor_();
   const names = fetchAvailableModels_();
   Logger.log("Model yang mendukung generateContent (" + names.length + "):\n" + names.join("\n"));
   Logger.log("Model flash yang akan dipilih otomatis bila model utama ditolak: " + discoverFlashModel_());

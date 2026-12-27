@@ -2,6 +2,7 @@
 // ALAT DIAGNOSIS VEKTOR EMBEDDING (SUPABASE)
 // ============================================================================
 function diagnoseVectors() {
+  requireEditor_();
   try {
     const items = getSupabaseKnowledgeBaseData_();
     let current = 0;

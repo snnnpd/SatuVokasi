@@ -121,6 +121,7 @@ function supabaseRequest_(path, options) {
  * Fungsi tidak mencetak URL lengkap, key, maupun isi materi KB.
  */
 function testSupabaseConnection() {
+  requireEditor_();
   try {
     const rows = supabaseRequest_("/knowledge_base?select=id&limit=1", {
       method: "get"
@@ -151,6 +152,7 @@ function testSupabaseConnection() {
  * menampilkan nilai kredensial.
  */
 function checkSupabaseConfiguration() {
+  requireEditor_();
   try {
     const config = getSupabaseConfig_();
     const result = {

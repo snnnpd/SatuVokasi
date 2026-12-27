@@ -250,6 +250,7 @@ function searchSupabaseKnowledgeBaseSemantic_(queryEmbedding, matchCount) {
  * Tidak mengubah data Knowledge Base.
  */
 function testSupabaseSemanticSearch() {
+  requireEditor_();
 
   try {
 
@@ -262,7 +263,7 @@ function testSupabaseSemanticSearch() {
     Logger.log("Pertanyaan pengujian: " + testQuery);
 
     // Membuat embedding pertanyaan menggunakan Gemini.
-    var queryEmbedding = getEmbedding(
+    var queryEmbedding = getEmbedding_(
       testQuery,
       "RETRIEVAL_QUERY"
     );
@@ -425,7 +426,7 @@ function buildSupabaseEmbeddingFields_(item) {
 
   var text = buildEmbeddingText(item);
 
-  var vector = getEmbedding(
+  var vector = getEmbedding_(
     text,
     "RETRIEVAL_DOCUMENT"
   );
@@ -502,7 +503,7 @@ function syncVectorsForSupabaseKnowledgeBase_(force) {
     }
   }
 
-  clearKBCache();
+  clearKBCache_();
 
   return result;
 }
@@ -514,6 +515,7 @@ function syncVectorsForSupabaseKnowledgeBase_(force) {
 
 /** Diagnostik read-only untuk memastikan sumber KB aktif telah beralih ke Supabase. */
 function diagnoseSupabaseKnowledgeBaseRead() {
+  requireEditor_();
 
   try {
 

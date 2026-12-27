@@ -3,6 +3,7 @@
 // ============================================================================
 
 function setupAutoVectorTrigger() {
+  requireEditor_();
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     
@@ -27,6 +28,11 @@ function setupAutoVectorTrigger() {
 }
 
 function autoGenerateVectorOnSheetChange(e) {
+  // Nama ini harus publik agar bisa dipakai trigger; panggilan dari browser ditolak
+  // karena triggerUid palsu tidak cocok dengan trigger milik proyek.
+  const fromTrigger = !!(e && e.triggerUid) &&
+    ScriptApp.getProjectTriggers().some(t => t.getUniqueId() === String(e.triggerUid));
+  if (!fromTrigger) requireEditor_();
   const changeType = e ? e.changeType : "MANUAL";
   if (changeType !== "INSERT_ROW" && changeType !== "EDIT" && changeType !== "MANUAL") {
     return;
@@ -42,10 +48,10 @@ function autoGenerateVectorOnSheetChange(e) {
 
   // Hanya baris baru / baris yang teks pertanyaan, variasi, kategori, atau keywords-nya berubah
   // yang diproses ulang (dideteksi lewat hash teks pada vektor).
-  const result = syncVectorsForSheet(sheet, { deadline: Date.now() + 4 * 60 * 1000 });
+  const result = syncVectorsForSheet_(sheet, { deadline: Date.now() + 4 * 60 * 1000 });
 
   if (result.updated > 0) {
-    clearKBCache();
+    clearKBCache_();
     Logger.log("⚡ Vektor otomatis berhasil di-generate/diperbarui (" + result.updated + " baris) pada sheet: " + sheetName);
   }
 }

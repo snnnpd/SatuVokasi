@@ -8,12 +8,6 @@
     }
 
     tbody.innerHTML = list.map((item, idx) => {
-      const safeQ = String(item.question || '')
-        .replace(/\\/g, "\\\\")
-        .replace(/'/g, "\\'")
-        .replace(/\r/g, "\\r")
-        .replace(/\n/g, "\\n")
-        .replace(/"/g, "&quot;");
       return `
         <tr>
           <td style="font-weight:600; color:#071E3D;">${escapeHTML(item.question)}</td>
@@ -21,8 +15,8 @@
           <td>
             <div class="action-row">
               <div class="action-btn-group">
-                <button type="button" class="btn-act-direct" onclick="openDirectReplyModal('${safeQ}')">✍️ Jawab Langsung</button>
-                <button type="button" class="btn-act-kb" onclick="redirectAddRelevantKB('${safeQ}')">➕ Tambah KB Relevan</button>
+                <button type="button" class="btn-act-direct" onclick="openDirectReplyModal(${idx})">✍️ Jawab Langsung</button>
+                <button type="button" class="btn-act-kb" onclick="redirectAddRelevantKB(${idx})">➕ Tambah KB Relevan</button>
               </div>
               <button type="button" class="btn-act-delete" title="Hapus pertanyaan ini dari daftar" onclick="openDeleteInsightModal(${idx})">
                 <span class="del-icon">🗑️</span>
@@ -36,7 +30,11 @@
   }
 
   // Opsi 1: Admin Menjawab Langsung Pertanyaan Mahasiswa
-  function openDirectReplyModal(questionText) {
+  // Terima indeks baris, bukan teks: teks pertanyaan dari pengguna tidak pernah disisipkan ke atribut onclick.
+  function openDirectReplyModal(idx) {
+    const item = insightsListCache[idx];
+    if (!item) return;
+    const questionText = String(item.question || '');
     document.getElementById('dr-question').value = questionText;
     document.getElementById('dr-answer').value = '';
     document.getElementById('direct-reply-modal').style.display = 'flex';
@@ -76,7 +74,10 @@
   }
 
   // Opsi 2: Admin Menambahkan KB Relevan di Halaman Latih Model AI
-  function redirectAddRelevantKB(questionText) {
+  function redirectAddRelevantKB(idx) {
+    const item = insightsListCache[idx];
+    if (!item) return;
+    const questionText = String(item.question || '');
     switchAdminSubPage('train');
     document.getElementById('train-kb-pertanyaan').value = questionText;
     document.getElementById('train-kb-keywords').value = questionText.toLowerCase();

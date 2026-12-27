@@ -195,6 +195,7 @@ function collectKnowledgeBaseForSupabaseMigration_() {
  * Jalankan ini terlebih dahulu dan periksa log eksekusi.
  */
 function previewKnowledgeBaseMigrationToSupabase() {
+  requireEditor_();
   try {
     var result = collectKnowledgeBaseForSupabaseMigration_();
     var summary = {
@@ -238,6 +239,7 @@ function upsertKnowledgeBaseBatchToSupabase_(batch) {
  * Aman dijalankan ulang karena menggunakan upsert on_conflict=id.
  */
 function migrateKnowledgeBaseToSupabase() {
+  requireEditor_();
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(15000);
@@ -290,6 +292,7 @@ function migrateKnowledgeBaseToSupabase() {
 
 /** Verifikasi jumlah data dan sampel ID di tabel Supabase setelah migrasi. */
 function verifyKnowledgeBaseMigrationInSupabase() {
+  requireEditor_();
   try {
     var rows = supabaseRequest_("/" + SUPABASE_KB_TABLE_ + "?select=id,question&order=created_at.asc&limit=1000", {
       method: "get"

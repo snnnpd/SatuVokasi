@@ -187,8 +187,10 @@ async function ask(q, silent) {
   const id = 'b' + Date.now();
   cStream.insertAdjacentHTML('beforeend', botShell(id, q, `<div class="inline-flex gap-1.5 bg-surface-container-lowest/5 border border-surface-container-highest/15 rounded-2xl px-5 py-3" role="status" aria-label="${esc(APP.botName)} sedang mengetik"><span class="dot w-2 h-2 rounded-full bg-secondary-fixed"></span><span class="dot w-2 h-2 rounded-full bg-secondary-fixed"></span><span class="dot w-2 h-2 rounded-full bg-secondary-fixed"></span></div>`));
   scrollEnd();
-  const t0 = Date.now(), r = await resolveAnswer(q);
+  const sid = SESSION_ID, t0 = Date.now(), r = await resolveAnswer(q);
   if (!window.google && Date.now() - t0 < 700) await new Promise(res => setTimeout(res, 700 - (Date.now() - t0)));   // jeda kecil di preview lokal
+  // Sesi Baru ditekan selama menunggu: abaikan jawaban lama, jangan ubah status tombol Kirim sesi baru.
+  if (sid !== SESSION_ID) return;
   const el = $('#' + id); if (!el) { setBusy(false); return; }
   el.outerHTML = botShell(id, q, r.html + (r.error ? '' : toolbar()), r.iid);
   if (!r.error) chatHistory.push({ role: 'assistant', text: r.plain || '' });

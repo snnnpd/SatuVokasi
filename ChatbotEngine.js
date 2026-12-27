@@ -55,10 +55,10 @@ function getNonTopicalSet_() {
   return _nonTopicalSet;
 }
 
-function askChatbot(userQuery, attachmentData) {
+function askChatbot(userQuery) {
   const UNIVERSAL_FALLBACK = "Mohon maaf, belum ada jawaban yang sesuai dengan pertanyaan anda saat ini. Mohon untuk meneruskan pertanyaan anda beserta lampiran ke helpcenter.ipb.ac.id.";
   const rawQuery = (userQuery || "").trim();
-  const logText = rawQuery || (attachmentData ? `[Sisipan: ${attachmentData.name}]` : "");
+  const logText = rawQuery;
 
   // Menyisipkan interactionId (dipakai tombol 👍/👎 di UI) bila log berhasil ditulis
   const withId = function(result, id) {
@@ -67,13 +67,6 @@ function askChatbot(userQuery, attachmentData) {
   };
 
   try {
-    // Poin 5: Pemrosesan jika pengguna menyisipkan file dari penyimpanan internal
-    if (attachmentData && attachmentData.base64) {
-      const attachResult = analyzeAttachmentWithGemini(rawQuery, attachmentData);
-      const attachId = logChatInteraction(logText, { kind: "lampiran", mode: "gemini_lampiran" });
-      return attachResult && attachResult.success ? withId(attachResult, attachId) : attachResult;
-    }
-
     if (!rawQuery) {
       return { 
         success: true, 
@@ -89,18 +82,18 @@ function askChatbot(userQuery, attachmentData) {
     const kbQuestion = (resolved.items || []).map(it => it.question).join(" || ").substring(0, 300);
 
     if (resolved.kind === "prodi") {
-      const prodiId = logChatInteraction(logText, { kind: "prodi", score: "", kbQuestion: kbQuestion, mode: "shortcut_prodi" });
+      const prodiId = logChatInteraction_(logText, { kind: "prodi", score: "", kbQuestion: kbQuestion, mode: "shortcut_prodi" });
       return withId({ success: true, answer: resolved.html }, prodiId);
     }
 
     if (resolved.kind === "fallback") {
-      logChatInteraction(logText, { kind: "fallback", score: topScore, kbQuestion: "", mode: "fallback" });
-      logUnmatchedQuery(rawQuery);
+      logChatInteraction_(logText, { kind: "fallback", score: topScore, kbQuestion: "", mode: "fallback" });
+      logUnmatchedQuery_(rawQuery);
       return { success: true, answer: UNIVERSAL_FALLBACK };
     }
 
     if (resolved.kind === "clarify") {
-      const clarifyId = logChatInteraction(logText, { kind: "klarifikasi", score: topScore, kbQuestion: kbQuestion, mode: "klarifikasi" });
+      const clarifyId = logChatInteraction_(logText, { kind: "klarifikasi", score: topScore, kbQuestion: kbQuestion, mode: "klarifikasi" });
       return withId({ success: true, answer: buildClarificationAnswer_(resolved.items) }, clarifyId);
     }
 
@@ -108,8 +101,8 @@ function askChatbot(userQuery, attachmentData) {
     const gen = generateGroundedAnswer_(rawQuery, resolved);
 
     if (gen && gen.status === "no_answer" && GEN_CONFIG.FALLBACK_ON_NO_ANSWER) {
-      logChatInteraction(logText, { kind: "fallback", score: topScore, kbQuestion: kbQuestion, mode: "generation_no_answer" });
-      logUnmatchedQuery(rawQuery);
+      logChatInteraction_(logText, { kind: "fallback", score: topScore, kbQuestion: kbQuestion, mode: "generation_no_answer" });
+      logUnmatchedQuery_(rawQuery);
       return { success: true, answer: UNIVERSAL_FALLBACK };
     }
 
@@ -121,10 +114,10 @@ function askChatbot(userQuery, attachmentData) {
     }
     if (!answerHtml) answerHtml = formatMultiBotAnswers(resolved.items);
 
-    const answerId = logChatInteraction(logText, { kind: "jawaban", score: topScore, kbQuestion: kbQuestion, mode: mode });
+    const answerId = logChatInteraction_(logText, { kind: "jawaban", score: topScore, kbQuestion: kbQuestion, mode: mode });
     return withId({ success: true, answer: answerHtml }, answerId);
   } catch (err) {
-    logChatInteraction(logText, { kind: "error", mode: String(err.message).substring(0, 100) });
+    logChatInteraction_(logText, { kind: "error", mode: String(err.message).substring(0, 100) });
     return {
       success: false,
       answer: "Terjadi kesalahan sistem internal: " + err.message
@@ -168,7 +161,7 @@ function resolveQuery_(rawQuery, kb) {
   }
 
   // TAHAP 1: pencarian semantic melalui Supabase pgvector + lexical lokal.
-  const queryVector = getEmbedding(rawQuery, "RETRIEVAL_QUERY");
+  const queryVector = getEmbedding_(rawQuery, "RETRIEVAL_QUERY");
   const querySemanticScores = queryVector
     ? getSemanticScoresFromSupabase_(queryVector, kb)
     : null;
@@ -179,7 +172,7 @@ function resolveQuery_(rawQuery, kb) {
   const firstPassConfident = ranked.length > 0 && ranked[0].accepted &&
                              ranked[0].finalScore >= QU_CONFIG.SKIP_IF_FINAL_AT_LEAST;
   if (!firstPassConfident) {
-    const understanding = understandQuery(rawQuery);
+    const understanding = understandQuery_(rawQuery);
     if (understanding) {
       const understandingSemanticScores = understanding.vector
         ? getSemanticScoresFromSupabase_(understanding.vector, kb)
@@ -379,7 +372,7 @@ function getSemanticScoresFromSupabase_(queryVector, kb) {
 
 // ----------------------------------------------------------------------------
 // PERINGKAT KANDIDAT: skor semantik (cosine) + skor lexical (IDF, frasa, dice)
-// understanding (opsional) = hasil understandQuery(): kandidat dinilai dengan
+// understanding (opsional) = hasil understandQuery_(): kandidat dinilai dengan
 // pertanyaan asli DAN versi baku, lalu diambil versi yang paling cocok.
 // ----------------------------------------------------------------------------
 function rankKnowledgeBase_(rawQuery, kb, queryVector, understanding, querySemanticScores, understandingSemanticScores) {
@@ -536,9 +529,10 @@ function buildClarificationAnswer_(items) {
 
 // Alat bantu tuning: jalankan dari editor Apps Script lalu lihat log
 function debugChatbot(query) {
+  requireEditor_();
   const q = query || "Kapan periode pengisian KRS?";
   const kb = getCachedKnowledgeBase();
-  const queryVector = getEmbedding(q, "RETRIEVAL_QUERY");
+  const queryVector = getEmbedding_(q, "RETRIEVAL_QUERY");
   const querySemanticScores = queryVector
     ? getSemanticScoresFromSupabase_(queryVector, kb)
     : null;
@@ -554,7 +548,7 @@ function debugChatbot(query) {
     Logger.log(`Tahap 1 (tanpa Gemini): skor teratas ${ranked[0].finalScore.toFixed(3)} (batas lewati Gemini: ${QU_CONFIG.SKIP_IF_FINAL_AT_LEAST})`);
   }
 
-  const understanding = understandQuery(q);
+  const understanding = understandQuery_(q);
   if (understanding) {
     Logger.log("Pemahaman: " + JSON.stringify({
       baku: understanding.canonical,
@@ -584,40 +578,9 @@ function debugChatbot(query) {
   Logger.log(accepted.length === 0 ? "Hasil: FALLBACK (tidak ada kandidat yang lolos)" : "Hasil: " + decideAnswer_(accepted).type);
 }
 
-function analyzeAttachmentWithGemini(userQuery, attachmentData) {
-  try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-    const prompt = `Anda adalah DIVA (Digital Interactive Vocational Assistant), asisten virtual resmi Layanan Akademik Sekolah Vokasi IPB University (SatuVokasi). Analisis berkas lampiran mahasiswa berikut dan jawab pertanyaannya secara jelas:\n\nPertanyaan: ${userQuery || "Tolong bantu jelaskan isi dokumen/gambar akademik ini."}`;
-
-    const payload = {
-      contents: [{
-        parts: [
-          { text: prompt },
-          { inline_data: { mime_type: attachmentData.mimeType, data: attachmentData.base64 } }
-        ]
-      }]
-    };
-
-    const res = UrlFetchApp.fetch(url, {
-      method: "post",
-      contentType: "application/json",
-      payload: JSON.stringify(payload),
-      muteHttpExceptions: true
-    });
-    const json = JSON.parse(res.getContentText());
-    if (json.candidates && json.candidates[0]) {
-      const reply = json.candidates[0].content.parts[0].text;
-      return { success: true, answer: formatBotAnswer(reply) };
-    }
-    return { success: false, answer: "Maaf, berkas tidak dapat dianalisis saat ini." };
-  } catch (e) {
-    return { success: false, answer: "Gagal memproses lampiran: " + e.message };
-  }
-}
-
 // Mencatat interaksi ke Chat_Logs dan mengembalikan interactionId ("" bila tidak dicatat).
 // meta (opsional): {kind, score, kbQuestion, mode}. Dua kolom pertama tetap Timestamp & Query.
-function logChatInteraction(queryText, meta) {
+function logChatInteraction_(queryText, meta) {
   try {
     if (!queryText) return "";
     meta = meta || {};
@@ -637,7 +600,7 @@ function logChatInteraction(queryText, meta) {
     const interactionId = newChatInteractionId_();
     logSheet.appendRow([
       new Date(),
-      queryText,
+      sheetSafeText_(queryText),
       meta.kind || "",
       meta.score === undefined ? "" : meta.score,
       meta.kbQuestion || "",

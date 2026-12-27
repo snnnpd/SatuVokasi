@@ -185,18 +185,21 @@ function printEvalSummary_(stats, label) {
 
 // Uji lengkap, termasuk Opsi 3 (Gemini). Hasil Gemini dicache, jadi jalankan ulang jauh lebih cepat.
 function runChatbotEvaluation() {
+  requireEditor_();
   const stats = evaluateAll_({ useGemini: true, verbose: true });
   printEvalSummary_(stats, "(DENGAN Gemini)");
 }
 
 // Uji tanpa Gemini: bandingkan dengan runChatbotEvaluation() untuk melihat manfaat Opsi 3.
 function runChatbotEvaluationWithoutGemini() {
+  requireEditor_();
   const stats = evaluateAll_({ useGemini: false, verbose: true });
   printEvalSummary_(stats, "(TANPA Gemini)");
 }
 
 // Menyapu beberapa nilai MIN_FINAL_HYBRID untuk melihat titik terbaik (nilai asli dikembalikan setelahnya).
 function sweepMinFinalHybrid() {
+  requireEditor_();
   const original = MATCH_CONFIG.MIN_FINAL_HYBRID;
   try {
     Logger.log("MIN_FINAL_HYBRID | BENAR | SEBAGIAN | SALAH | MISS | KLARIF.");
