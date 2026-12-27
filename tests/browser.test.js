@@ -211,3 +211,15 @@ test('admin: daftar 👎 dan jendela Edit menampilkan pertanyaan lengkap (di-esc
   assert.equal(r.modal0, 'kalau untuk D4?↳ dipahami sebagai: Apa syarat cuti untuk D4? <img src=x onerror=alert(1)>');
   assert.equal(r.modal1, 'cara cuti?', 'baris tanpa versi lengkap tidak membawa sisa dari baris sebelumnya');
 });
+
+test('mobile: tab terakhir (mis. DIVA) dibuka lagi setelah dimuat ulang', { skip }, () => {
+  const r = runPage('Index', `addEventListener('load', () => setTimeout(() => {${PHASES}
+    const shown = () => ['home', 'chat', 'faq'].filter(t => document.getElementById('view-' + t).style.display === 'flex')
+      .concat([...document.querySelectorAll('.nav-item[aria-current="page"]')].map(e => e.id));
+    if (ph === '1') { switchTab('chat'); next('2', shown()); }
+    else if (ph === '2') { const s = shown(); switchTab('faq'); next('3', s); }
+    else if (ph === '3') { const s = shown(); sessionStorage.setItem('sv_tab_mobile', '<img>'); next('4', s); }
+    else done(shown());
+  }, 500));`);
+  assert.deepEqual([...r], [['chat', 'nav-chat'], ['chat', 'nav-chat'], ['faq', 'nav-faq'], ['home', 'nav-home']]);
+});

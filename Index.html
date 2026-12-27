@@ -80,13 +80,19 @@
     let activeTab = 'home';
     let currentAdmin = null;
 
+    // Tab terakhir disimpan per tab browser: dimuat ulang = kembali ke tab itu, kunjungan baru = Beranda.
+    const TAB_STORE_KEY = 'sv_tab_mobile';
+
     window.onload = function() {
-      switchTab('home');
+      let savedTab = null;
+      try { savedTab = sessionStorage.getItem(TAB_STORE_KEY); } catch (e) {}
+      switchTab(savedTab && document.getElementById('view-' + savedTab) ? savedTab : 'home');
       if (typeof loadFaqData === 'function') loadFaqData();
     };
 
     function switchTab(tabName) {
       activeTab = tabName;
+      try { sessionStorage.setItem(TAB_STORE_KEY, tabName); } catch (e) {}
 
       document.querySelectorAll('.view-section').forEach(el => el.style.display = 'none');
       document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
