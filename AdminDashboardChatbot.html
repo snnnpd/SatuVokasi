@@ -22,6 +22,7 @@
 
 <script>
   let adminChatbotBusy = false;
+  const adminChatHistory = [];   // [{role:'user'|'assistant', text}] untuk pertanyaan lanjutan
 
   function openAdminChatbot() {
     const overlay = document.getElementById('admin-chatbot-overlay');
@@ -107,6 +108,8 @@
     input.value = '';
     sendButton.disabled = true;
     appendAdminChatMessage(question, 'user');
+    const history = adminChatHistory.slice(-10);
+    adminChatHistory.push({ role: 'user', text: question });
 
     const typing = document.createElement('div');
     typing.className = 'admin-chat-typing';
@@ -122,6 +125,7 @@
         typing.remove();
         if (result && result.success && result.answer) {
           const answerItem = appendAdminChatMessage(result.answer, 'bot');
+          adminChatHistory.push({ role: 'assistant', text: answerItem.textContent.trim() });
           if (result.interactionId) {
             const feedback = document.createElement('div');
             feedback.className = 'admin-chat-feedback';
@@ -161,7 +165,7 @@
         sendButton.disabled = false;
         input.focus();
       })
-      .askChatbot(question, null);
+      .askChatbot(question, history);
   }
 
   document.addEventListener('keydown', function(event) {

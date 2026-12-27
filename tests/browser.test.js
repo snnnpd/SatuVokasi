@@ -37,7 +37,9 @@ function runPage(page, script) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sv-test-'));
   try {
     const file = path.join(dir, 'page.html');
-    fs.writeFileSync(file, render(read(page)).replace('</body>', '<script>' + script + '</script></body>'));
+    // page: nama template, atau potongan HTML untuk dibungkus menjadi halaman.
+    const html = /^</.test(page) ? '<!DOCTYPE html><html><body>' + page + '</body></html>' : render(read(page));
+    fs.writeFileSync(file, html.replace('</body>', '<script>' + script + '</script></body>'));
     const r = spawnSync(BROWSER, ['--headless=new', '--disable-gpu', '--no-first-run', '--virtual-time-budget=15000',
       '--user-data-dir=' + path.join(dir, 'profile'), '--dump-dom', 'file:///' + file.replace(/\\/g, '/')],
       { encoding: 'utf8', timeout: 90000 });
@@ -163,4 +165,28 @@ test('mobile: menu bawah, kartu kategori, dan judul FAQ bisa dipakai dengan keyb
   assert.deepEqual(r.closed, [false, 'false']);
   assert.deepEqual(r.afterCard, ['flex', 'akademik']);
   assert.equal(r.closeLabel, 'Tutup');
+});
+
+test('desktop: tahun ajaran diambil dari ACADEMIC_SEMESTER, tidak ditulis langsung', () => {
+  const html = render(read('DeskIndex'));
+  const year = scope.ACADEMIC_SEMESTER.split(' ').pop();
+  assert.match(html, new RegExp('Sesuai Kurikulum SV IPB ' + year));
+  assert.match(html, new RegExp('Buku Pedoman Akademik ' + year + '\\.'));
+  for (const f of ['DeskViewBeranda', 'DeskViewEdubot']) assert.doesNotMatch(read(f), /20\d\d\/20\d\d/, f + ' masih memuat tahun tertulis langsung');
+});
+
+test('admin: chatbot melayang mengirim riwayat chat untuk pertanyaan lanjutan', { skip }, () => {
+  const r = runPage(render(read('AdminDashboardChatbot')), `
+  window.__sent = [];
+  const run = { withSuccessHandler: f => { run.ok = f; return run; }, withFailureHandler: () => run,
+    askChatbot: (q, h) => { __sent.push([q, h]); setTimeout(() => run.ok({ success: true, answer: '<b>Jawaban</b> untuk ' + q, interactionId: 'CHT_1234567890_1' }), 10); },
+    submitChatFeedback() {} };
+  window.google = { script: { run } };
+  addEventListener('load', () => setTimeout(() => {
+    const inp = document.getElementById('admin-chatbot-input');
+    inp.value = 'cara cuti akademik?'; sendAdminChatbotMessage();
+    setTimeout(() => { inp.value = 'kalau untuk D4?'; sendAdminChatbotMessage(); setTimeout(() => { document.title = JSON.stringify(__sent); }, 300); }, 300);
+  }, 300));`);
+  assert.deepEqual(r[0], ['cara cuti akademik?', []]);
+  assert.deepEqual(r[1], ['kalau untuk D4?', [{ role: 'user', text: 'cara cuti akademik?' }, { role: 'assistant', text: 'Jawaban untuk cara cuti akademik?' }]]);
 });
