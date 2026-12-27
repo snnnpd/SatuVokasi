@@ -511,15 +511,20 @@ SatuVokasi dipublikasikan menggunakan fitur Web App pada Google Apps Script.
   <br>
   <span>Gambar 14. Halaman Deployment SatuVokasi pada Google Appscript</span>
 </p>
+Setiap perubahan dipublikasikan sebagai **deployment baru**, lalu deployment lama dihapus.
+
 1. Buka proyek Google Apps Script.
 2. Pastikan seluruh file dan fungsi telah tersimpan.
 3. Lakukan pengujian terhadap perubahan yang diterapkan.
-4. Pilih menu **Deploy** pada Google Apps Script Editor.
-5. Pilih **Manage deployments**.
-6. Edit deployment Web App yang digunakan.
-7. Pilih versi terbaru atau buat versi baru.
-8. Simpan perubahan deployment.
-9. Buka kembali URL Web App untuk memastikan pembaruan berhasil.
+4. Pilih menu **Deploy** pada Google Apps Script Editor, lalu pilih **New deployment**.
+5. Pilih jenis **Web app**, isi deskripsi singkat perubahan, lalu pilih **Deploy**.
+6. Buka URL Web App yang baru untuk memastikan pembaruan berhasil.
+7. Pilih **Deploy** → **Manage deployments**, lalu arsipkan deployment versi lama. Deployment **@HEAD** (Test deployment) tidak perlu dihapus.
+8. Perbarui link Web App pada tabel ringkasan proyek di README ini ke URL deployment yang baru.
+
+Langkah 4–7 juga bisa dijalankan dengan [clasp](https://github.com/google/clasp): `clasp push`, `clasp deploy -d "<deskripsi>"`, lalu `clasp undeploy <id deployment lama>`.
+
+> Setiap deployment memiliki URL sendiri. Setelah deployment lama dihapus, URL lamanya tidak dapat dibuka lagi, sehingga pengguna perlu memakai URL terbaru. Google Apps Script membatasi maksimal 20 deployment berversi dalam satu proyek.
 
 ### Konfigurasi Deployment
 
