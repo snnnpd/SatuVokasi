@@ -70,7 +70,7 @@ function askChatbot(userQuery) {
     if (!rawQuery) {
       return { 
         success: true, 
-        answer: "Halo! Saya DIVA (Digital Interactive Vocational Assistant), asisten virtual akademik resmi Sekolah Vokasi IPB. Ada yang bisa saya bantu?" 
+        answer: "Halo! Saya DIVA (Digital Interactive Vocational Assistant), asisten virtual akademik Sekolah Vokasi IPB. Ada yang bisa saya bantu?" 
       };
     }
 
