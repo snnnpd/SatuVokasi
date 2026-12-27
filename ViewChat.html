@@ -801,8 +801,15 @@
             appendBotMessage('Mohon maaf, terjadi kendala saat memproses pertanyaan.');
           }
         })
-        .askChatbot(text, null);
+        .askChatbot(text, chatHistoryForServer());
     }
+  }
+
+  // Riwayat untuk pertanyaan lanjutan: pesan sebelum pertanyaan yang baru dikirim (format sama dengan desktop).
+  function chatHistoryForServer() {
+    return chatLog.slice(0, -1).slice(-10).map(function(m) {
+      return m.role === 'bot' ? { role: 'assistant', text: htmlToPlainText(m.html) } : { role: 'user', text: m.text };
+    });
   }
 
   // Poin 9: Foto Profil User Default (Menggantikan tulisan RD)

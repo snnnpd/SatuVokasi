@@ -6,12 +6,12 @@
 
 // payload: { question, history, sessionId, user }
 // Mengembalikan { answer (teks polos), html (jawaban berformat), interactionId }.
-// Mesin A bersifat single-turn, jadi payload.history tidak dipakai.
+// payload.history dipakai untuk memahami pertanyaan lanjutan (lihat contextualizeQuery_).
 function askBot(payload) {
   const question = String((payload && payload.question) || "").trim();
   if (!question) return null;
 
-  const res = askChatbot(question, null);
+  const res = askChatbot(question, payload.history);
   if (!res || res.success === false || !res.answer) {
     throw new Error("Chatbot gagal memproses pertanyaan.");
   }

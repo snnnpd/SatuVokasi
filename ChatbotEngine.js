@@ -55,7 +55,8 @@ function getNonTopicalSet_() {
   return _nonTopicalSet;
 }
 
-function askChatbot(userQuery) {
+// history (opsional): [{role:'user'|'assistant', text}] untuk memahami pertanyaan lanjutan.
+function askChatbot(userQuery, history) {
   const UNIVERSAL_FALLBACK = "Mohon maaf, belum ada jawaban yang sesuai dengan pertanyaan anda saat ini. Mohon untuk meneruskan pertanyaan anda beserta lampiran ke helpcenter.ipb.ac.id.";
   const rawQuery = (userQuery || "").trim();
   const logText = rawQuery;
@@ -74,8 +75,10 @@ function askChatbot(userQuery) {
       };
     }
 
+    // Pertanyaan lanjutan dilengkapi dari riwayat; log tetap mencatat teks asli pengguna.
+    const searchQuery = contextualizeQuery_(rawQuery, history);
     const kb = getCachedKnowledgeBase();
-    const resolved = resolveQuery_(rawQuery, kb);
+    const resolved = resolveQuery_(searchQuery, kb);
 
     const topMatch = resolved.ranked && resolved.ranked.length ? resolved.ranked[0] : null;
     const topScore = topMatch ? Math.round(topMatch.finalScore * 1000) / 1000 : "";
@@ -88,7 +91,7 @@ function askChatbot(userQuery) {
 
     if (resolved.kind === "fallback") {
       logChatInteraction_(logText, { kind: "fallback", score: topScore, kbQuestion: "", mode: "fallback" });
-      logUnmatchedQuery_(rawQuery);
+      logUnmatchedQuery_(searchQuery);
       return { success: true, answer: UNIVERSAL_FALLBACK };
     }
 
@@ -98,11 +101,11 @@ function askChatbot(userQuery) {
     }
 
     // Jawaban dari KB. Tahap Generation (grounded) merangkai jawaban hanya dari baris KB terpilih.
-    const gen = generateGroundedAnswer_(rawQuery, resolved);
+    const gen = generateGroundedAnswer_(searchQuery, resolved);
 
     if (gen && gen.status === "no_answer" && GEN_CONFIG.FALLBACK_ON_NO_ANSWER) {
       logChatInteraction_(logText, { kind: "fallback", score: topScore, kbQuestion: kbQuestion, mode: "generation_no_answer" });
-      logUnmatchedQuery_(rawQuery);
+      logUnmatchedQuery_(searchQuery);
       return { success: true, answer: UNIVERSAL_FALLBACK };
     }
 
