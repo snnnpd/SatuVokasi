@@ -749,7 +749,29 @@
     handleSendMessage();
   }
 
+  // Simpan percakapan di sessionStorage (terhapus saat tab ditutup) dan bangun ulang saat dimuat ulang.
+  // Disimpan sebagai daftar pesan, bukan HTML, karena tombol Salin dan 👍/👎 dipasang per pesan.
+  const CHAT_STORE_KEY = 'sv_chat_mobile_v1';
+  let chatLog = [];
+  function saveChat() {
+    try {
+      if (chatLog.length) sessionStorage.setItem(CHAT_STORE_KEY, JSON.stringify(chatLog));
+      else sessionStorage.removeItem(CHAT_STORE_KEY);
+    } catch (e) {}   // penyimpanan diblokir/penuh: chat tetap jalan, hanya tidak tersimpan
+  }
+  function restoreChat() {
+    let saved = [];
+    try { saved = JSON.parse(sessionStorage.getItem(CHAT_STORE_KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(saved) || !saved.length) return;
+    enterActiveChatState();
+    saved.forEach(function(m) {
+      if (m.role === 'user') appendUserMessage(m.text, m.time);
+      else appendBotMessage(m.html, m.iid, m.time);
+    });
+  }
+
   function resetChatSession() {
+    chatLog = []; saveChat();
     const container = document.getElementById('chat-messages');
     container.innerHTML = `<div class="chat-divider-tag"><span>HARI INI • SEMESTER ${<?!= JSON.stringify(ACADEMIC_SEMESTER.toUpperCase()) ?>}</span></div>`;
     document.getElementById('edubot-active-chat-container').style.display = 'none';
@@ -784,9 +806,11 @@
   }
 
   // Poin 9: Foto Profil User Default (Menggantikan tulisan RD)
-  function appendUserMessage(text) {
+  // time (opsional): jam tersimpan saat percakapan dipulihkan.
+  function appendUserMessage(text, time) {
     const chatMessages = document.getElementById('chat-messages');
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    const timeStr = time || (new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' WIB');
+    chatLog.push({ role: 'user', text: text, time: timeStr }); saveChat();
     
     const msgDiv = document.createElement('div');
     msgDiv.className = 'chat-item user';
@@ -807,9 +831,10 @@
   }
 
   // interactionId (opsional): bila ada, tombol 👍/👎 ditampilkan di bawah jawaban
-  function appendBotMessage(answerText, interactionId) {
+  function appendBotMessage(answerText, interactionId, time) {
     const chatMessages = document.getElementById('chat-messages');
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    const timeStr = time || (new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' WIB');
+    chatLog.push({ role: 'bot', html: answerText, iid: interactionId || '', time: timeStr }); saveChat();
 
     const msgDiv = document.createElement('div');
     msgDiv.className = 'chat-item bot';
@@ -965,6 +990,8 @@
     clearTimeout(btn._resetTimer);
     btn._resetTimer = setTimeout(function() { setState('', 'Salin'); }, 1800);
   }
+
+  restoreChat();
 
   function escapeHTML(str) { return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 </script>

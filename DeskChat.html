@@ -194,8 +194,10 @@ async function ask(q, silent) {
   const el = $('#' + id); if (!el) { setBusy(false); return; }
   el.outerHTML = botShell(id, q, r.html + (r.error ? '' : toolbar()), r.iid);
   if (!r.error) chatHistory.push({ role: 'assistant', text: r.plain || '' });
-  setRelated(r.error ? null : (r.followups && r.followups.length ? r.followups : defaultRelated()));
+  lastRelated = r.error ? null : (r.followups && r.followups.length ? r.followups : defaultRelated());
+  setRelated(lastRelated);
   setBusy(false); cInput.focus(); scrollEnd();
+  saveChat();
 }
 function send(text) {
   text = (text || '').trim();
@@ -203,18 +205,40 @@ function send(text) {
   cInput.value = ''; enterConvo(); addUser(text); chatHistory.push({ role: 'user', text });
   ask(text);
 }
+/* ---------- Simpan percakapan agar tetap ada saat halaman dimuat ulang ----------
+   sessionStorage terhapus sendiri saat tab ditutup. Disimpan hanya setelah jawaban selesai,
+   jadi pertanyaan yang masih menunggu jawaban saat dimuat ulang tidak ikut tersimpan. */
+const CHAT_STORE_KEY = 'sv_chat_desktop_v1';
+let lastRelated = null;
+function saveChat() {
+  try {
+    if (!cStream.children.length) { sessionStorage.removeItem(CHAT_STORE_KEY); return; }
+    sessionStorage.setItem(CHAT_STORE_KEY, JSON.stringify({ sid: SESSION_ID, html: cStream.innerHTML, history: chatHistory, related: lastRelated }));
+  } catch (e) {}   // penyimpanan diblokir/penuh: percakapan tetap jalan, hanya tidak tersimpan
+}
+function restoreChat() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(CHAT_STORE_KEY) || 'null');
+    if (!saved || !saved.html) return;
+    cStream.innerHTML = saved.html; enterConvo();
+    chatHistory.push(...(saved.history || [])); SESSION_ID = saved.sid || SESSION_ID;
+    lastRelated = saved.related || null; setRelated(lastRelated);
+  } catch (e) { try { sessionStorage.removeItem(CHAT_STORE_KEY); } catch (e2) {} }
+}
+
 /* ---------- Sesi baru: kosongkan percakapan dan kembali ke sapaan awal ---------- */
 function resetChatSession() {
   // Jawaban yang masih diproses akan diabaikan karena elemennya sudah dihapus (lihat ask()).
   cStream.innerHTML = ''; cStream.classList.add('hidden'); cStream.classList.remove('flex');
   $('#chat-hero').classList.remove('hidden'); $('#chat-starters').classList.remove('hidden');
   chatHistory.length = 0; SESSION_ID = newSessionId();
-  setRelated(null); setBusy(false);
+  lastRelated = null; setRelated(null); setBusy(false); saveChat();
   cInput.value = ''; cInput.placeholder = INITIAL_PLACEHOLDER; cInput.focus();
 }
 $('#btn-new-session').addEventListener('click', resetChatSession);
 
-function applyPending() { if (pendingChat) { const t = pendingChat; pendingChat = null; send(t); } }
+// Dipanggil saat halaman DIVA dibuka: kirim pertanyaan titipan, atau gulir ke pesan terbaru.
+function applyPending() { if (pendingChat) { const t = pendingChat; pendingChat = null; send(t); } else scrollEnd(); }
 
 /* ---------- Kartu topik awal ---------- */
 $('#chat-starters').innerHTML = STARTERS.map(s => `
@@ -244,7 +268,7 @@ cStream.addEventListener('click', e => {
     const msg = fb.closest('.bot-msg');
     $$('[data-fb]', msg).forEach(b => b.classList.remove('text-secondary-fixed')); fb.classList.add('text-secondary-fixed');
     gsRun('logFeedback', { type: 'chat', vote: fb.dataset.fb, ref: msg.dataset.q, interactionId: msg.dataset.iid || '', at: new Date().toISOString() }).catch(() => {});
-    toast('Terima kasih atas tanggapan Anda'); return;
+    saveChat(); toast('Terima kasih atas tanggapan Anda'); return;
   }
   const rf = e.target.closest('.act-refresh');
   if (rf && !chatBusy) { const msg = rf.closest('.bot-msg'), q = msg.dataset.q; msg.remove(); chatHistory.pop(); ask(q, true); return; }
@@ -254,6 +278,8 @@ cStream.addEventListener('click', e => {
   if (halo) { if (CONTACT.halo) window.open(CONTACT.halo, '_blank', 'noopener'); else toast('Link Halo Admisi belum diatur.'); }
 });
 function fallbackCopy(txt) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
+
+restoreChat();
 
 /* Input suara dihilangkan: pertanyaan dikirim melalui teks saja. */
 </script>
