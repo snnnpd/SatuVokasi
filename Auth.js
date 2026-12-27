@@ -81,13 +81,24 @@ function adminLogin(email, password) {
     // Pembatasan percobaan login per email
     const cache = CacheService.getScriptCache();
     const failKey = "ADM_FAIL_" + textHash_(inputEmail);
-    const failCount = parseInt(cache.get(failKey) || "0", 10);
+    // Jatah percobaan dipakai di dalam kunci SEBELUM password dicek, agar permintaan paralel
+    // tidak bisa membaca hitungan yang sama lalu melewati batas. Login berhasil menghapusnya.
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(5000)) {
+      return { success: false, message: "Server sedang sibuk. Silakan coba lagi beberapa saat lagi." };
+    }
+    let failCount;
+    try {
+      failCount = parseInt(cache.get(failKey) || "0", 10);
+      if (failCount < ADMIN_LOGIN_MAX_FAIL) {
+        try { cache.put(failKey, String(failCount + 1), ADMIN_LOGIN_LOCK_SECONDS); } catch (e) { }
+      }
+    } finally {
+      lock.releaseLock();
+    }
     if (failCount >= ADMIN_LOGIN_MAX_FAIL) {
       return { success: false, message: "Terlalu banyak percobaan login yang gagal. Silakan coba lagi dalam 15 menit." };
     }
-    const registerFail = function () {
-      try { cache.put(failKey, String(failCount + 1), ADMIN_LOGIN_LOCK_SECONDS); } catch (e) { }
-    };
 
     for (let i = 1; i < data.length; i++) {
       const rowEmail = String(data[i][2]).trim().toLowerCase();
@@ -126,14 +137,12 @@ function adminLogin(email, password) {
             token: createAdminSession_(adminData)
           };
         } else {
-          registerFail();
           return { success: false, message: ADMIN_LOGIN_FAIL_MESSAGE };
         }
       }
     }
     // Email tak terdaftar: tetap hitung hash dan pakai pesan yang sama, agar waktu & isi jawaban tidak membedakannya.
     verifyAdminPassword_("s1$dummy$x", inputPass);
-    registerFail();
     return { success: false, message: ADMIN_LOGIN_FAIL_MESSAGE };
   } catch (err) {
     console.error("adminLogin gagal: " + (err && err.stack ? err.stack : err));
