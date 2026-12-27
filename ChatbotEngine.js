@@ -632,7 +632,6 @@ function getFaqItems() {
     const kb = getCachedKnowledgeBase();
     return kb
       .filter(item => item && item.question && item.answer && /\bfaq\b/i.test(String(item.display || "")))
-      .slice(0, 30)
       .map(item => ({
         question: item.question,
         answer: item.answer,
