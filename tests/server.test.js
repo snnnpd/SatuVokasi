@@ -212,3 +212,19 @@ test('log chat mencatat pertanyaan lengkap di kolom baru tanpa menggeser kolom l
   assert.equal(rows[0][10], "'=Apa syarat cuti untuk D4?", 'teks yang diawali = tidak dijadikan rumus');
   assert.equal(rows[1][10], '', 'kosong bila sama dengan pertanyaan asli');
 });
+
+test('daftar 👎 dasbor membawa pertanyaan lengkap; sheet lama (10 kolom) tetap aman', () => {
+  const g = loadGas(['Config.js', 'Formatters.js', 'SemanticEngine.js', 'TrainingHistory.js', 'ChatLog.js', 'ChatbotEngine.js']);
+  g.ctx.getCachedKnowledgeBase = () => [];
+  const row = (q, full) => [new Date(), q, 'jawaban', 0.7, 'Cuti', 'generated', 'CHT_1234567890_1', 'down', '', ''].concat(full === undefined ? [] : [full]);
+  const sheetOf = rows => ({ getLastRow: () => rows.length + 1, getLastColumn: () => rows[0].length,
+    getRange: (r, c, n, w) => ({ getValues: () => rows.map(x => x.slice(0, w)) }) });
+
+  const withFull = g.ctx.getFeedbackSummary_(sheetOf([row('kalau untuk D4?', 'Apa syarat cuti untuk D4?'), row('cara cuti?', '')]));
+  assert.deepEqual([...withFull.lowRated].map(i => [i.question, i.fullQuestion]),   // salin ke array realm tes
+    [['kalau untuk D4?', 'Apa syarat cuti untuk D4?'], ['cara cuti?', '']]);
+
+  const oldSheet = g.ctx.getFeedbackSummary_(sheetOf([row('cara cuti?')]));
+  assert.equal(oldSheet.down, 1);
+  assert.equal(oldSheet.lowRated[0].fullQuestion, '');
+});

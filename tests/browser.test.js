@@ -190,3 +190,24 @@ test('admin: chatbot melayang mengirim riwayat chat untuk pertanyaan lanjutan', 
   assert.deepEqual(r[0], ['cara cuti akademik?', []]);
   assert.deepEqual(r[1], ['kalau untuk D4?', [{ role: 'user', text: 'cara cuti akademik?' }, { role: 'assistant', text: 'Jawaban untuk cara cuti akademik?' }]]);
 });
+
+test('admin: daftar 👎 dan jendela Edit menampilkan pertanyaan lengkap (di-escape)', { skip }, () => {
+  const page = '<table><tbody id="lowrated-table-body"></tbody></table><div id="lr-edit-question"></div><div id="lr-edit-kb-question"></div>' +
+    '<textarea id="lr-edit-answer"></textarea><div id="lowrated-edit-modal"></div>' +
+    '<script>function escapeHTML(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}' +
+    render(read('AdminDashboardFeedback')) + '</script>';
+  const r = runPage(page, `addEventListener('load', () => {
+    renderLowRatedTable([
+      { question: 'kalau untuk D4?', fullQuestion: 'Apa syarat cuti untuk D4? <img src=x onerror=alert(1)>', kbQuestion: 'Cuti', mode: 'generated', score: 0.7 },
+      { question: 'cara cuti?', fullQuestion: '', kbQuestion: 'Cuti', mode: 'verbatim', score: 0.9 }]);
+    const cells = [...document.querySelectorAll('#lowrated-table-body tr')].map(tr => tr.children[1].textContent);
+    const imgs = document.querySelectorAll('#lowrated-table-body img').length;
+    openLowRatedEdit(0); const modal0 = document.getElementById('lr-edit-question').textContent;
+    openLowRatedEdit(1); const modal1 = document.getElementById('lr-edit-question').textContent;
+    document.title = JSON.stringify({ cells, imgs, modal0, modal1 });
+  });`);
+  assert.deepEqual(r.cells, ['kalau untuk D4?↳ dipahami sebagai: Apa syarat cuti untuk D4? <img src=x onerror=alert(1)>', 'cara cuti?']);
+  assert.equal(r.imgs, 0);
+  assert.equal(r.modal0, 'kalau untuk D4?↳ dipahami sebagai: Apa syarat cuti untuk D4? <img src=x onerror=alert(1)>');
+  assert.equal(r.modal1, 'cara cuti?', 'baris tanpa versi lengkap tidak membawa sisa dari baris sebelumnya');
+});

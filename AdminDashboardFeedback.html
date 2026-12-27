@@ -43,7 +43,7 @@
             <div class="hist-date">${escapeHTML(dt.date)}</div>
             <div class="hist-time">${escapeHTML(dt.time)}</div>
           </td>
-          <td style="font-weight:600; color:#071E3D;">${escapeHTML(String(item.question || ''))}</td>
+          <td style="font-weight:600; color:#071E3D;">${escapeHTML(String(item.question || ''))}${item.fullQuestion ? `<div class="hist-time">↳ dipahami sebagai: ${escapeHTML(String(item.fullQuestion))}</div>` : ''}</td>
           <td>${escapeHTML(String(item.kbQuestion || '-'))}</td>
           <td><span class="cat-pill">${escapeHTML(String(item.mode || '-'))}</span><div class="hist-time">skor ${escapeHTML(scoreText)}</div></td>
           <td><button type="button" class="btn-act-kb" title="Edit jawaban KB" onclick="openLowRatedEdit(${list.indexOf(item)})">🖊️ Edit</button></td>
@@ -57,7 +57,14 @@
     const item = list[index];
     if (!item) return;
     lowRatedEditItem = item;
-    document.getElementById('lr-edit-question').textContent = item.question || '-';
+    const questionEl = document.getElementById('lr-edit-question');
+    questionEl.textContent = item.question || '-';
+    if (item.fullQuestion) {
+      const full = document.createElement('div');
+      full.className = 'hist-time';
+      full.textContent = '↳ dipahami sebagai: ' + item.fullQuestion;
+      questionEl.appendChild(full);
+    }
     document.getElementById('lr-edit-kb-question').textContent = item.kbQuestion || '-';
     document.getElementById('lr-edit-answer').value = item.kbAnswer || '';
     document.getElementById('lowrated-edit-modal').style.display = 'flex';

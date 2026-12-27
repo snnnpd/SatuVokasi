@@ -106,6 +106,7 @@ function getFeedbackSummary_(logSheet) {
         if (!alreadyTrained) low.push({
           timestampMs: toMillis_(r[0]),
           question: String(r[1] || ""),
+          fullQuestion: String(r[10] || ""),   // versi lengkap pertanyaan lanjutan (kolom Pertanyaan_Lengkap)
           kbQuestion: kbQuestion,
           kbAnswer: kbMatch ? String(kbMatch.answer || "") : "",
           kbId: kbMatch ? String(kbMatch.id || "") : "",
