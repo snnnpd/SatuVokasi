@@ -50,7 +50,8 @@ function submitChatFeedback(interactionId, value) {
     sheet.getRange(found.getRow(), fbCol, 1, 2).setValues([[val, new Date()]]);
     return { success: true };
   } catch (e) {
-    return { success: false, message: "Gagal menyimpan umpan balik: " + e.message };
+    console.error("submitChatFeedback gagal: " + (e && e.stack ? e.stack : e));
+    return { success: false, message: "Gagal menyimpan umpan balik. Silakan coba lagi." };
   }
 }
 

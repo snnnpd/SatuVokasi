@@ -51,10 +51,11 @@ function doGet(e) {
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 
   } catch (err) {
+    // Detail galat hanya ke log Apps Script (Eksekusi), tidak ke pengunjung.
+    console.error("doGet gagal: " + (err && err.stack ? err.stack : err));
     return HtmlService.createHtmlOutput(
       "<h3 style='font-family:sans-serif;color:#b6005a'>Gagal Memuat SatuVokasi</h3>" +
-      "<pre style='white-space:pre-wrap;font-family:monospace'>" +
-      String(err && err.stack ? err.stack : err) + "</pre>"
+      "<p style='font-family:sans-serif'>Halaman sedang tidak dapat dimuat. Silakan muat ulang beberapa saat lagi.</p>"
     );
   }
 }

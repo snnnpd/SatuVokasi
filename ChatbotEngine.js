@@ -117,10 +117,11 @@ function askChatbot(userQuery) {
     const answerId = logChatInteraction_(logText, { kind: "jawaban", score: topScore, kbQuestion: kbQuestion, mode: mode });
     return withId({ success: true, answer: answerHtml }, answerId);
   } catch (err) {
+    console.error("askChatbot gagal: " + (err && err.stack ? err.stack : err));
     logChatInteraction_(logText, { kind: "error", mode: String(err.message).substring(0, 100) });
     return {
       success: false,
-      answer: "Terjadi kesalahan sistem internal: " + err.message
+      answer: "Maaf, terjadi kendala pada sistem. Silakan coba lagi beberapa saat lagi."
     };
   }
 }

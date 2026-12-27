@@ -136,7 +136,8 @@ function adminLogin(email, password) {
     registerFail();
     return { success: false, message: ADMIN_LOGIN_FAIL_MESSAGE };
   } catch (err) {
-    return { success: false, message: "Terjadi kesalahan autentikasi: " + err.message };
+    console.error("adminLogin gagal: " + (err && err.stack ? err.stack : err));
+    return { success: false, message: "Terjadi kendala saat login. Silakan coba lagi beberapa saat lagi." };
   }
 }
 
