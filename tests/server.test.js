@@ -66,6 +66,17 @@ test('login: dikunci setelah 5 gagal, dan login berhasil menghapus hitungan', ()
   assert.equal(g.fails('a@sv.id'), null);
 });
 
+test('login: batas bersama 30 percobaan menahan penyerang yang mencoba banyak email', () => {
+  const g = loginSandbox();
+  for (let i = 0; i < 29; i++) assert.equal(g.ctx.adminLogin('spray' + i + '@sv.id', 'tebak').message, FAIL_MSG);
+  assert.equal(g.ctx.adminLogin('a@sv.id', 'benar').success, true, 'percobaan ke-30 masih boleh');
+  assert.equal(g.cache.get('ADM_FAIL_ALL'), '30');
+  assert.match(g.ctx.adminLogin('a@sv.id', 'benar').message, /dikunci sementara/, 'ke-31 ditolak, walau password benar');
+  assert.match(g.ctx.adminLogin('baru@sv.id', 'tebak').message, /dikunci sementara/);
+  assert.equal(g.cache.get('ADM_FAIL_ALL'), '30', 'hitungan berhenti di batas, jadi kunci lepas 15 menit kemudian');
+  assert.equal(g.fails('baru@sv.id'), null, 'saat terkunci, jatah per email tidak ikut terpakai');
+});
+
 test('login: kunci sibuk ditolak, bukan dilanjutkan tanpa kunci', () => {
   const g = loginSandbox();
   g.ctx.LockService = { getScriptLock: () => ({ tryLock: () => false, releaseLock() {} }) };

@@ -5,6 +5,10 @@ const ADMIN_SESSION_PREFIX = "ADM_SESS_";
 const ADMIN_SESSION_TTL = 21600;        // 6 jam (batas maksimum CacheService)
 const ADMIN_LOGIN_MAX_FAIL = 5;         // gagal login berturut-turut sebelum dikunci
 const ADMIN_LOGIN_LOCK_SECONDS = 900;   // 15 menit
+// Batas bersama semua email (Apps Script tidak tahu IP pengunjung): menahan penyerang yang mencoba banyak email.
+// Semua percobaan dihitung, berhasil maupun gagal. Saat penuh, login admin terkunci 15 menit untuk semua.
+const ADMIN_LOGIN_MAX_ATTEMPTS_ALL = 30;
+const ADMIN_LOGIN_ALL_KEY = "ADM_FAIL_ALL";
 
 const ADMIN_HASH_ROUNDS = 1000;         // pengulangan hash agar tebakan password lebih lambat
 
@@ -87,14 +91,21 @@ function adminLogin(email, password) {
     if (!lock.tryLock(5000)) {
       return { success: false, message: "Server sedang sibuk. Silakan coba lagi beberapa saat lagi." };
     }
-    let failCount;
+    let failCount, allCount;
     try {
       failCount = parseInt(cache.get(failKey) || "0", 10);
-      if (failCount < ADMIN_LOGIN_MAX_FAIL) {
-        try { cache.put(failKey, String(failCount + 1), ADMIN_LOGIN_LOCK_SECONDS); } catch (e) { }
+      allCount = parseInt(cache.get(ADMIN_LOGIN_ALL_KEY) || "0", 10);
+      if (failCount < ADMIN_LOGIN_MAX_FAIL && allCount < ADMIN_LOGIN_MAX_ATTEMPTS_ALL) {
+        try {
+          cache.put(failKey, String(failCount + 1), ADMIN_LOGIN_LOCK_SECONDS);
+          cache.put(ADMIN_LOGIN_ALL_KEY, String(allCount + 1), ADMIN_LOGIN_LOCK_SECONDS);
+        } catch (e) { }
       }
     } finally {
       lock.releaseLock();
+    }
+    if (allCount >= ADMIN_LOGIN_MAX_ATTEMPTS_ALL) {
+      return { success: false, message: "Login admin dikunci sementara karena terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit." };
     }
     if (failCount >= ADMIN_LOGIN_MAX_FAIL) {
       return { success: false, message: "Terlalu banyak percobaan login yang gagal. Silakan coba lagi dalam 15 menit." };
