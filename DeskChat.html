@@ -151,7 +151,7 @@ function botShell(id, q, body, iid) {
     <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary shrink-0 border border-primary-fixed-dim/30 shadow"><span class="material-symbols-outlined fill-1 text-secondary-fixed">auto_awesome</span></div>
     <div class="flex-1 min-w-0 max-w-2xl space-y-2">
       <div class="flex flex-wrap items-center gap-2"><span class="text-label-lg font-bold text-on-primary">${esc(APP.botName)}</span>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/10 text-secondary-fixed text-label-caps uppercase tracking-wider"><span class="material-symbols-outlined text-[14px]">verified</span>Terverifikasi Sub-Bagian Pendidikan SV IPB</span></div>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/10 text-secondary-fixed text-label-caps uppercase tracking-wider"><span class="material-symbols-outlined text-[14px]">smart_toy</span>Jawaban Otomatis</span></div>
       ${body}</div></div>`;
 }
 const toolbar = () => `<div class="flex items-center justify-between px-1 text-outline-variant">
@@ -160,7 +160,7 @@ const toolbar = () => `<div class="flex items-center justify-between px-1 text-o
     <button type="button" data-fb="ya" class="p-1.5 rounded-lg hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors" title="Membantu"><span class="material-symbols-outlined text-[20px]">thumb_up</span></button>
     <button type="button" data-fb="tidak" class="p-1.5 rounded-lg hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors" title="Kurang Membantu"><span class="material-symbols-outlined text-[20px]">thumb_down</span></button>
     <button type="button" class="act-refresh p-1.5 rounded-lg hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors" title="Buat Ulang Tanggapan"><span class="material-symbols-outlined text-[20px]">refresh</span></button>
-  </div><span class="text-body-sm hidden sm:inline">Respons diverifikasi AI Sistem SIMAK SV</span></div>`;
+  </div><span class="text-body-sm hidden sm:inline">Dibuat otomatis, cek ulang ke Sub-Bagian Pendidikan untuk keputusan resmi</span></div>`;
 
 function setRelated(list) {
   const el = $('#chat-related');
