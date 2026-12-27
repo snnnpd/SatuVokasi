@@ -74,7 +74,7 @@ const step = (n, t) => `<div class="flex items-start gap-2 bg-primary-container/
 
 function richCuti() {
   return answerCard(`
-    <p class="leading-relaxed text-surface-variant">Halo ${esc(USER.first)}! Berdasarkan <strong class="text-on-primary font-medium">Buku Pedoman Akademik Sekolah Vokasi IPB ${esc(APP.semester.replace('Ganjil ', ''))} (Bab IV: Status Akademik &amp; Cuti)</strong>, berikut adalah rincian lengkap mengenai pengajuan cuti akademik:</p>
+    <p class="leading-relaxed text-surface-variant">Halo ${esc(USER.first)}! Berdasarkan <strong class="text-on-primary font-medium">Buku Pedoman Akademik Sekolah Vokasi IPB ${esc(APP.semester.replace(/^\S+\s+/, ''))} (Bab IV: Status Akademik &amp; Cuti)</strong>, berikut adalah rincian lengkap mengenai pengajuan cuti akademik:</p>
     <div class="space-y-1">${h4('checklist', '1. Syarat Umum Pengajuan Cuti')}
       <ul class="list-disc pl-8 space-y-1 text-body-sm text-surface-variant leading-relaxed">
         <li>Mahasiswa telah aktif menempuh perkuliahan minimal <strong class="text-on-primary">2 (dua) semester berturut-turut</strong>.</li>
@@ -87,7 +87,7 @@ function richCuti() {
         ${step(3, 'Unggah berkas persetujuan ke SIMAK sebelum jadwal penutupan masa KRS Semester ' + esc(APP.semester) + ' berakhir.')}</div></div>
     <div class="space-y-1 bg-surface-container-lowest/5 p-3 rounded-xl border border-secondary/20">${h4('payments', '3. Ketentuan Pembayaran UKT Saat Cuti')}
       <p class="text-body-sm text-surface-variant leading-relaxed pl-2">Mahasiswa yang pengajuan cuti akademiknya <strong class="text-on-primary">disetujui secara resmi sebelum batas akhir registrasi/KRS</strong> semester berjalan <strong class="text-secondary-fixed font-semibold">DIBEBASKAN</strong> dari kewajiban pembayaran UKT semester tersebut. Apabila diajukan melewati batas penutupan, UKT tetap terhitung berjalan.</p></div>`,
-    refChip('menu_book', 'Buku Pedoman Akademik ' + esc(APP.semester.replace('Ganjil ', '')) + ' (Bab IV Hal. 28)') + refChip('support_agent', 'Halo Admisi IPB', 'data-halo'));
+    refChip('menu_book', 'Buku Pedoman Akademik ' + esc(APP.semester.replace(/^\S+\s+/, '')) + ' (Bab IV Hal. 28)') + refChip('support_agent', 'Halo Admisi IPB', 'data-halo'));
 }
 
 /* ---------- Jawaban bawaan dari data FAQ ---------- */

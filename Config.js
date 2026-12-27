@@ -1,6 +1,9 @@
 // ============================================================================
 // KONFIGURASI UTAMA DIVA — DIGITAL INTERACTIVE VOCATIONAL ASSISTANT
 // ============================================================================
+// Semester berjalan: ubah di sini saja, semua tampilan desktop & mobile ikut berubah.
+const ACADEMIC_SEMESTER = "Ganjil 2026/2027";
+
 const SPREADSHEET_ID = "1PdTKI0h5fMwpTFupVtYRq39i9aXaRByfSpSOGiAb6Ds";
 
 // Kunci API TIDAK ditulis langsung di kode. Simpan di:

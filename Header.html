@@ -84,6 +84,10 @@
     .btn-switch-desktop-mobile { min-height: 34px; padding: 0 6px; }
     .btn-user-profile { flex: 0 0 36px; }
   }
+  /* iPhone memperbesar halaman bila kolom input di bawah 16px disentuh; 16px mencegahnya. */
+  @supports (-webkit-touch-callout: none) {
+    input, textarea, select { font-size: 16px !important; }
+  }
 </style>
 
 <header class="app-header">
@@ -92,9 +96,9 @@
   </div>
   
   <div class="header-actions">
-    <div class="header-semester" aria-label="Semester Ganjil 2026/2027">
+    <div class="header-semester" aria-label="Semester <?= ACADEMIC_SEMESTER ?>">
       <span class="header-semester-dot" aria-hidden="true"></span>
-      <span>Semester Ganjil 2026/2027</span>
+      <span>Semester <?= ACADEMIC_SEMESTER ?></span>
     </div>
     <a class="btn-switch-desktop-mobile"
        id="btn-switch-desktop"

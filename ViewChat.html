@@ -632,7 +632,7 @@
 
     <div class="chat-logs-area" id="chat-messages">
       <div class="chat-divider-tag">
-        <span>HARI INI • SEMESTER GANJIL 2026/2027</span>
+        <span>HARI INI • SEMESTER <?= ACADEMIC_SEMESTER.toUpperCase() ?></span>
       </div>
     </div>
   </div>
@@ -763,7 +763,7 @@
 
   function resetChatSession() {
     const container = document.getElementById('chat-messages');
-    container.innerHTML = `<div class="chat-divider-tag"><span>HARI INI • SEMESTER GANJIL 2026/2027</span></div>`;
+    container.innerHTML = `<div class="chat-divider-tag"><span>HARI INI • SEMESTER ${<?!= JSON.stringify(ACADEMIC_SEMESTER.toUpperCase()) ?>}</span></div>`;
     document.getElementById('edubot-active-chat-container').style.display = 'none';
     document.getElementById('edubot-welcome-container').style.display = 'flex';
 
