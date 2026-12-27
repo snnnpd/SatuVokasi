@@ -78,7 +78,6 @@
     }
 
     let activeTab = 'home';
-    let isDarkMode = false;
     let currentAdmin = null;
 
     window.onload = function() {
@@ -158,17 +157,6 @@
           errEl.style.display = 'block';
         }
       }).adminLogin(email, pass);
-    }
-
-    function toggleTheme() {
-      isDarkMode = !isDarkMode;
-      if (isDarkMode) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        document.getElementById('btn-toggle-theme').innerText = '🌙';
-      } else {
-        document.documentElement.removeAttribute('data-theme');
-        document.getElementById('btn-toggle-theme').innerText = '☀️';
-      }
     }
   </script>
 </body>
