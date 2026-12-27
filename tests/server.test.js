@@ -187,12 +187,3 @@ test('askChatbot tidak menampilkan detail error ke pengguna', () => {
   assert.equal(r.success, false);
   assert.doesNotMatch(r.answer, /RAHASIA_INTERNAL/);
 });
-
-// ------------------------------------------------------------ Tautan tetap
-test('tautan tetap (docs/index.html) dan README menunjuk deployment yang sama', () => {
-  const fs = require('fs'), path = require('path');
-  const ids = f => [...fs.readFileSync(path.join(__dirname, '..', f), 'utf8').matchAll(/macros\/s\/([\w-]+)\/exec/g)].map(m => m[1]);
-  const page = new Set(ids('docs/index.html')), readme = new Set(ids('README.md'));
-  assert.equal(page.size, 1, 'docs/index.html hanya boleh memuat satu ID deployment');
-  assert.deepEqual([...readme], [...page]);
-});

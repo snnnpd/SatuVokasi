@@ -99,8 +99,7 @@ Mahasiswa Sekolah Vokasi IPB University membutuhkan berbagai informasi terkait k
 | Platform Backend | Google Apps Script |
 | Database Knowledge Base | Supabase |
 | AI Service | Google Gemini API |
-| Tautan Tetap | [snnnpd.github.io/SatuVokasi](https://snnnpd.github.io/SatuVokasi/) · [Mobile](https://snnnpd.github.io/SatuVokasi/?ui=mobile) |
-| Deployment Aktif | [SatuVokasi (Desktop)](https://script.google.com/macros/s/AKfycbwGIBWMFTdPaf5XBnHSe4r1KENAhHoQmzdNbc8O09ANKLqfB8ANjMAwc1DmUEJsiZmb0w/exec) · [Mobile](https://script.google.com/macros/s/AKfycbwGIBWMFTdPaf5XBnHSe4r1KENAhHoQmzdNbc8O09ANKLqfB8ANjMAwc1DmUEJsiZmb0w/exec?ui=mobile) |
+| Web App | [SatuVokasi (Desktop)](https://script.google.com/macros/s/AKfycbwGIBWMFTdPaf5XBnHSe4r1KENAhHoQmzdNbc8O09ANKLqfB8ANjMAwc1DmUEJsiZmb0w/exec) · [Mobile](https://script.google.com/macros/s/AKfycbwGIBWMFTdPaf5XBnHSe4r1KENAhHoQmzdNbc8O09ANKLqfB8ANjMAwc1DmUEJsiZmb0w/exec?ui=mobile) |
 | Repository | [GitHub SatuVokasi](https://github.com/snnnpd/SatuVokasi) |
 
 ---
@@ -521,11 +520,11 @@ Setiap perubahan dipublikasikan sebagai **deployment baru**, lalu deployment lam
 5. Pilih jenis **Web app**, isi deskripsi singkat perubahan, lalu pilih **Deploy**.
 6. Buka URL Web App yang baru untuk memastikan pembaruan berhasil.
 7. Pilih **Deploy** → **Manage deployments**, lalu arsipkan deployment versi lama. Deployment **@HEAD** (Test deployment) tidak perlu dihapus.
-8. Ganti ID deployment lama dengan yang baru di baris **Deployment Aktif** pada tabel ringkasan README ini dan di `docs/index.html`. `docs/index.html` adalah halaman pengalih untuk **Tautan Tetap** (GitHub Pages), sehingga tautan yang sudah dibagikan tetap mengarah ke deployment terbaru.
+8. Perbarui link Web App pada tabel ringkasan proyek di README ini ke URL deployment yang baru.
 
 Langkah 4–7 juga bisa dijalankan dengan [clasp](https://github.com/google/clasp): `clasp push`, `clasp deploy -d "<deskripsi>"`, lalu `clasp undeploy <id deployment lama>`.
 
-> Setiap deployment memiliki URL sendiri. Setelah deployment lama dihapus, URL lamanya tidak dapat dibuka lagi. Karena itu, bagikan **Tautan Tetap**, bukan URL deployment. Google Apps Script membatasi maksimal 20 deployment berversi dalam satu proyek.
+> Setiap deployment memiliki URL sendiri. Setelah deployment lama dihapus, URL lamanya tidak dapat dibuka lagi, sehingga pengguna perlu memakai URL terbaru. Google Apps Script membatasi maksimal 20 deployment berversi dalam satu proyek.
 
 ### Konfigurasi Deployment
 
