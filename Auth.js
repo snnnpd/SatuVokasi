@@ -63,6 +63,8 @@ function selfTestAdminAuth() {
   return "✅ Semua uji autentikasi admin lulus.";
 }
 
+const ADMIN_LOGIN_FAIL_MESSAGE = "Email atau password yang Anda masukkan salah.";
+
 function adminLogin(email, password) {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -93,12 +95,13 @@ function adminLogin(email, password) {
       const rowStatus = String(data[i][5]).trim().toLowerCase();
 
       if (rowEmail === inputEmail) {
-        if (rowStatus !== "aktif") {
-          return { success: false, message: "Akses ditolak. Akun Anda sedang dalam status Nonaktif." };
-        }
-
         // Format lama (SHA-256 polos / plain text) tetap diterima, lalu otomatis diganti format bersalt.
         const check = verifyAdminPassword_(rowStoredPass, inputPass);
+
+        // Status Nonaktif baru disebut setelah password benar, agar tidak membocorkan email terdaftar.
+        if (check.ok && rowStatus !== "aktif") {
+          return { success: false, message: "Akses ditolak. Akun Anda sedang dalam status Nonaktif." };
+        }
 
         if (check.ok) {
           if (check.upgrade) {
@@ -124,12 +127,14 @@ function adminLogin(email, password) {
           };
         } else {
           registerFail();
-          return { success: false, message: "Email atau password yang Anda masukkan salah." };
+          return { success: false, message: ADMIN_LOGIN_FAIL_MESSAGE };
         }
       }
     }
+    // Email tak terdaftar: tetap hitung hash dan pakai pesan yang sama, agar waktu & isi jawaban tidak membedakannya.
+    verifyAdminPassword_("s1$dummy$x", inputPass);
     registerFail();
-    return { success: false, message: "Akun email admin tidak ditemukan." };
+    return { success: false, message: ADMIN_LOGIN_FAIL_MESSAGE };
   } catch (err) {
     return { success: false, message: "Terjadi kesalahan autentikasi: " + err.message };
   }
