@@ -135,3 +135,32 @@ test('desktop: percakapan, vote, dan saran bertahan saat dimuat ulang; Sesi Baru
   assert.equal(afterReset.heroHidden, false);
   assert.notEqual(afterReset.sid, before.sid, 'Sesi Baru membuat session id baru');
 });
+
+test('mobile: menu bawah, kartu kategori, dan judul FAQ bisa dipakai dengan keyboard', { skip }, () => {
+  const r = runPage('Index', `addEventListener('load', () => setTimeout(() => {
+    const press = (el, key) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    const out = {};
+    const navFaq = document.getElementById('nav-faq');
+    out.focusable = [...document.querySelectorAll('[role="button"]')].every(el => el.tabIndex === 0);
+    press(navFaq, 'Enter');
+    out.faqShown = document.getElementById('view-faq').style.display === 'flex';
+    out.current = [...document.querySelectorAll('.nav-item[aria-current="page"]')].map(e => e.id);
+    const header = document.querySelector('#view-faq .faq-card-header');
+    press(header, ' ');
+    out.open = [header.closest('.faq-card-item').classList.contains('expanded'), header.getAttribute('aria-expanded')];
+    press(header, 'Enter');
+    out.closed = [header.closest('.faq-card-item').classList.contains('expanded'), header.getAttribute('aria-expanded')];
+    press(document.getElementById('nav-home'), 'Enter');
+    press(document.querySelector('.kategori-item-card'), 'Enter');
+    out.afterCard = [document.getElementById('view-faq').style.display, (document.querySelector('.faq-chip-btn.active') || {}).getAttribute?.('data-cat')];
+    out.closeLabel = document.querySelector('.btn-close-modal').getAttribute('aria-label');
+    document.title = JSON.stringify(out);
+  }, 500));`);
+  assert.equal(r.focusable, true);
+  assert.equal(r.faqShown, true);
+  assert.deepEqual(r.current, ['nav-faq']);
+  assert.deepEqual(r.open, [true, 'true']);
+  assert.deepEqual(r.closed, [false, 'false']);
+  assert.deepEqual(r.afterCard, ['flex', 'akademik']);
+  assert.equal(r.closeLabel, 'Tutup');
+});

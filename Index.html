@@ -29,7 +29,7 @@
       <div class="modal-card">
         <div class="modal-header">
           <h3 id="modal-admin-title">Login Admin SatuVokasi</h3>
-          <button type="button" class="btn-close-modal" onclick="closeAdminModal()">✕</button>
+          <button type="button" class="btn-close-modal" onclick="closeAdminModal()" aria-label="Tutup" title="Tutup">✕</button>
         </div>
 
         <div id="admin-login-section" class="modal-body">
@@ -89,14 +89,23 @@
       activeTab = tabName;
 
       document.querySelectorAll('.view-section').forEach(el => el.style.display = 'none');
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
 
       const targetView = document.getElementById('view-' + tabName);
       const targetNav = document.getElementById('nav-' + tabName);
 
       if (targetView) targetView.style.display = 'flex';
-      if (targetNav) targetNav.classList.add('active');
+      if (targetNav) { targetNav.classList.add('active'); targetNav.setAttribute('aria-current', 'page'); }
     }
+
+    // Elemen role="button" (menu bawah, kartu kategori, judul FAQ) bisa ditekan dengan Enter/Spasi seperti tombol.
+    document.addEventListener('keydown', function(e) {
+      const el = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && el.getAttribute && el.getAttribute('role') === 'button') {
+        e.preventDefault();
+        el.click();
+      }
+    });
 
     function openFaqByCategory(categorySlug) {
       switchTab('faq');

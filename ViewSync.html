@@ -49,7 +49,7 @@
       const keywords = (String(item.keywords || '') + ' ' + String(item.question || '')).toLowerCase();
       return `
         <div class="faq-card-item" data-category="${slug}" data-keywords="${syncEscape_(keywords)}">
-          <div class="faq-card-header" onclick="toggleFaqAccordion(this)">
+          <div class="faq-card-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleFaqAccordion(this)">
             <div>
               <div class="faq-tags-group">
                 <span class="faq-tag-badge tag-pink">${syncEscape_(item.category || 'FAQ')}</span>
