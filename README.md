@@ -99,7 +99,7 @@ Mahasiswa Sekolah Vokasi IPB University membutuhkan berbagai informasi terkait k
 | Platform Backend | Google Apps Script |
 | Database Knowledge Base | Supabase |
 | AI Service | Google Gemini API |
-| Web App | [SatuVokasi (Desktop)](https://script.google.com/macros/s/AKfycbzXqpA_ABvoKES9B8MXcgoHicOmskkw6TLVf0SR71yNbxBgWxEwzRJPYs0uE--sviRRjg/exec) · [Mobile](https://script.google.com/macros/s/AKfycbzXqpA_ABvoKES9B8MXcgoHicOmskkw6TLVf0SR71yNbxBgWxEwzRJPYs0uE--sviRRjg/exec?ui=mobile) |
+| Web App | [SatuVokasi (Desktop)](https://script.google.com/macros/s/AKfycbzP9dH7UbZtQy6CrN4WCRLXOdTuTfKrXl5v1ly-PfyR2sZuMf3tn18ZIM9Q7EDz0yMOkQ/exec) · [Mobile](https://script.google.com/macros/s/AKfycbzP9dH7UbZtQy6CrN4WCRLXOdTuTfKrXl5v1ly-PfyR2sZuMf3tn18ZIM9Q7EDz0yMOkQ/exec?ui=mobile) |
 | Repository | [GitHub SatuVokasi](https://github.com/snnnpd/SatuVokasi) |
 
 ---

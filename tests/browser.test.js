@@ -223,3 +223,18 @@ test('mobile: tab terakhir (mis. DIVA) dibuka lagi setelah dimuat ulang', { skip
   }, 500));`);
   assert.deepEqual([...r], [['chat', 'nav-chat'], ['chat', 'nav-chat'], ['faq', 'nav-faq'], ['home', 'nav-home']]);
 });
+
+for (const [page, overlay] of [['Index', 'admin-modal-overlay'], ['DeskIndex', 'desk-admin-login-overlay']]) {
+  test(`${page}: tombol lihat password menampilkan garis fokus saat dipilih dengan keyboard`, { skip }, () => {
+    const r = runPage(page, `addEventListener('load', () => setTimeout(() => {
+      const ov = document.getElementById('${overlay}'); if (ov) { ov.style.display = 'flex'; ov.classList.remove('hidden'); }
+      const btn = document.querySelector('#${overlay} .pw-toggle-btn');
+      btn.focus();
+      const cs = getComputedStyle(btn);
+      document.title = JSON.stringify({ visible: btn.matches(':focus-visible'), style: cs.outlineStyle, width: cs.outlineWidth });
+    }, 500));`);
+    assert.equal(r.visible, true);
+    assert.equal(r.style, 'solid');
+    assert.equal(r.width, '2px');
+  });
+}
