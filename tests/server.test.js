@@ -310,3 +310,26 @@ test('analitik dasbor: hasil sama dengan membaca seluruh sheet, kolom panjang ti
   assert.ok(reads.t.every(([, c, , w]) => c + w - 1 <= 3), JSON.stringify(reads.t));
   assert.ok(reads.u.every(([, c]) => c >= 2), JSON.stringify(reads.u));
 });
+
+// ------------------------------------------------------- Durasi per tahap
+test('askChatbot mencatat durasi per tahap tanpa isi pertanyaan', () => {
+  const g = ctxSandbox();
+  const lines = [];
+  g.ctx.console.log = m => lines.push(String(m));
+  g.ctx.getCachedKnowledgeBase_ = () => [];
+  g.ctx.resolveQuery_ = () => ({ kind: 'fallback', items: [], ranked: [] });
+  g.ctx.logChatInteraction_ = () => 'CHT_1';
+  g.ctx.logUnmatchedQuery_ = () => {};
+
+  g.ctx.askChatbot('rahasia cuti saya', null);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /^DIVA durasi ms: total=\d+ hasil=fallback konteks=\d+ kb=\d+ pencarian=\d+ log=\d+ log_unmatched=\d+$/);
+  assert.doesNotMatch(lines[0], /rahasia|cuti/);
+
+  g.ctx.getCachedKnowledgeBase_ = () => { throw new Error('gagal'); };
+  g.ctx.askChatbot('cara cuti?', null);
+  assert.match(lines[1], /^DIVA durasi ms: total=\d+ hasil=error konteks=\d+ kb=\d+ log=\d+$/, 'jalur error tetap tercatat');
+
+  g.ctx.askChatbot('', null);
+  assert.equal(lines.length, 2, 'pesan kosong tidak dicatat');
+});

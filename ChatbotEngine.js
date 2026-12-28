@@ -55,6 +55,14 @@ function getNonTopicalSet_() {
   return _nonTopicalSet;
 }
 
+// Durasi per tahap askChatbot untuk log eksekusi Apps Script: hanya angka, tanpa isi pertanyaan.
+let STAGE_TIMES_ = null;
+function timed_(label, fn) {
+  const t0 = Date.now();
+  try { return fn(); }
+  finally { if (STAGE_TIMES_) STAGE_TIMES_.push(label + "=" + (Date.now() - t0)); }
+}
+
 // history (opsional): [{role:'user'|'assistant', text}] untuk memahami pertanyaan lanjutan.
 function askChatbot(userQuery, history) {
   const UNIVERSAL_FALLBACK = "Mohon maaf, belum ada jawaban yang sesuai dengan pertanyaan anda saat ini. Mohon untuk meneruskan pertanyaan anda beserta lampiran ke helpcenter.ipb.ac.id.";
@@ -62,10 +70,13 @@ function askChatbot(userQuery, history) {
   const logText = rawQuery;
   // Pertanyaan lanjutan dilengkapi dari riwayat; log mencatat teks asli dan versi lengkapnya.
   let searchQuery = rawQuery;
+  let outcome = "";
   const logChat = function(meta) {
     meta.fullQuery = searchQuery !== rawQuery ? searchQuery : "";
-    return logChatInteraction_(logText, meta);
+    outcome = meta.kind;
+    return timed_("log", () => logChatInteraction_(logText, meta));
   };
+  const startedAt = Date.now();
 
   // Menyisipkan interactionId (dipakai tombol 👍/👎 di UI) bila log berhasil ditulis
   const withId = function(result, id) {
@@ -81,9 +92,10 @@ function askChatbot(userQuery, history) {
       };
     }
 
-    searchQuery = contextualizeQuery_(rawQuery, history);
-    const kb = getCachedKnowledgeBase_();
-    const resolved = resolveQuery_(searchQuery, kb);
+    STAGE_TIMES_ = [];
+    searchQuery = timed_("konteks", () => contextualizeQuery_(rawQuery, history));
+    const kb = timed_("kb", () => getCachedKnowledgeBase_());
+    const resolved = timed_("pencarian", () => resolveQuery_(searchQuery, kb));
 
     const topMatch = resolved.ranked && resolved.ranked.length ? resolved.ranked[0] : null;
     const topScore = topMatch ? Math.round(topMatch.finalScore * 1000) / 1000 : "";
@@ -96,7 +108,7 @@ function askChatbot(userQuery, history) {
 
     if (resolved.kind === "fallback") {
       logChat({ kind: "fallback", score: topScore, kbQuestion: "", mode: "fallback" });
-      logUnmatchedQuery_(searchQuery);
+      timed_("log_unmatched", () => logUnmatchedQuery_(searchQuery));
       return { success: true, answer: UNIVERSAL_FALLBACK };
     }
 
@@ -106,11 +118,11 @@ function askChatbot(userQuery, history) {
     }
 
     // Jawaban dari KB. Tahap Generation (grounded) merangkai jawaban hanya dari baris KB terpilih.
-    const gen = generateGroundedAnswer_(searchQuery, resolved);
+    const gen = timed_("susun_jawaban", () => generateGroundedAnswer_(searchQuery, resolved));
 
     if (gen && gen.status === "no_answer" && GEN_CONFIG.FALLBACK_ON_NO_ANSWER) {
       logChat({ kind: "fallback", score: topScore, kbQuestion: kbQuestion, mode: "generation_no_answer" });
-      logUnmatchedQuery_(searchQuery);
+      timed_("log_unmatched", () => logUnmatchedQuery_(searchQuery));
       return { success: true, answer: UNIVERSAL_FALLBACK };
     }
 
@@ -131,6 +143,13 @@ function askChatbot(userQuery, history) {
       success: false,
       answer: "Maaf, terjadi kendala pada sistem. Silakan coba lagi beberapa saat lagi."
     };
+  } finally {
+    // Contoh: "DIVA durasi ms: total=4210 hasil=jawaban konteks=0 kb=35 embedding=420 supabase=610 pencarian=1100 susun_jawaban=2400 log=650"
+    // ("pencarian" sudah mencakup embedding, supabase, pahami, dan supabase2.)
+    if (STAGE_TIMES_) {
+      console.log("DIVA durasi ms: total=" + (Date.now() - startedAt) + " hasil=" + (outcome || "-") + " " + STAGE_TIMES_.join(" "));
+      STAGE_TIMES_ = null;
+    }
   }
 }
 
@@ -170,9 +189,9 @@ function resolveQuery_(rawQuery, kb) {
   }
 
   // TAHAP 1: pencarian semantic melalui Supabase pgvector + lexical lokal.
-  const queryVector = getEmbedding_(rawQuery, "RETRIEVAL_QUERY");
+  const queryVector = timed_("embedding", () => getEmbedding_(rawQuery, "RETRIEVAL_QUERY"));
   const querySemanticScores = queryVector
-    ? getSemanticScoresFromSupabase_(queryVector, kb)
+    ? timed_("supabase", () => getSemanticScoresFromSupabase_(queryVector, kb))
     : null;
   let ranked = rankKnowledgeBase_(rawQuery, kb, queryVector, null, querySemanticScores, null);
 
@@ -181,10 +200,10 @@ function resolveQuery_(rawQuery, kb) {
   const firstPassConfident = ranked.length > 0 && ranked[0].accepted &&
                              ranked[0].finalScore >= QU_CONFIG.SKIP_IF_FINAL_AT_LEAST;
   if (!firstPassConfident) {
-    const understanding = understandQuery_(rawQuery);
+    const understanding = timed_("pahami", () => understandQuery_(rawQuery));
     if (understanding) {
       const understandingSemanticScores = understanding.vector
-        ? getSemanticScoresFromSupabase_(understanding.vector, kb)
+        ? timed_("supabase2", () => getSemanticScoresFromSupabase_(understanding.vector, kb))
         : null;
       ranked = rankKnowledgeBase_(
         rawQuery, kb, queryVector, understanding,
