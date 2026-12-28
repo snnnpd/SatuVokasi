@@ -69,33 +69,11 @@ function htmlToMd(html) {            // dipakai agar jawaban FAQ (HTML terang) t
 /* ---------- Blok tampilan ---------- */
 const refChip = (icon, label, attrs = '') => `<span ${attrs} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest/10 hover:bg-surface-container-lowest/20 text-body-sm text-surface-variant transition-colors border border-surface-container-highest/20 cursor-pointer"><span class="material-symbols-outlined text-[16px] text-secondary-fixed">${icon}</span><span>${label}</span><span class="material-symbols-outlined text-[16px]">north_east</span></span>`;
 const answerCard = (inner, refs) => `<div class="bg-surface-container-lowest/5 border border-surface-container-highest/15 rounded-2xl p-6 text-on-primary space-y-4 backdrop-blur-xl shadow-lg">${inner}${refs ? `<div class="pt-1 flex flex-wrap items-center gap-2">${refs}</div>` : ''}</div>`;
-const h4 = (icon, t) => `<h4 class="text-body-md font-semibold text-secondary-fixed flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">${icon}</span>${t}</h4>`;
-const step = (n, t) => `<div class="flex items-start gap-2 bg-primary-container/20 p-2 rounded-lg"><span class="font-bold text-secondary-fixed text-label-md mt-0.5">L${n}.</span><p>${t}</p></div>`;
-
-function richCuti() {
-  return answerCard(`
-    <p class="leading-relaxed text-surface-variant">Halo ${esc(USER.first)}! Berdasarkan <strong class="text-on-primary font-medium">Buku Pedoman Akademik Sekolah Vokasi IPB ${esc(APP.semester.replace(/^\S+\s+/, ''))} (Bab IV: Status Akademik &amp; Cuti)</strong>, berikut adalah rincian lengkap mengenai pengajuan cuti akademik:</p>
-    <div class="space-y-1">${h4('checklist', '1. Syarat Umum Pengajuan Cuti')}
-      <ul class="list-disc pl-8 space-y-1 text-body-sm text-surface-variant leading-relaxed">
-        <li>Mahasiswa telah aktif menempuh perkuliahan minimal <strong class="text-on-primary">2 (dua) semester berturut-turut</strong>.</li>
-        <li>Tidak sedang menjalani sanksi pelanggaran kode etik akademik atau skorsing.</li>
-        <li>Batas akumulasi cuti akademik maksimal adalah <strong class="text-on-primary">2 (dua) semester</strong> selama masa studi program sarjana terapan/diploma.</li></ul></div>
-    <div class="space-y-1">${h4('account_tree', '2. Alur Prosedur Pengajuan (3 Langkah)')}
-      <div class="grid gap-1 text-body-sm text-surface-variant pl-2">
-        ${step(1, 'Unduh formulir permohonan cuti resmi pada portal SIMAK / Helpdesk Kemahasiswaan SV IPB.')}
-        ${step(2, 'Konsultasikan dan peroleh persetujuan serta tanda tangan dari <strong class="text-on-primary">Dosen Pembimbing Akademik (DPA)</strong> dan Ketua Program Studi.')}
-        ${step(3, 'Unggah berkas persetujuan ke SIMAK sebelum jadwal penutupan masa KRS Semester ' + esc(APP.semester) + ' berakhir.')}</div></div>
-    <div class="space-y-1 bg-surface-container-lowest/5 p-3 rounded-xl border border-secondary/20">${h4('payments', '3. Ketentuan Pembayaran UKT Saat Cuti')}
-      <p class="text-body-sm text-surface-variant leading-relaxed pl-2">Mahasiswa yang pengajuan cuti akademiknya <strong class="text-on-primary">disetujui secara resmi sebelum batas akhir registrasi/KRS</strong> semester berjalan <strong class="text-secondary-fixed font-semibold">DIBEBASKAN</strong> dari kewajiban pembayaran UKT semester tersebut. Apabila diajukan melewati batas penutupan, UKT tetap terhitung berjalan.</p></div>`,
-    refChip('menu_book', 'Buku Pedoman Akademik ' + esc(APP.semester.replace(/^\S+\s+/, '')) + ' (Bab IV Hal. 28)') + refChip('support_agent', 'Halo Admisi IPB', 'data-halo'));
-}
 
 /* ---------- Jawaban bawaan dari data FAQ ---------- */
 const STOP = new Set('yang dengan untuk dapat apakah bagaimana berapa dari pada akan atau saya mahasiswa sebelum setelah dalam adalah harus jika cara apa'.split(' '));
 const tokens = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 3 && !STOP.has(w));
 function localAnswer(q) {
-  const ql = q.toLowerCase();
-  if (/cuti/.test(ql) && /(prosedur|syarat|alur|ketentuan)/.test(ql)) return { html: richCuti(), plain: 'Panduan pengajuan cuti akademik (lihat FAQ Registrasi & Cuti Akademik).' };
   const toks = tokens(q); let best = -1, score = 0;
   FAQS.forEach((f, i) => {
     const hay = (f.q + ' ' + (f.tag || '') + ' ' + String(f.a).replace(/<[^>]+>/g, ' ')).toLowerCase();
