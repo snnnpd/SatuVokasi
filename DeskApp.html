@@ -120,7 +120,6 @@ function fillStatic() {
   const ml = $('#ft-mail'); ml.href = 'mailto:' + CONTACT.email; ml.target = '_top'; $('#ft-mail-t').textContent = CONTACT.email;
 }
 fillStatic();
-gsRun('getUser').then(u => { if (u && u.name) { Object.assign(USER, u); if (!u.first) USER.first = String(u.name).split(' ')[0]; if (!u.initials) USER.initials = String(u.name).split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase(); fillStatic(); } }).catch(() => {});
 
 /* ---------- Footer ---------- */
 $('#footer-campuses').innerHTML = CAMPUSES.map(c => `<p class="flex items-start gap-2"><span class="material-symbols-outlined text-[18px] text-secondary">location_on</span><span>${esc(c)}</span></p>`).join('');

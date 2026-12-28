@@ -110,7 +110,7 @@ function evaluateCase_(tc, kb) {
 // options: { useGemini: true/false, verbose: true/false, maxMs: batas waktu }
 function evaluateAll_(options) {
   options = options || {};
-  const kb = getCachedKnowledgeBase();
+  const kb = getCachedKnowledgeBase_();
   const originalFlag = QU_CONFIG.ENABLED;
   const deadline = Date.now() + (options.maxMs || 5 * 60 * 1000);
   const stats = { total: EVAL_TEST_CASES.length, evaluated: 0, errors: 0, BENAR: 0, SEBAGIAN: 0, SALAH: 0, MISS: 0, KLARIFIKASI: 0 };

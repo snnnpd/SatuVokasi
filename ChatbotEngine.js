@@ -82,7 +82,7 @@ function askChatbot(userQuery, history) {
     }
 
     searchQuery = contextualizeQuery_(rawQuery, history);
-    const kb = getCachedKnowledgeBase();
+    const kb = getCachedKnowledgeBase_();
     const resolved = resolveQuery_(searchQuery, kb);
 
     const topMatch = resolved.ranked && resolved.ranked.length ? resolved.ranked[0] : null;
@@ -540,7 +540,7 @@ function buildClarificationAnswer_(items) {
 function debugChatbot(query) {
   requireEditor_();
   const q = query || "Kapan periode pengisian KRS?";
-  const kb = getCachedKnowledgeBase();
+  const kb = getCachedKnowledgeBase_();
   const queryVector = getEmbedding_(q, "RETRIEVAL_QUERY");
   const querySemanticScores = queryVector
     ? getSemanticScoresFromSupabase_(queryVector, kb)
@@ -640,7 +640,7 @@ function formatFaqAnswerHtml_(text) {
 
 function getFaqItems() {
   try {
-    const kb = getCachedKnowledgeBase();
+    const kb = getCachedKnowledgeBase_();
     return kb
       .filter(item => item && item.question && item.answer && /\bfaq\b/i.test(String(item.display || "")))
       .map(item => ({
@@ -659,7 +659,7 @@ function getFaqItems() {
 // (pertanyaan = judul banner, jawaban = isi banner). Mengembalikan null bila belum ada.
 function getInfoPenting() {
   try {
-    const kb = getCachedKnowledgeBase();
+    const kb = getCachedKnowledgeBase_();
     const list = kb.filter(item => item && item.question && item.answer && /info_penting/i.test(String(item.display || "")));
     if (!list.length) return null;
     const last = list[list.length - 1];

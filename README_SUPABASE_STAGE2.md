@@ -16,7 +16,7 @@ Google Spreadsheet tidak dihapus dan data KB lama tetap dipertahankan sebagai ar
 ## File yang berubah
 
 1. `SupabaseKnowledgeBase.js` — modul repository baru untuk membaca, mencari, menambah, memperbarui, menghapus, dan menyinkronkan embedding KB di Supabase.
-2. `KnowledgeBase.js` — pembacaan KB/cache dan penambahan KB diarahkan ke Supabase. Statistik dan analitik yang memakai `getCachedKnowledgeBase()` otomatis membaca Supabase.
+2. `KnowledgeBase.js` — pembacaan KB/cache dan penambahan KB diarahkan ke Supabase. Statistik dan analitik yang memakai `getCachedKnowledgeBase_()` otomatis membaca Supabase.
 3. `TrainingHistory.js` — edit dan hapus record riwayat tetap menulis ke Spreadsheet, tetapi materi KB terkait diperbarui/dihapus di Supabase. Pengisian data lama pada riwayat juga mengambil materi dari Supabase.
 4. `SemanticEngine.js` — fungsi `generateVectorsForKnowledgeBase()` dan `regenerateAllVectors()` kini menyinkronkan embedding pada Supabase.
 5. `SupabaseClient.js` dan `SupabaseMigration.js` — komentar disesuaikan dengan arsitektur tahap 2; mekanisme request dan migrasi sebelumnya tetap dipertahankan.

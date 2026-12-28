@@ -1,5 +1,5 @@
 // Tes logika server (Apps Script) di Node dengan layanan Google tiruan.
-// Jalankan: node --test tests/
+// Jalankan dari folder utama: node --test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadGas } = require('./gas');
@@ -113,7 +113,7 @@ test('getFaqItems mengembalikan semua FAQ (tidak dipotong di 30)', () => {
   const g = loadGas(['Formatters.js', 'ChatbotEngine.js']);
   const kb = Array.from({ length: 45 }, (_, i) => ({ question: 'Q' + i, answer: 'A' + i, display: 'faq', category: 'Akademik' }));
   kb.push({ question: 'Bukan FAQ', answer: 'x', display: 'chat' });
-  g.ctx.getCachedKnowledgeBase = () => kb;
+  g.ctx.getCachedKnowledgeBase_ = () => kb;
   assert.equal(g.ctx.getFaqItems().length, 45);
 });
 
@@ -164,7 +164,7 @@ test('pertanyaan lanjutan ditulis ulang, dan semua kegagalan kembali ke pertanya
 test('askChatbot mencari dengan pertanyaan mandiri, tetapi log memakai teks asli', () => {
   const g = ctxSandbox();
   const seen = {};
-  g.ctx.getCachedKnowledgeBase = () => [];
+  g.ctx.getCachedKnowledgeBase_ = () => [];
   g.ctx.resolveQuery_ = q => { seen.search = q; return { kind: 'fallback', items: [], ranked: [] }; };
   g.ctx.logChatInteraction_ = t => { seen.log = t; return 'CHT_1'; };
   g.ctx.logUnmatchedQuery_ = q => { seen.unmatched = q; };
@@ -181,7 +181,7 @@ test('askChatbot mencari dengan pertanyaan mandiri, tetapi log memakai teks asli
 
 test('askChatbot tidak menampilkan detail error ke pengguna', () => {
   const g = ctxSandbox();
-  g.ctx.getCachedKnowledgeBase = () => { throw new Error('RAHASIA_INTERNAL'); };
+  g.ctx.getCachedKnowledgeBase_ = () => { throw new Error('RAHASIA_INTERNAL'); };
   g.ctx.logChatInteraction_ = () => '';
   const r = g.ctx.askChatbot('cara cuti?', null);
   assert.equal(r.success, false);
@@ -200,7 +200,7 @@ test('log chat mencatat pertanyaan lengkap di kolom baru tanpa menggeser kolom l
   const sheet = { appendRow: r => rows.push(r), getLastRow: () => 5, getLastColumn: () => 11,
     getRange: () => ({ getValues: () => [[...headers]], setValue() {} }) };
   g.ctx.SpreadsheetApp = { openById: () => ({ getSheetByName: () => sheet }) };
-  g.ctx.getCachedKnowledgeBase = () => [];
+  g.ctx.getCachedKnowledgeBase_ = () => [];
   g.ctx.resolveQuery_ = () => ({ kind: 'fallback', items: [], ranked: [] });
   g.ctx.logUnmatchedQuery_ = () => {};
   g.ctx.callGeminiGenerate_ = () => ({ text: JSON.stringify({ standalone_question: '=Apa syarat cuti untuk D4?' }) });
@@ -215,7 +215,7 @@ test('log chat mencatat pertanyaan lengkap di kolom baru tanpa menggeser kolom l
 
 test('daftar 👎 dasbor membawa pertanyaan lengkap; sheet lama (10 kolom) tetap aman', () => {
   const g = loadGas(['Config.js', 'Formatters.js', 'SemanticEngine.js', 'TrainingHistory.js', 'ChatLog.js', 'ChatbotEngine.js']);
-  g.ctx.getCachedKnowledgeBase = () => [];
+  g.ctx.getCachedKnowledgeBase_ = () => [];
   const row = (q, full) => [new Date(), q, 'jawaban', 0.7, 'Cuti', 'generated', 'CHT_1234567890_1', 'down', '', ''].concat(full === undefined ? [] : [full]);
   const sheetOf = rows => ({ getLastRow: () => rows.length + 1, getLastColumn: () => rows[0].length,
     getRange: (r, c, n, w) => ({ getValues: () => rows.map(x => x.slice(0, w)) }) });
@@ -227,4 +227,19 @@ test('daftar 👎 dasbor membawa pertanyaan lengkap; sheet lama (10 kolom) tetap
   const oldSheet = g.ctx.getFeedbackSummary_(sheetOf([row('cara cuti?')]));
   assert.equal(oldSheet.down, 1);
   assert.equal(oldSheet.lowRated[0].fullQuestion, '');
+});
+
+// ------------------------------------------- Fungsi publik (google.script.run)
+test('seluruh isi Knowledge Base tidak bisa diambil langsung dari browser', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  // Apps Script membuka setiap fungsi tingkat atas yang namanya tidak diakhiri "_".
+  const publicFns = fs.readdirSync(root).filter(f => f.endsWith('.js'))
+    .flatMap(f => [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/^function ([A-Za-z0-9_$]+)\s*\(/gm)].map(m => m[1]))
+    .filter(n => !n.endsWith('_'));
+  for (const name of ['getCachedKnowledgeBase', 'getSupabaseKnowledgeBaseData', 'getUser', 'authorizeProjectServices']) {
+    assert.ok(!publicFns.includes(name), name + ' tidak boleh publik');
+  }
+  assert.ok(publicFns.includes('askChatbot'), 'pemindaian menemukan fungsi publik');
 });

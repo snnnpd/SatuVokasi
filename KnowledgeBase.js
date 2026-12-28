@@ -15,10 +15,6 @@ function a_OTORISASI_GOOGLE_DRIVE() {
   return "✅ Otorisasi Berhasil!";
 }
 
-function authorizeProjectServices() {
-  return a_OTORISASI_GOOGLE_DRIVE();
-}
-
 // ============================================================================
 // DATA BASE & CACHING HELPERS
 // ============================================================================
@@ -101,7 +97,7 @@ function storeKbInCache_(data) {
 }
 
 // Data KB + vektor disimpan dalam beberapa potongan (batas CacheService 100 KB per key).
-function getCachedKnowledgeBase() {
+function getCachedKnowledgeBase_() {
   if (_kbMemo_) return _kbMemo_;
 
   const cache = CacheService.getScriptCache();
@@ -184,7 +180,7 @@ function diagnoseKbCache() {
   }
 
   _kbMemo_ = null;
-  const back = getCachedKnowledgeBase();
+  const back = getCachedKnowledgeBase_();
   Logger.log(`✅ Cache OK. Terbaca balik dari cache: ${back.length} baris, vektor terbaca: ${back.filter(i => i.vector).length}`);
 }
 
@@ -247,7 +243,7 @@ function getAdminDashboardStats(token) {
     }
 
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const kb = getCachedKnowledgeBase();
+    const kb = getCachedKnowledgeBase_();
     const unmatchedSheet = ss.getSheetByName("Unmatched_Queries");
     const logSheet = ss.getSheetByName("Chat_Logs");
 
@@ -274,7 +270,7 @@ function getAdminFullAnalytics(token) {
     if (!requireAdminSession_(token)) return sessionExpiredResponse_();
 
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const kb = getCachedKnowledgeBase();
+    const kb = getCachedKnowledgeBase_();
     const unmatchedSheet = ss.getSheetByName("Unmatched_Queries");
     const logSheet = ss.getSheetByName("Chat_Logs");
     let trainLogSheet = ss.getSheetByName("Admin_Knowledge_Files");

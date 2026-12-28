@@ -85,7 +85,7 @@ function getFeedbackSummary_(logSheet) {
     const numCols = Math.min(lastCol, CHAT_LOG_HEADERS.length);
     const rows = logSheet.getRange(startRow, 1, lastRow - startRow + 1, numCols).getValues();
     let kbItems = [];
-    try { kbItems = getCachedKnowledgeBase(); } catch (e) { }
+    try { kbItems = getCachedKnowledgeBase_(); } catch (e) { }
 
     let up = 0, down = 0;
     const low = [];
