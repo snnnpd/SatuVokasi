@@ -30,13 +30,13 @@ Google Spreadsheet tidak dihapus dan data KB lama tetap dipertahankan sebagai ar
 
 ## Penerapan
 
-1. Buat file Script baru bernama `SupabaseKnowledgeBase` di Apps Script dan salin isinya dari ZIP.
-2. Ganti isi file `KnowledgeBase.js`, `TrainingHistory.js`, `SemanticEngine.js`, dan `SupabaseClient.js` dengan versi dari ZIP.
-3. Perbarui `SupabaseMigration.js` jika ingin menyamakan komentar dokumentasi.
-4. Simpan proyek Apps Script.
-5. Jalankan `testSupabaseConnection()`.
-6. Jalankan fungsi diagnostik `diagnoseSupabaseKnowledgeBaseRead()` yang tersedia di `SupabaseKnowledgeBase.js` (hasil hanya jumlah record, jumlah embedding, dan sampel ID; tidak mencetak isi jawaban).
-7. Deploy versi Web App terbaru setelah pengujian server berhasil.
+Kode tahap ini sudah ada di branch `main`, jadi tidak ada file yang perlu disalin atau diganti secara manual.
+
+1. Pastikan Script Properties pada bagian Prasyarat sudah terisi.
+2. Push kode ke Apps Script sesuai bagian [Deployment](README.md#deployment) pada README utama.
+3. Jalankan `testSupabaseConnection()`.
+4. Jalankan fungsi diagnostik `diagnoseSupabaseKnowledgeBaseRead()` yang tersedia di `SupabaseKnowledgeBase.js` (hasil hanya jumlah record, jumlah embedding, dan sampel ID; tidak mencetak isi jawaban).
+5. Deploy versi Web App terbaru setelah pengujian server berhasil.
 
 ## Pengujian fungsional yang disarankan
 
