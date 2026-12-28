@@ -1,6 +1,6 @@
 # Pembaruan Identitas DIVA — SatuVokasi
 
-Paket ini berisi 18 file lengkap yang mengalami perubahan identitas dari EduBot/Chatbot SatuVokasi menjadi DIVA.
+Catatan ini merangkum perubahan identitas EduBot/Chatbot SatuVokasi menjadi DIVA pada 18 file. Perubahan tersebut sudah ada di repository ini.
 
 DIVA = Digital Interactive Vocational Assistant.
 
@@ -31,10 +31,6 @@ DIVA = Digital Interactive Vocational Assistant.
 - Tidak ada perubahan pada konfigurasi API, kredensial, tabel Supabase, atau struktur Knowledge Base.
 
 ## Penerapan
-1. Cadangkan proyek Apps Script yang sedang aktif.
-2. Ganti isi file yang namanya sama dengan file dalam paket ini.
-3. Jangan menghapus atau mengganti nama file lain.
-4. Simpan seluruh perubahan, lalu deploy versi baru Web App.
-5. Uji tampilan mobile, desktop, login admin, dashboard admin, dan pengiriman pertanyaan ke DIVA.
+Tidak ada file yang perlu disalin atau diganti secara manual. Kode di branch `main` sudah memuat perubahan ini.
 
-Paket `SatuVokasi-DIVA-FullProject.zip` juga disediakan sebagai proyek lengkap dengan 18 file tersebut sudah diterapkan.
+Untuk memublikasikan perubahan, ikuti bagian [Deployment](README.md#deployment) pada README utama: jalankan tes otomatis, push kode ke Apps Script, lalu buat deployment baru. Setelah itu uji tampilan mobile, desktop, login admin, dashboard admin, dan pengiriman pertanyaan ke DIVA.
