@@ -137,6 +137,11 @@ Menyediakan akses menuju berbagai informasi, dokumen, dan layanan akademik melal
 
 Asisten virtual berbasis kecerdasan buatan yang memungkinkan mahasiswa mengajukan pertanyaan seputar informasi akademik melalui percakapan. DIVA memanfaatkan Knowledge Base sebagai sumber pengetahuan untuk menghasilkan jawaban yang relevan dengan pertanyaan pengguna.
 
+- **Pertanyaan lanjutan:** DIVA memahami pertanyaan yang merujuk ke percakapan sebelumnya, misalnya "kalau untuk D4?" setelah bertanya tentang syarat cuti.
+- **Percakapan tersimpan:** percakapan tetap ada saat halaman dimuat ulang, dan terhapus saat tab browser ditutup atau tombol **Sesi Baru** ditekan.
+- **Penilaian jawaban:** setiap jawaban dapat dinilai 👍/👎 dan disalin dengan tombol **Salin**.
+- **Jawaban otomatis:** jawaban diberi keterangan bahwa jawaban dibuat otomatis. Untuk keputusan resmi, mahasiswa tetap diarahkan ke Sub-Bagian Pendidikan.
+
 ### 3. Frequently Asked Questions (FAQ)
 
 <p align="center">
@@ -145,7 +150,7 @@ Asisten virtual berbasis kecerdasan buatan yang memungkinkan mahasiswa mengajuka
   <span>Gambar 4. Halaman Frequently Asked Questions (FAQ)</span>
 </p>
 
-Menyediakan kumpulan pertanyaan dan jawaban akademik yang dikelompokkan berdasarkan kategori sehingga mahasiswa dapat menemukan informasi secara mandiri.
+Menyediakan kumpulan pertanyaan dan jawaban akademik yang dikelompokkan berdasarkan kategori sehingga mahasiswa dapat menemukan informasi secara mandiri. Daftar FAQ dan banner **Info Penting** di Beranda diambil dari materi Knowledge Base yang ditandai `faq` atau `info_penting` pada kolom `tampil_di`.
 
 ### 4. Dashboard Admin
 
@@ -155,7 +160,7 @@ Menyediakan kumpulan pertanyaan dan jawaban akademik yang dikelompokkan berdasar
   <span>Gambar 5. Halaman beranda Dashboard Admin</span>
 </p>
 
-Halaman khusus administrator untuk memantau aktivitas dan performa sistem, mengelola informasi, serta mengevaluasi kualitas jawaban DIVA.
+Halaman khusus administrator untuk memantau aktivitas dan performa sistem, mengelola informasi, serta mengevaluasi kualitas jawaban DIVA, termasuk daftar jawaban yang dinilai 👎 dan pertanyaan yang belum terjawab.
 
 ### 5. Knowledge Base Management
 
@@ -253,29 +258,34 @@ DIVA SatuVokasi menggunakan pendekatan **Retrieval-Augmented Generation (RAG)** 
 
 Secara umum, mekanisme kerjanya terdiri atas beberapa tahapan:
 
-### 1. Query Understanding
+### 1. Pemahaman Pertanyaan Lanjutan
 
-Pertanyaan pengguna diproses untuk memahami maksud dan konteks pertanyaan sebelum dilakukan pencarian informasi.
+Bila percakapan sudah memiliki riwayat, Gemini menulis ulang pertanyaan baru menjadi pertanyaan mandiri. Contohnya, "kalau untuk D4?" ditulis ulang menjadi "Apa syarat cuti akademik untuk mahasiswa D4?". Tahap ini dilewati untuk pertanyaan pertama.
 
-### 2. Semantic Search
+### 2. Hybrid Search
 
-Sistem melakukan pencarian informasi berdasarkan kemiripan makna pertanyaan menggunakan embedding dan PostgreSQL pgvector pada Supabase.
+Sistem mencari materi Knowledge Base dengan dua cara sekaligus:
 
-### 3. Retrieval Knowledge Base
+- **Semantic search**, yaitu kemiripan makna menggunakan embedding Gemini dan PostgreSQL pgvector pada Supabase.
+- **Lexical search**, yaitu kecocokan kata kunci yang diberi bobot berdasarkan seberapa jarang kata tersebut muncul (IDF).
 
-Sistem mengambil sejumlah informasi yang paling relevan dari Knowledge Base berdasarkan hasil pencarian.
+Pertanyaan tentang mata kuliah atau kurikulum suatu program studi dijawab langsung dari data program studi.
 
-### 4. Context Preparation
+### 3. Query Understanding
 
-Informasi yang ditemukan disiapkan sebagai konteks untuk membantu proses penyusunan jawaban.
+Bila hasil pencarian pertama belum cukup yakin, Gemini menulis ulang pertanyaan menjadi bentuk baku beserta kata kuncinya, lalu pencarian diulang.
+
+### 4. Pemilihan Materi
+
+Sistem memilih paling banyak dua materi yang paling relevan. Bila dua materi teratas sama kuatnya, DIVA meminta pengguna memperjelas pertanyaan. Bila tidak ada materi yang cocok, DIVA memberikan respons alternatif dan mencatat pertanyaan tersebut sebagai *Unmatched Query*.
 
 ### 5. Answer Generation
 
-Google Gemini API digunakan untuk membantu menyusun jawaban berdasarkan konteks informasi yang telah diperoleh.
+Gemini menyusun jawaban **hanya** dari materi yang terpilih. Jawaban yang memuat angka atau tautan yang tidak ada di materi ditolak, lalu DIVA menampilkan isi materi Knowledge Base apa adanya.
 
 ### 6. Response Delivery
 
-Jawaban ditampilkan kepada pengguna melalui antarmuka DIVA. Apabila informasi yang sesuai belum ditemukan, sistem dapat memberikan respons alternatif.
+Jawaban ditampilkan melalui antarmuka DIVA. Setiap interaksi dicatat pada sheet `Chat_Logs` bersama penilaian 👍/👎 dari pengguna.
 
 ### Knowledge Base
 
@@ -300,9 +310,13 @@ Untuk menggunakan SatuVokasi, pengguna memerlukan:
 ### Mengakses Website
 
 1. Buka aplikasi web browser.
-2. Masukkan alamat website SatuVokasi.
+2. Masukkan alamat website SatuVokasi (lihat baris **Web App** pada [Informasi Website](#informasi-website)).
 3. Tunggu hingga halaman utama selesai dimuat.
 4. Pilih layanan yang ingin digunakan.
+
+### Tampilan Desktop dan Mobile
+
+SatuVokasi memiliki dua tampilan. Tampilan desktop terbuka secara bawaan. Tampilan mobile dibuka dengan menambahkan `?ui=mobile` pada alamat website, atau dengan tombol **📱 Tampilan Mobile** pada header desktop. Tombol 🖥️ pada header mobile kembali ke tampilan desktop.
 
 ### Navigasi Website
 
@@ -321,8 +335,10 @@ SatuVokasi menyediakan tiga halaman utama:
 3. Kirim pertanyaan.
 4. Tunggu hingga sistem memproses permintaan.
 5. Baca jawaban yang diberikan.
-6. Gunakan dokumen pendukung apabila tersedia.
-7. Berikan penilaian terhadap jawaban untuk membantu evaluasi kualitas DIVA.
+6. Ajukan pertanyaan lanjutan bila perlu. DIVA memahami pertanyaan yang merujuk ke jawaban sebelumnya.
+7. Gunakan dokumen pendukung apabila tersedia.
+8. Berikan penilaian 👍/👎 terhadap jawaban untuk membantu evaluasi kualitas DIVA.
+9. Tekan **Sesi Baru** untuk memulai percakapan baru dengan topik lain.
 
 ### Penggunaan FAQ
 
@@ -340,6 +356,22 @@ SatuVokasi menyediakan tiga halaman utama:
 </p>
 
 Mode Admin merupakan fasilitas khusus administrator untuk mengelola dan memantau sistem SatuVokasi.
+
+### Akun dan Login Admin
+
+Akun admin tidak dibuat otomatis. Pemilik sistem menambahkannya secara manual sebagai baris baru pada sheet `Admin_Users` dengan urutan kolom berikut:
+
+| Kolom | Isi |
+| :--- | :--- |
+| A | ID admin |
+| B | Nama admin |
+| C | Email (dipakai untuk login) |
+| D | Password |
+| E | Peran, misalnya `Admin Akademik` |
+| F | Status: `Aktif` atau `Nonaktif` |
+| G | Waktu login terakhir (diisi otomatis) |
+
+Password boleh ditulis sebagai teks biasa. Saat login pertama berhasil, sistem otomatis menggantinya dengan hash bersalt. Login dibatasi 5 kali gagal per email dan 30 percobaan untuk semua email dalam 15 menit. Sesi admin berakhir setelah 6 jam tidak aktif.
 
 ### Dashboard Admin
 
@@ -362,6 +394,10 @@ Administrator dapat melakukan beberapa aktivitas berikut:
 5. Menambahkan dokumen atau tautan pendukung.
 6. Menguji informasi melalui fitur DIVA.
 
+### Jawaban yang Dinilai Kurang Membantu
+
+Jawaban yang dinilai 👎 oleh pengguna tampil di Dashboard Admin bersama pertanyaan pengguna dan materi Knowledge Base yang dipakai. Untuk pertanyaan lanjutan, dashboard juga menampilkan versi lengkap yang dipahami DIVA. Administrator dapat langsung memperbaiki jawaban materi tersebut melalui tombol **Edit**.
+
 ### Training History
 
 Halaman Training History digunakan untuk melihat dan mengelola riwayat perubahan Knowledge Base.
@@ -375,7 +411,7 @@ Fitur yang tersedia meliputi:
 
 ### DIVA Testing
 
-Administrator dapat menguji respons DIVA melalui Mode Admin untuk memastikan informasi yang baru ditambahkan telah tersedia dan menghasilkan jawaban yang sesuai.
+Administrator dapat menguji respons DIVA melalui chatbot pada Dashboard Admin untuk memastikan informasi yang baru ditambahkan telah tersedia dan menghasilkan jawaban yang sesuai. Chatbot ini memakai mesin yang sama dengan DIVA untuk mahasiswa, termasuk pemahaman pertanyaan lanjutan.
 
 ---
 
@@ -441,6 +477,17 @@ Pengelolaan data dilakukan melalui beberapa layanan:
 | Google Spreadsheet | Penyimpanan data pendukung dan pencatatan aktivitas. |
 | Google Drive | Penyimpanan dokumen pendukung. |
 
+Sheet yang dipakai pada Google Spreadsheet:
+
+| Sheet | Isi |
+| :--- | :--- |
+| `Admin_Users` | Akun administrator (lihat [Mode Admin](#mode-admin)). |
+| `Admin_Knowledge_Files` | Riwayat pelatihan model AI. |
+| `Chat_Logs` | Log setiap pertanyaan, jawaban, materi yang dipakai, penilaian 👍/👎, dan pertanyaan lengkap hasil pemahaman pertanyaan lanjutan. |
+| `Unmatched_Queries` | Pertanyaan yang belum dapat dijawab DIVA. |
+
+Sheet `Admin_Knowledge_Files`, `Chat_Logs`, dan `Unmatched_Queries` dibuat otomatis bila belum ada. Kolom baru pada `Chat_Logs` juga ditambahkan otomatis.
+
 <p align="center">
   <img src="assets/readme/11supabase.png" width="800">
   <br>
@@ -473,17 +520,41 @@ Repository resmi: [https://github.com/snnnpd/SatuVokasi](https://github.com/snnn
 
 Proyek SatuVokasi disusun menggunakan pendekatan modular untuk memisahkan komponen antarmuka, backend, konfigurasi, dan fungsi pendukung sistem.
 
-Secara umum, struktur file proyek dikelompokkan menjadi:
+Semua file kode berada di folder utama karena Google Apps Script tidak mendukung subfolder.
 
-| Kelompok File | Fungsi |
+### Antarmuka
+
+| File | Fungsi |
 | :--- | :--- |
-| File Antarmuka Mobile | Mengelola tampilan website pada perangkat mobile. |
-| File Antarmuka Desktop | Mengelola tampilan website pada perangkat desktop. |
-| File Dashboard Admin | Menyediakan antarmuka pengelolaan sistem. |
-| File Backend | Mengelola proses bisnis, komunikasi layanan, dan pengolahan data. |
-| File Integrasi | Menghubungkan sistem dengan Supabase, Gemini API, dan layanan Google. |
-| File Konfigurasi | Menyimpan konfigurasi proyek dan pengaturan sistem. |
-| File Dokumentasi | Menyediakan dokumentasi teknis dan panduan pengembangan. |
+| `DeskIndex.html`, `Desk*.html` | Tampilan desktop: header, Beranda, DIVA, FAQ, footer, dan modal login admin (`DeskAdmin.html`). |
+| `Index.html`, `View*.html`, `Header.html`, `BottomNav.html`, `Styles.html` | Tampilan mobile (`?ui=mobile`). `ViewSync.html` mengisi FAQ dan Info Penting dari Knowledge Base. |
+| `AdminDashboardPage.html`, `AdminDashboard*.html` | Dashboard Admin: grafik, penilaian 👎, Actionable Insights, Latih Model AI, Riwayat Pelatihan, dan chatbot admin. |
+
+### Backend
+
+| File | Fungsi |
+| :--- | :--- |
+| `WebApp.js` | Fungsi `doGet()`: memilih tampilan desktop, mobile, atau Dashboard Admin. |
+| `Config.js` | Semester berjalan, ID Spreadsheet, dan pembacaan kunci rahasia dari Script Properties. |
+| `Auth.js` | Login admin, hash password, batas percobaan login, dan sesi admin. |
+| `ChatbotEngine.js` | Mesin pencarian DIVA (hybrid search), pemilihan materi, pencatatan log, dan daftar FAQ. |
+| `QueryUnderstanding.js` | Penulisan ulang pertanyaan lanjutan dan pertanyaan yang kurang jelas dengan Gemini. |
+| `AnswerGeneration.js` | Penyusunan jawaban dari materi Knowledge Base dan pemeriksaan angka serta tautan. |
+| `SemanticEngine.js`, `GeminiHelper.js`, `QuestionVariations.js` | Embedding, pemanggilan Gemini, dan pembuatan variasi pertanyaan otomatis. |
+| `KnowledgeBase.js`, `SupabaseClient.js`, `SupabaseKnowledgeBase.js` | Pembacaan dan penulisan Knowledge Base di Supabase serta file di Google Drive. |
+| `ChatLog.js`, `UnmatchedQueries.js`, `TrainingHistory.js` | Data untuk Dashboard Admin: log, penilaian, pertanyaan tidak terjawab, dan riwayat pelatihan. |
+| `DesktopBridge.js`, `Formatters.js` | Penghubung tampilan desktop ke mesin DIVA dan format jawaban. |
+| `Evaluation.js`, `Diagnostics.js`, `SupabaseMigration.js`, `Triggers.js` | Alat yang dijalankan manual dari editor Apps Script: uji akurasi, diagnosis embedding, migrasi data, dan pemasangan trigger. |
+
+### File Pendukung
+
+| File | Fungsi |
+| :--- | :--- |
+| `appsscript.json` | Manifest Apps Script: zona waktu, izin akses (OAuth scope), dan pengaturan Web App. |
+| `.clasp.json`, `.claspignore` | Pengaturan clasp. `.claspignore` hanya meneruskan file `.js`, `.html`, dan `appsscript.json` ke Apps Script. |
+| `tests/` | Tes otomatis (lihat [Pengujian Otomatis](#pengujian-otomatis)). |
+| `assets/readme/` | Gambar untuk README. |
+| `README_*.md` | Catatan perubahan per tahap pengembangan. |
 
 ### Hubungan Antarfile
 
@@ -538,6 +609,21 @@ Konfigurasi deployment Web App SatuVokasi menggunakan:
 
 Meskipun endpoint Web App dapat diakses secara publik, seluruh fungsi administratif tetap harus melakukan validasi hak akses dan sesi pada sisi backend.
 
+### Konfigurasi Proyek
+
+| Pengaturan | Lokasi | Keterangan |
+| :--- | :--- | :--- |
+| `ACADEMIC_SEMESTER` | `Config.js` | Semester berjalan, misalnya `"Ganjil 2026/2027"`. Label semester dan tahun akademik pada tampilan desktop dan mobile ikut berubah. |
+| `SPREADSHEET_ID` | `Config.js` | ID Google Spreadsheet data pendukung. |
+| `GEMINI_API_KEY` | Script Properties | Wajib. Dipakai untuk embedding dan jawaban Gemini. |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Script Properties | Wajib. Akses Knowledge Base di Supabase dari backend. |
+| `SUPABASE_PUBLISHABLE_KEY` | Script Properties | Opsional, hanya sebagai referensi. |
+| `GOOGLE_SEARCH_API_KEY`, `GOOGLE_SEARCH_ENGINE_ID` | Script Properties | Opsional. |
+
+Script Properties diisi melalui **Project Settings** → **Script properties** pada editor Apps Script. Jalankan `checkSecretsConfigured()` dari editor untuk memeriksa kunci yang sudah terisi, tanpa menampilkan isinya.
+
+Setelah memasang proyek baru, jalankan `setupAutoVectorTrigger()` sekali dari editor agar embedding dibuat otomatis saat Knowledge Base berubah.
+
 ### Pengujian Otomatis
 
 Folder `tests/` berisi tes yang dijalankan di komputer dengan Node.js 18 atau lebih baru, tanpa dependensi tambahan. Jalankan dari folder utama proyek:
@@ -546,10 +632,10 @@ Folder `tests/` berisi tes yang dijalankan di komputer dengan Node.js 18 atau le
 node --test
 ```
 
-- `tests/server.test.js` menguji logika server dengan layanan Google tiruan: login admin dan batas percobaan, pesan error publik, escape HTML, daftar FAQ, dan pertanyaan lanjutan DIVA.
-- `tests/browser.test.js` membuka halaman desktop dan mobile di Edge/Chrome headless: penyaring HTML jawaban bot, simpan-pulihkan percakapan, dan riwayat chat. Tes ini dilewati bila browser tidak ditemukan. Atur variabel `EDGE_PATH` bila browser terpasang di lokasi lain.
+- `tests/server.test.js` menguji logika server dengan layanan Google tiruan: login admin dan batas percobaan, pesan error publik, escape HTML, daftar FAQ, pertanyaan lanjutan DIVA, dan kolom pertanyaan lengkap pada `Chat_Logs`.
+- `tests/browser.test.js` membuka halaman desktop, mobile, dan Dashboard Admin di Edge/Chrome headless: penyaring HTML jawaban bot, simpan-pulihkan percakapan dan tab, riwayat chat, navigasi keyboard, tahun akademik, dan garis fokus tombol. Tes ini dilewati bila browser tidak ditemukan. Atur variabel `EDGE_PATH` bila browser terpasang di lokasi lain.
 
-Folder `tests/` tidak ikut di-push ke Apps Script karena dikecualikan oleh `.claspignore`.
+Folder `tests/` tidak ikut di-push ke Apps Script karena dikecualikan oleh `.claspignore`. Jalankan tes sebelum setiap push. Bila ada tes yang gagal, jangan lakukan push maupun deployment.
 
 ---
 
@@ -574,13 +660,23 @@ Beberapa aktivitas pemeliharaan yang perlu dilakukan:
 
 ### Keamanan Sistem
 
-Beberapa prinsip keamanan yang perlu diperhatikan:
+Langkah keamanan yang sudah diterapkan:
 
-- Membatasi hak akses administrator.
-- Melakukan validasi sesi pada backend.
-- Tidak menyimpan kredensial rahasia secara langsung dalam kode sumber.
-- Mengelola API Key dan konfigurasi sensitif secara aman.
-- Memastikan akses database menggunakan kredensial dengan hak akses yang sesuai.
+| Aspek | Penerapan |
+| :--- | :--- |
+| Kunci rahasia | Kunci API dan Supabase disimpan di Script Properties dan hanya dibaca oleh backend. Kunci tidak ditulis di kode maupun dikirim ke browser. |
+| Password admin | Disimpan sebagai hash SHA-256 bersalt yang diulang berkali-kali. Password lama otomatis diubah ke format ini saat login berhasil. |
+| Login admin | Pesan gagal login sama untuk email tidak terdaftar dan password salah, sehingga email terdaftar tidak bisa ditebak. Dibatasi 5 kali gagal per email dan 30 percobaan untuk semua email dalam 15 menit. |
+| Sesi admin | Disimpan di CacheService dengan token acak. Setiap fungsi admin memeriksa token pada backend. |
+| Fungsi editor | Fungsi diagnosis, migrasi, dan pembuatan ulang embedding hanya berjalan bila dijalankan dari editor Apps Script oleh akun pemilik deployment. |
+| Pesan error | Pengguna hanya melihat pesan umum. Detail error dicatat di log eksekusi Apps Script. |
+| Tampilan jawaban | Teks dari Knowledge Base dan pengguna di-escape. HTML jawaban DIVA disaring sehingga hanya tag format dasar dan tautan `http`/`https` yang ditampilkan. |
+
+Hal yang perlu dijaga:
+
+- Membatasi hak akses administrator dan menonaktifkan akun yang tidak dipakai (kolom Status = `Nonaktif`).
+- Tidak menulis kredensial rahasia secara langsung dalam kode sumber, karena repository ini bersifat publik.
+- Fungsi Apps Script yang namanya tidak diakhiri garis bawah (`_`) dapat dipanggil dari browser. Fungsi baru yang mengubah data harus memeriksa sesi admin.
 
 ### Backup dan Pemulihan Data
 
@@ -624,6 +720,7 @@ Berikut merupakan referensi utama yang digunakan dalam pengembangan dan pengelol
 ### Dokumentasi Internal
 
 8. [Guidebook SatuVokasi](https://docs.google.com/document/d/1PB1GH1vH2E9LkERFPqwPHlSSO2ZDuN3w0YEK940dylE/edit?tab=t.0) — Panduan Penggunaan, Pengembangan, & Pengelolaan Website SatuVokasi.
+9. [README_MODULARISASI.md](README_MODULARISASI.md), [README_PENERAPAN_DIVA.md](README_PENERAPAN_DIVA.md), [README_SUPABASE_STAGE2.md](README_SUPABASE_STAGE2.md) — Catatan perubahan tahap modularisasi Dashboard Admin, identitas DIVA, dan perpindahan Knowledge Base ke Supabase.
 
 ---
 
