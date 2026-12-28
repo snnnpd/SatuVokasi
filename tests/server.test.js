@@ -243,3 +243,70 @@ test('seluruh isi Knowledge Base tidak bisa diambil langsung dari browser', () =
   }
   assert.ok(publicFns.includes('askChatbot'), 'pemindaian menemukan fungsi publik');
 });
+
+// ------------------------------------------------ Pembacaan sheet yang hemat
+// Sheet tiruan: getRange(baris, kolom, jumlahBaris, jumlahKolom) membaca dari rows (baris 1 = header).
+function fakeSheet(rows, reads) {
+  return {
+    getLastRow: () => rows.length,
+    getLastColumn: () => rows[0].length,
+    getDataRange() { return this.getRange(1, 1, rows.length, rows[0].length); },
+    getRange: (r, c, n = 1, w = 1) => {
+      if (reads) reads.push([r, c, n, w]);
+      const part = rows.slice(r - 1, r - 1 + n).map(x => x.slice(c - 1, c - 1 + w));
+      return {
+        getValues: () => part,
+        createTextFinder: text => ({ matchEntireCell: () => ({ findNext: () => {
+          const i = part.findIndex(x => String(x[0]) === text);
+          return i === -1 ? null : { getRow: () => r + i };
+        } }) })
+      };
+    }
+  };
+}
+
+test('baris 👍/👎 dicari di 2.000 baris terakhir dulu, baris lama tetap ketemu', () => {
+  const g = loadGas(['Config.js', 'ChatLog.js']);
+  const idCol = require('node:vm').runInContext('CHAT_LOG_HEADERS', g.ctx).indexOf('Interaction_ID');
+  const rows = [['header']];
+  for (let i = 2; i <= 5001; i++) { const r = new Array(idCol + 1).fill(''); r[idCol] = 'CHT_1234567890_' + i; rows.push(r); }
+  const reads = [];
+  const sheet = fakeSheet(rows, reads);
+
+  assert.equal(g.ctx.findChatLogRow_(sheet, 'CHT_1234567890_4999'), 4999);
+  assert.deepEqual(reads, [[3002, idCol + 1, 2000, 1]]);          // baris baru: satu pencarian kecil saja
+  assert.equal(g.ctx.findChatLogRow_(sheet, 'CHT_1234567890_10'), 10);
+  assert.equal(g.ctx.findChatLogRow_(sheet, 'CHT_1234567890_99999'), 0);
+  assert.equal(g.ctx.findChatLogRow_(fakeSheet([['header']]), 'CHT_1234567890_2'), 0);
+});
+
+test('analitik dasbor: hasil sama dengan membaca seluruh sheet, kolom panjang tidak dibaca', () => {
+  const g = loadGas(['Config.js', 'Auth.js', 'KnowledgeBase.js', 'ChatLog.js']);
+  const day = 864e5, now = Date.now();
+  const unmatched = [['Timestamp', 'Pertanyaan Pengguna', 'Status'],
+    [new Date(), 'Cara cuti?', 'Perlu Ditambahkan ke KB'], [new Date(), 'cara cuti?', 'Perlu Ditambahkan ke KB'],
+    [new Date(), 'Jadwal UTS', 'Selesai'], [new Date(), '', 'Perlu Ditambahkan ke KB'], [new Date(), 'Wisuda', 'perlu']];
+  const train = [['Timestamp', 'Admin_Name', 'Role', 'Kategori', 'Topik', 'File_URL', 'Record_ID', 'Keywords', 'Answer'],
+    [new Date(now - 1 * day), 'A', 'Super Admin', 'k', 't', '', '', '', 'jawaban panjang'],
+    [new Date(now - 8 * day), 'B', '', 'k', 't', '', '', '', 'x'],
+    [new Date(now - 30 * day), 'C', 'Admin Akademik', 'k', 't', '', '', '', 'x'],
+    ['', '', '', '', '', '', '', '', 'baris tanpa waktu'],
+    ['bukan tanggal', 'D', 'Super Admin', '', '', '', '', '', '']];
+  const reads = { u: [], t: [] };
+  const sheets = { Unmatched_Queries: fakeSheet(unmatched, reads.u), Admin_Knowledge_Files: fakeSheet(train, reads.t) };
+  g.ctx.SpreadsheetApp = { openById: () => ({ getSheetByName: n => sheets[n] || null }) };
+  g.ctx.requireAdminSession_ = () => ({ adminId: 1 });
+  g.ctx.getCachedKnowledgeBase_ = () => [{ category: 'Cuti' }, { category: 'Cuti' }, {}];
+
+  const res = g.ctx.getAdminFullAnalytics('token');
+  assert.equal(res.success, true);
+  assert.equal(res.totalUnmatched, 3);
+  assert.deepEqual(JSON.parse(JSON.stringify(res.actionableInsights)),
+    [{ question: 'Cara cuti?', count: 2 }, { question: 'Wisuda', count: 1 }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(res.roleContributions)),
+    { 'Super Admin': [0, 0, 0, 1], 'Admin Akademik': [0, 0, 1, 0] });
+  assert.deepEqual(JSON.parse(JSON.stringify(res.categoryValues)), [2, 1]);
+  // Kolom Answer (kolom 9) tidak ikut dibaca untuk grafik mingguan.
+  assert.ok(reads.t.every(([, c, , w]) => c + w - 1 <= 3), JSON.stringify(reads.t));
+  assert.ok(reads.u.every(([, c]) => c >= 2), JSON.stringify(reads.u));
+});

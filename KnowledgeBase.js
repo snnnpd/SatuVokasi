@@ -254,10 +254,11 @@ function getAdminFullAnalytics(token) {
     let pendingUnmatchedCount = 0;
     const unmatchedFreq = {};
     if (unmatchedSheet && unmatchedSheet.getLastRow() > 1) {
-      const uData = unmatchedSheet.getDataRange().getValues();
-      for (let i = 1; i < uData.length; i++) {
-        const qText = String(uData[i][1] || "").trim();
-        const status = String(uData[i][2] || "").trim().toLowerCase();
+      // Hanya kolom B (pertanyaan) dan C (status) yang dipakai.
+      const uData = unmatchedSheet.getRange(2, 2, unmatchedSheet.getLastRow() - 1, 2).getValues();
+      for (let i = 0; i < uData.length; i++) {
+        const qText = String(uData[i][0] || "").trim();
+        const status = String(uData[i][1] || "").trim().toLowerCase();
         if (qText && status !== "selesai") {
           pendingUnmatchedCount++;
           const key = qText.toLowerCase();
@@ -289,9 +290,10 @@ function getAdminFullAnalytics(token) {
 
     const now = new Date();
     if (trainLogSheet.getLastRow() > 1) {
-      const tData = trainLogSheet.getDataRange().getValues();
-      for (let i = 1; i < tData.length; i++) {
-        if (!tData[i] || tData[i].every(c => String(c || "").trim() === "")) continue;
+      // Hanya kolom A (waktu) sampai C (peran); kolom jawaban yang panjang tidak ikut dibaca.
+      const tData = trainLogSheet.getRange(2, 1, trainLogSheet.getLastRow() - 1, 3).getValues();
+      for (let i = 0; i < tData.length; i++) {
+        if (String(tData[i][0] || "").trim() === "") continue;
         const ts = new Date(tData[i][0]);
         if (isNaN(ts.getTime())) continue;
         const role = String(tData[i][2] || "Admin Akademik").trim() || "Admin Akademik";

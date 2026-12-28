@@ -40,15 +40,11 @@ function submitChatFeedback(interactionId, value) {
     if (!sheet || sheet.getLastRow() <= 1) return { success: false, message: "Log chat tidak ditemukan." };
 
     ensureChatLogSchema_(sheet);
-    const idCol = CHAT_LOG_HEADERS.indexOf("Interaction_ID") + 1;
-    const found = sheet.getRange(2, idCol, sheet.getLastRow() - 1, 1)
-      .createTextFinder(id)
-      .matchEntireCell(true)
-      .findNext();
-    if (!found) return { success: false, message: "Interaksi tidak ditemukan." };
+    const rowNum = findChatLogRow_(sheet, id);
+    if (!rowNum) return { success: false, message: "Interaksi tidak ditemukan." };
 
     const fbCol = CHAT_LOG_HEADERS.indexOf("Feedback") + 1;
-    sheet.getRange(found.getRow(), fbCol, 1, 2).setValues([[val, new Date()]]);
+    sheet.getRange(rowNum, fbCol, 1, 2).setValues([[val, new Date()]]);
     return { success: true };
   } catch (e) {
     console.error("submitChatFeedback gagal: " + (e && e.stack ? e.stack : e));
@@ -64,13 +60,26 @@ function markChatFeedbackTrained_(interactionId) {
   const sheet = ss.getSheetByName(CHAT_LOG_SHEET_NAME);
   if (!sheet || sheet.getLastRow() <= 1) return false;
   ensureChatLogSchema_(sheet);
-  const idCol = CHAT_LOG_HEADERS.indexOf("Interaction_ID") + 1;
-  const found = sheet.getRange(2, idCol, sheet.getLastRow() - 1, 1)
-    .createTextFinder(id).matchEntireCell(true).findNext();
-  if (!found) return false;
+  const rowNum = findChatLogRow_(sheet, id);
+  if (!rowNum) return false;
   const resolvedCol = CHAT_LOG_HEADERS.indexOf("Feedback_Resolved") + 1;
-  sheet.getRange(found.getRow(), resolvedCol).setValue("Yes");
+  sheet.getRange(rowNum, resolvedCol).setValue("Yes");
   return true;
+}
+
+// Nomor baris interaksi di Chat_Logs, 0 bila tidak ada. Interaksi baru ada di bawah,
+// jadi 2.000 baris terakhir dicari dulu; baris yang lebih lama hanya bila belum ketemu.
+function findChatLogRow_(sheet, id) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return 0;
+  const idCol = CHAT_LOG_HEADERS.indexOf("Interaction_ID") + 1;
+  const find = (from, to) => {
+    if (to < from) return 0;
+    const cell = sheet.getRange(from, idCol, to - from + 1, 1).createTextFinder(id).matchEntireCell(true).findNext();
+    return cell ? cell.getRow() : 0;
+  };
+  const recentStart = Math.max(2, lastRow - 1999);
+  return find(recentStart, lastRow) || find(2, recentStart - 1);
 }
 
 // Ringkasan umpan balik untuk dashboard (maksimal 2000 interaksi terakhir).
