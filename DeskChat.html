@@ -1,9 +1,9 @@
 <script>
 /* =====================================================================
-   EDUBOT — tampilan chat + penyambung ke chatbot (askBot di Code.gs)
+   DIVA — tampilan chat desktop + penyambung ke chatbot (askBot di DesktopBridge.js)
    Alur jawaban:
      1) google.script.run.askBot(payload)  -> jawaban dari chatbot Anda
-     2) hasil null / tidak di Apps Script   -> jawaban bawaan dari data FAQ (Data.html)
+     2) hasil null / tidak di Apps Script   -> jawaban bawaan dari data FAQ (DeskData.html)
      3) error                               -> pesan "tidak dapat dihubungi" + tombol coba lagi
    ===================================================================== */
 const newSessionId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -85,7 +85,7 @@ function localAnswer(q) {
     return { html: answerCard(`<h4 class="text-body-md font-semibold text-secondary-fixed">${esc(f.q)}</h4>${md(text)}`, refChip('quiz', 'Lihat di FAQ', `data-faq-open="${best}"`)), plain: text };
   }
   const t = 'Maaf, DIVA belum menemukan jawaban pasti di Buku Pedoman Akademik. Coba telusuri halaman FAQ atau hubungi Halo Admisi IPB agar dijawab staf Sub-Bagian Pendidikan.';
-  return { html: answerCard(`<p class="text-surface-variant leading-relaxed">${esc(t.replace('EduBot', APP.botName))}</p>`, refChip('quiz', 'Buka direktori FAQ', 'data-go="faq:all"') + refChip('support_agent', 'Halo Admisi IPB', 'data-halo')), plain: t };
+  return { html: answerCard(`<p class="text-surface-variant leading-relaxed">${esc(t)}</p>`, refChip('quiz', 'Buka direktori FAQ', 'data-go="faq:all"') + refChip('support_agent', 'Halo Admisi IPB', 'data-halo')), plain: t };
 }
 
 /* ---------- Normalisasi hasil dari askBot() ---------- */

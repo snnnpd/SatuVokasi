@@ -42,12 +42,6 @@
     overlay.setAttribute('aria-hidden', 'true');
   }
 
-  function escapeAdminChatText(value) {
-    return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
-    });
-  }
-
   // Jawaban berasal dari mesin chatbot yang sama; sanitasi allow-list sebelum
   // ditampilkan pada modal admin.
   function sanitizeAdminChatAnswer(html) {

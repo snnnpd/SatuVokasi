@@ -19,10 +19,6 @@ const VAR_SYSTEM_PROMPT =
   "4. Tulis dalam bahasa Indonesia. Setiap variasi berupa satu kalimat tanya/perintah pendek.\n" +
   "5. Jangan mengulang pertanyaan asli dan jangan menyertakan karakter '|'.";
 
-function matchVariationHeader_(h) {
-  return h.includes("variasi") || h.includes("paraphrase") || h.includes("parafrase");
-}
-
 // Mengembalikan string "variasi 1 | variasi 2 | ..." atau "" bila gagal/dimatikan.
 function generateQuestionVariations_(question, keywords, category) {
   try {

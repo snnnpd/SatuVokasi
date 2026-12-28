@@ -208,13 +208,6 @@ function adminLogout(token) {
   return { success: true };
 }
 
-// Memvalidasi token sesi yang dipulihkan browser setelah halaman dimuat ulang.
-function validateAdminSession(token) {
-  const session = requireAdminSession_(token);
-  if (!session) return sessionExpiredResponse_();
-  return { success: true, adminId: session.adminId, adminName: session.adminName, email: session.email, role: session.role, token: String(token) };
-}
-
 
 // ----------------------------------------------------------------------------
 // HANDOFF SEKALI PAKAI UNTUK MEMINDAHKAN SESI KE HALAMAN DASHBOARD MANDIRI.

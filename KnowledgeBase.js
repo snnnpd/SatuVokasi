@@ -224,44 +224,6 @@ function extractKnowledge(headers, row, sheetName, rowIndex) {
   };
 }
 
-// Menjamin sebuah kolom ada pada sheet KB (header ditambahkan di kolom paling kanan bila belum ada).
-function ensureKbColumn_(sheet, headers, headerName, matcher) {
-  let idx = headers.findIndex(matcher);
-  if (idx === -1) {
-    sheet.getRange(1, headers.length + 1).setValue(headerName);
-    headers.push(headerName.toLowerCase());
-    idx = headers.length - 1;
-  }
-  return idx;
-}
-
-// Statistik Dasar (wajib token sesi admin)
-function getAdminDashboardStats(token) {
-  try {
-    if (!requireAdminSession_(token)) {
-      return { success: false, totalKB: 0, totalChats: 0, totalUnmatched: 0 };
-    }
-
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const kb = getCachedKnowledgeBase_();
-    const unmatchedSheet = ss.getSheetByName("Unmatched_Queries");
-    const logSheet = ss.getSheetByName("Chat_Logs");
-
-    const totalKB = kb.length;
-    const totalUnmatched = unmatchedSheet ? Math.max(0, unmatchedSheet.getLastRow() - 1) : 0;
-    const totalChats = logSheet ? Math.max(0, logSheet.getLastRow() - 1) : 0;
-
-    return {
-      success: true,
-      totalKB: totalKB,
-      totalChats: totalChats,
-      totalUnmatched: totalUnmatched
-    };
-  } catch (e) {
-    return { success: false, totalKB: 0, totalChats: 0, totalUnmatched: 0 };
-  }
-}
-
 // ============================================================================
 // ANALYTICS LENGKAP DASHBOARD ADMIN (GRAFIK & ACTIONABLE INSIGHTS)
 // ============================================================================

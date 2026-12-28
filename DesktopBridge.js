@@ -1,7 +1,6 @@
 // ============================================================================
 // JEMBATAN UI DESKTOP  <->  MESIN CHATBOT SATUVOKASI
 // Fungsi-fungsi ini dipanggil UI desktop lewat google.script.run
-// (menggantikan stub askBot / logFeedback pada Code.gs versi desktop).
 // ============================================================================
 
 // payload: { question, history, sessionId, user }

@@ -9,7 +9,7 @@ const safeUrl = u => /^(https?:|mailto:|tel:)/i.test(u || '') ? u : '';
 const linkAttrs = u => /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : (u ? ' target="_top"' : '');
 const nowWIB = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':') + ' WIB';
 
-/* Panggil fungsi di Code.gs. Di luar Apps Script (preview lokal) hasilnya undefined. */
+/* Panggil fungsi server Apps Script (file .js). Di luar Apps Script (preview lokal) hasilnya undefined. */
 function gsRun(name, ...args) {
   return new Promise((resolve, reject) => {
     if (!(window.google && google.script && google.script.run)) return resolve(undefined);
