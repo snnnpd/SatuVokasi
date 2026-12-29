@@ -780,6 +780,8 @@
   }
 
   function resetChatSession() {
+    chatRequestId++;      // jawaban yang masih ditunggu milik sesi lama: abaikan saat tiba
+    setChatBusy(false);
     chatLog = []; saveChat();
     const container = document.getElementById('chat-messages');
     container.innerHTML = `<div class="chat-divider-tag"><span>HARI INI • SEMESTER ${<?!= JSON.stringify(ACADEMIC_SEMESTER.toUpperCase()) ?>}</span></div>`;
@@ -793,7 +795,7 @@
   }
 
   // Satu pertanyaan sekali jalan, seperti desktop: jawaban tidak tertukar dan riwayat lanjutan tetap urut.
-  let chatBusy = false;
+  let chatBusy = false, chatRequestId = 0;
   function setChatBusy(b) {
     chatBusy = b;
     document.getElementById('btn-send').disabled = b;
@@ -821,8 +823,10 @@
 
     if (typeof google !== 'undefined' && google.script) {
       setChatBusy(true);
+      const reqId = ++chatRequestId;
       google.script.run
         .withSuccessHandler(function(result) {
+          if (reqId !== chatRequestId) return;
           setChatBusy(false);
           if (result && result.success) {
             appendBotMessage(result.answer, result.interactionId);
@@ -831,6 +835,7 @@
           }
         })
         .withFailureHandler(function() {
+          if (reqId !== chatRequestId) return;
           setChatBusy(false);
           appendBotMessage('Mohon maaf, terjadi kendala saat memproses pertanyaan. Silakan coba lagi.');
         })

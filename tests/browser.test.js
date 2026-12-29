@@ -269,3 +269,29 @@ test('mobile: chat tidak macet saat server gagal dan menolak kiriman ganda saat 
   assert.equal(r.typingWhileBusy, true, 'tanda DIVA sedang mengetik tampil saat menunggu');
   assert.equal(r.typingAfter, false, 'tanda mengetik hilang setelah jawaban/pesan gagal');
 });
+
+test('mobile: Sesi Baru saat DIVA menjawab membuang jawaban lama dan mengaktifkan tombol kirim', { skip }, () => {
+  const r = runPage('Index', `addEventListener('load', () => setTimeout(() => {
+    const calls = [];
+    window.google = { script: { get run() {
+      const h = {};
+      const chain = { withSuccessHandler(f) { h.ok = f; return chain; }, withFailureHandler(f) { h.fail = f; return chain; },
+        askChatbot(q) { calls.push({ q, h }); } };
+      return chain;
+    } } };
+    const send = t => { document.getElementById('user-input').value = t; handleSendMessage(); };
+    const bots = () => [...document.querySelectorAll('#chat-messages .bot .bubble-box')].map(b => b.textContent.trim());
+    send('pertanyaan lama');
+    resetChatSession();
+    const afterReset = { disabled: document.getElementById('btn-send').disabled, typing: !!document.getElementById('diva-typing') };
+    calls[0].h.ok({ success: true, answer: 'JAWABAN LAMA', interactionId: '' });
+    const botsAfterLate = bots();
+    send('pertanyaan baru');
+    calls[1].h.ok({ success: true, answer: 'JAWABAN BARU', interactionId: '' });
+    document.title = JSON.stringify({ afterReset, botsAfterLate, final: bots(), n: calls.length });
+  }, 500));`);
+  assert.deepEqual(r.afterReset, { disabled: false, typing: false }, 'tombol aktif dan tanda mengetik hilang setelah Sesi Baru');
+  assert.deepEqual(r.botsAfterLate, [], 'jawaban sesi lama tidak masuk ke sesi baru');
+  assert.equal(r.n, 2);
+  assert.deepEqual(r.final, ['JAWABAN BARU']);
+});
