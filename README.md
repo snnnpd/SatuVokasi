@@ -101,6 +101,7 @@ Mahasiswa Sekolah Vokasi IPB University membutuhkan berbagai informasi terkait k
 | AI Service | Google Gemini API |
 | Web App | [SatuVokasi (Desktop)](https://script.google.com/macros/s/AKfycbwdvBQIm-3yPVaiXK1EtjkKKfwZnefquKcWHSHusoz_xqINMDSv3Ep7fHpWZ8NcSikcpw/exec) · [Mobile](https://script.google.com/macros/s/AKfycbwdvBQIm-3yPVaiXK1EtjkKKfwZnefquKcWHSHusoz_xqINMDSv3Ep7fHpWZ8NcSikcpw/exec?ui=mobile) |
 | Repository | [GitHub SatuVokasi](https://github.com/snnnpd/SatuVokasi) |
+| Lisensi | [MIT](LICENSE) |
 
 ---
 
@@ -645,6 +646,7 @@ Semua file kode berada di folder utama karena Google Apps Script tidak mendukung
 | `tests/` | Tes otomatis (lihat [Pengujian Otomatis](#pengujian-otomatis)). |
 | `assets/readme/` | Gambar untuk README. |
 | `README_*.md` | Catatan perubahan per tahap pengembangan. |
+| `LICENSE` | Lisensi MIT. Kode boleh dipakai, diubah, dan disebarkan selama pemberitahuan hak cipta dan lisensi tetap disertakan. |
 
 ### Hubungan Antarfile
 
