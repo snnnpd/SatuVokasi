@@ -340,6 +340,16 @@ SatuVokasi menyediakan tiga halaman utama:
 8. Berikan penilaian 👍/👎 terhadap jawaban untuk membantu evaluasi kualitas DIVA.
 9. Tekan **Sesi Baru** untuk memulai percakapan baru dengan topik lain.
 
+### Batas Kemampuan DIVA
+
+- DIVA hanya menjawab dari materi Knowledge Base. Pertanyaan di luar materi tersebut dijawab dengan respons alternatif dan dicatat untuk ditinjau administrator.
+- DIVA tidak dapat melihat data pribadi mahasiswa, seperti nilai, status pembayaran UKT, atau status KRS. Informasi tersebut tetap diperiksa melalui SIMAK IPB atau Sub-Bagian Pendidikan.
+- Setiap pertanyaan dicatat pada sheet `Chat_Logs`. Jangan menuliskan data pribadi, seperti NIM, nomor telepon, atau password, pada kolom percakapan.
+- Waktu jawaban bergantung pada layanan Gemini dan Supabase. Sebagian pertanyaan dapat membutuhkan waktu hingga lebih dari satu menit.
+- Jawaban DIVA bersifat informatif. Untuk keputusan resmi, mahasiswa tetap mengacu pada Buku Pedoman Akademik dan Sub-Bagian Pendidikan.
+
+Contoh pertanyaan yang sesuai: "Bagaimana cara mengajukan cuti akademik?", "Kapan batas pembayaran UKT?", "Apa syarat mengikuti UAS?".
+
 ### Penggunaan FAQ
 
 1. Buka halaman FAQ.
@@ -443,6 +453,19 @@ Beberapa kebutuhan yang perlu disiapkan:
 </p>
 
 Google Apps Script berfungsi sebagai lingkungan backend sekaligus penghubung antara frontend dan berbagai layanan eksternal. Komunikasi antara frontend dan backend dilakukan menggunakan mekanisme `google.script.run`, sedangkan pemanggilan komponen HTML dilakukan melalui fungsi template yang tersedia dalam proyek.
+
+### Memulai Pengembangan dengan clasp
+
+[clasp](https://github.com/google/clasp) dipakai untuk menyunting kode di komputer lalu mengirimnya ke Apps Script.
+
+1. Pasang [Node.js](https://nodejs.org/) versi 20 atau lebih baru, lalu pasang clasp: `npm install -g @google/clasp`.
+2. Aktifkan **Google Apps Script API** di [pengaturan Apps Script](https://script.google.com/home/usersettings).
+3. Masuk dengan akun Google yang memiliki akses ke proyek: `clasp login`.
+4. Clone repository ini, lalu buat file `.clasp.json` di folder utama. File ini tidak disimpan di repository. Cara termudah adalah menjalankan `clasp clone <Script ID>` di folder kosong, lalu menyalin `.clasp.json` yang dihasilkan ke folder repository. Script ID ada di **Project Settings** pada editor Apps Script.
+5. Jalankan `node --test` untuk memastikan semua tes lulus.
+6. Setelah mengubah kode, jalankan `clasp push` untuk mengirim perubahan ke Apps Script, lalu lakukan [deployment](#deployment).
+
+> `clasp push` menimpa kode di Apps Script dengan isi folder lokal. Jalankan `clasp pull` di folder terpisah lebih dulu bila ada kemungkinan kode diubah langsung di editor Apps Script.
 
 ### Pengembangan Frontend
 
@@ -552,7 +575,7 @@ Semua file kode berada di folder utama karena Google Apps Script tidak mendukung
 | File | Fungsi |
 | :--- | :--- |
 | `appsscript.json` | Manifest Apps Script: zona waktu, izin akses (OAuth scope), dan pengaturan Web App. |
-| `.clasp.json`, `.claspignore` | Pengaturan clasp. `.claspignore` hanya meneruskan file `.js`, `.html`, dan `appsscript.json` ke Apps Script. |
+| `.clasp.json`, `.claspignore` | Pengaturan clasp. `.clasp.json` tidak disimpan di repository (lihat [Memulai Pengembangan dengan clasp](#memulai-pengembangan-dengan-clasp)). `.claspignore` hanya meneruskan file `.js`, `.html`, dan `appsscript.json` ke Apps Script. |
 | `tests/` | Tes otomatis (lihat [Pengujian Otomatis](#pengujian-otomatis)). |
 | `assets/readme/` | Gambar untuk README. |
 | `README_*.md` | Catatan perubahan per tahap pengembangan. |
@@ -661,6 +684,14 @@ Beberapa aktivitas pemeliharaan yang perlu dilakukan:
 6. Menguji kembali fitur setelah perubahan sistem.
 
 Bila DIVA terasa lambat, buka **Eksekusi** pada editor Apps Script. Setiap pertanyaan mencatat baris `DIVA durasi ms: total=… hasil=…` beserta durasi tiap tahap (konteks, kb, embedding, supabase, pahami, susun_jawaban, log), sehingga tahap yang lambat dapat diketahui. Isi pertanyaan tidak ikut dicatat.
+
+### Daftar Periksa Pergantian Semester
+
+1. Ubah `ACADEMIC_SEMESTER` di `Config.js`, misalnya menjadi `"Genap 2026/2027"`. Label semester di header mobile, Beranda, halaman DIVA, dan tahun Buku Pedoman Akademik ikut berubah.
+2. Perbarui materi Knowledge Base yang bergantung pada semester, seperti kalender akademik, jadwal pembayaran UKT, pengisian KRS, dan jadwal ujian.
+3. Periksa materi yang ditandai `faq` atau `info_penting` pada kolom `tampil_di`, lalu sesuaikan banner **Info Penting** di Beranda.
+4. Tinjau **Unmatched Queries** dan jawaban yang dinilai 👎 dari semester sebelumnya, lalu lengkapi materi yang kurang.
+5. Jalankan `node --test`, lakukan [deployment](#deployment) baru, lalu uji beberapa pertanyaan pada tampilan desktop dan mobile.
 
 ### Keamanan Sistem
 
