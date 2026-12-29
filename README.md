@@ -781,6 +781,19 @@ Hal yang perlu dijaga:
 - Tidak menulis kredensial rahasia secara langsung dalam kode sumber, karena repository ini bersifat publik.
 - Fungsi Apps Script yang namanya tidak diakhiri garis bawah (`_`) dapat dipanggil dari browser. Fungsi baru yang mengubah data harus memeriksa sesi admin.
 
+### Pemecahan Masalah
+
+Fungsi pada kolom Langkah dijalankan dari editor Apps Script, lalu hasilnya dibaca di log eksekusi.
+
+| Gejala | Kemungkinan Penyebab | Langkah |
+| :--- | :--- | :--- |
+| DIVA selalu menjawab bahwa informasi belum tersedia | Kunci API belum terisi, koneksi Supabase gagal, atau materi belum memiliki embedding. | Jalankan `checkSecretsConfigured()` dan `testSupabaseConnection()`. Bila keduanya berhasil, jalankan `generateVectorsForKnowledgeBase()`. |
+| DIVA sangat lambat | Salah satu tahap, misalnya Gemini atau Supabase, membutuhkan waktu lama. | Buka **Eksekusi**, lalu baca baris `DIVA durasi ms` untuk melihat tahap yang paling lama (lihat [Pemeliharaan Sistem](#pemeliharaan-sistem)). |
+| Link website tidak dapat dibuka | Deployment lama sudah dihapus. | Gunakan link terbaru pada baris **Web App** di [Informasi Website](#informasi-website). |
+| Login admin ditolak walaupun password benar | Batas percobaan login tercapai, atau status akun `Nonaktif`. | Tunggu 15 menit, lalu periksa kolom Status pada sheet `Admin_Users`. |
+| Materi yang diubah langsung di Supabase belum dipakai DIVA | Knowledge Base disimpan di cache selama 10 menit. Perubahan melalui Dashboard Admin langsung mengosongkan cache, sedangkan perubahan langsung di Supabase tidak. | Tunggu 10 menit, atau jalankan `clearKBCache()`. |
+| Perubahan kode belum terlihat di website | Kode sudah di-push, tetapi belum dibuat deployment baru. | Lakukan [deployment](#deployment) baru, lalu buka URL yang baru. |
+
 ### Backup dan Pemulihan Data
 
 Komponen sistem yang perlu dicadangkan meliputi:
