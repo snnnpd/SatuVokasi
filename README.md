@@ -7,7 +7,7 @@
   <span>Gambar 1. Tampilan beranda SatuVokasi</span>
 </p>
 
-SatuVokasi merupakan platform layanan informasi akademik berbasis mobile web yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop. SatuVokasi dilengkapi dengan **DIVA (Digital Interactive Vocational Assistant)** yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem. Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
+SatuVokasi merupakan platform layanan informasi akademik berbasis web yang dikembangkan untuk memenuhi kebutuhan informasi mahasiswa Sekolah Vokasi IPB University. Website ini mengintegrasikan berbagai informasi dan layanan akademik dalam satu platform digital yang dapat diakses melalui perangkat mobile maupun desktop. SatuVokasi dilengkapi dengan **DIVA (Digital Interactive Vocational Assistant)** yang memanfaatkan kecerdasan buatan untuk membantu mahasiswa memperoleh informasi akademik melalui interaksi percakapan. Selain itu, tersedia Portal Informasi Akademik, direktori Frequently Asked Questions (FAQ), serta Mode Admin untuk pengelolaan dan pemeliharaan sistem. Pengembangan SatuVokasi bertujuan untuk mempermudah akses informasi akademik, meningkatkan efektivitas pencarian informasi, serta mendukung pengelolaan informasi akademik secara terstruktur dan berkelanjutan.
 
 ---
 
@@ -206,6 +206,8 @@ SatuVokasi dikembangkan menggunakan kombinasi teknologi web, layanan cloud, data
 | pgvector | Mendukung penyimpanan dan pencarian embedding berbasis vektor. |
 | Google Gemini API | Mendukung pemahaman pertanyaan dan penyusunan jawaban DIVA. |
 | Git & GitHub | Mengelola kode sumber dan version control proyek. |
+| Node.js | Menjalankan tes otomatis dan clasp di komputer pengembang. |
+| clasp | Mengirim kode dari komputer ke Google Apps Script dan membuat deployment. |
 
 ---
 
@@ -450,7 +452,7 @@ Beberapa kebutuhan yang perlu disiapkan:
 <p align="center">
   <img src="assets/readme/10lingkungan-pengembangan.png" width="800">
   <br>
-  <span>Gambar 10. Lingkungan pengembangan SatuVokasi pada Google Appscript</span>
+  <span>Gambar 10. Lingkungan pengembangan SatuVokasi pada Google Apps Script</span>
 </p>
 
 Google Apps Script berfungsi sebagai lingkungan backend sekaligus penghubung antara frontend dan berbagai layanan eksternal. Komunikasi antara frontend dan backend dilakukan menggunakan mekanisme `google.script.run`, sedangkan pemanggilan komponen HTML dilakukan melalui fungsi template yang tersedia dalam proyek.
@@ -594,7 +596,7 @@ Backend mengakses tabel dengan `SUPABASE_SECRET_KEY`. Jangan membuka akses tabel
 <p align="center">
   <img src="assets/readme/13github.png" width="800">
   <br>
-  <span>Gambar 13. Tampilan Repository Github SatuVokasi</span>
+  <span>Gambar 13. Tampilan Repository GitHub SatuVokasi</span>
 </p>
 
 Git dan GitHub digunakan untuk mengelola perubahan kode sumber, menyimpan riwayat pengembangan, serta menjaga ketersediaan salinan proyek.
@@ -672,7 +674,7 @@ SatuVokasi dipublikasikan menggunakan fitur Web App pada Google Apps Script.
 <p align="center">
   <img src="assets/readme/14deployment.png" width="800">
   <br>
-  <span>Gambar 14. Halaman Deployment SatuVokasi pada Google Appscript</span>
+  <span>Gambar 14. Halaman Deployment SatuVokasi pada Google Apps Script</span>
 </p>
 
 Setiap perubahan dipublikasikan sebagai **deployment baru**, lalu deployment lama dihapus.
