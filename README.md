@@ -506,6 +506,7 @@ Sheet `Admin_Knowledge_Files`, `Chat_Logs`, dan `Unmatched_Queries` dibuat otoma
   <br>
   <span>Gambar 13. Tampilan Repository Github SatuVokasi</span>
 </p>
+
 Git dan GitHub digunakan untuk mengelola perubahan kode sumber, menyimpan riwayat pengembangan, serta menjaga ketersediaan salinan proyek.
 
 Repository resmi: [https://github.com/snnnpd/SatuVokasi](https://github.com/snnnpd/SatuVokasi)
@@ -582,6 +583,7 @@ SatuVokasi dipublikasikan menggunakan fitur Web App pada Google Apps Script.
   <br>
   <span>Gambar 14. Halaman Deployment SatuVokasi pada Google Appscript</span>
 </p>
+
 Setiap perubahan dipublikasikan sebagai **deployment baru**, lalu deployment lama dihapus.
 
 1. Buka proyek Google Apps Script.
@@ -590,7 +592,7 @@ Setiap perubahan dipublikasikan sebagai **deployment baru**, lalu deployment lam
 4. Pilih menu **Deploy** pada Google Apps Script Editor, lalu pilih **New deployment**.
 5. Pilih jenis **Web app**, isi deskripsi singkat perubahan, lalu pilih **Deploy**.
 6. Buka URL Web App yang baru untuk memastikan pembaruan berhasil.
-7. Pilih **Deploy** → **Manage deployments**, lalu arsipkan deployment versi lama. Deployment **@HEAD** (Test deployment) tidak perlu dihapus.
+7. Pilih **Deploy** → **Manage deployments**, lalu hapus (**Archive**) deployment versi lama. Deployment **@HEAD** (Test deployment) tidak perlu dihapus.
 8. Perbarui link Web App pada tabel ringkasan proyek di README ini ke URL deployment yang baru.
 
 Langkah 4–7 juga bisa dijalankan dengan [clasp](https://github.com/google/clasp): `clasp push`, `clasp deploy -d "<deskripsi>"`, lalu `clasp undeploy <id deployment lama>`.
@@ -632,7 +634,7 @@ Folder `tests/` berisi tes yang dijalankan di komputer dengan Node.js 18 atau le
 node --test
 ```
 
-- `tests/server.test.js` menguji logika server dengan layanan Google tiruan: login admin dan batas percobaan, pesan error publik, escape HTML, daftar FAQ, pertanyaan lanjutan DIVA, dan kolom pertanyaan lengkap pada `Chat_Logs`.
+- `tests/server.test.js` menguji logika server dengan layanan Google tiruan: login admin dan batas percobaan, pesan error publik, escape HTML, daftar FAQ, pertanyaan lanjutan DIVA, kolom pertanyaan lengkap pada `Chat_Logs`, Knowledge Base yang tidak bisa diambil dari browser, pencarian baris 👍/👎, analitik dasbor, dan catatan durasi per tahap.
 - `tests/browser.test.js` membuka halaman desktop, mobile, dan Dashboard Admin di Edge/Chrome headless: penyaring HTML jawaban bot, simpan-pulihkan percakapan dan tab, riwayat chat, navigasi keyboard, tahun akademik, dan garis fokus tombol. Tes ini dilewati bila browser tidak ditemukan. Atur variabel `EDGE_PATH` bila browser terpasang di lokasi lain.
 
 Folder `tests/` tidak ikut di-push ke Apps Script karena dikecualikan oleh `.claspignore`. Jalankan tes sebelum setiap push. Bila ada tes yang gagal, jangan lakukan push maupun deployment.
@@ -657,6 +659,8 @@ Beberapa aktivitas pemeliharaan yang perlu dilakukan:
 4. Memantau penggunaan Gemini API.
 5. Memperbarui Knowledge Base berdasarkan informasi akademik terbaru.
 6. Menguji kembali fitur setelah perubahan sistem.
+
+Bila DIVA terasa lambat, buka **Eksekusi** pada editor Apps Script. Setiap pertanyaan mencatat baris `DIVA durasi ms: total=… hasil=…` beserta durasi tiap tahap (konteks, kb, embedding, supabase, pahami, susun_jawaban, log), sehingga tahap yang lambat dapat diketahui. Isi pertanyaan tidak ikut dicatat.
 
 ### Keamanan Sistem
 
