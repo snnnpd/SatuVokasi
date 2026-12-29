@@ -99,7 +99,7 @@ Mahasiswa Sekolah Vokasi IPB University membutuhkan berbagai informasi terkait k
 | Platform Backend | Google Apps Script |
 | Database Knowledge Base | Supabase |
 | AI Service | Google Gemini API |
-| Web App | [SatuVokasi (Desktop)](https://script.google.com/macros/s/AKfycbxENMKeakkmph51llp2q4OV-QI-fGefxk_9tYWg5xU2pS6N0KEwOm2HhXbVD62O03SDEQ/exec) · [Mobile](https://script.google.com/macros/s/AKfycbxENMKeakkmph51llp2q4OV-QI-fGefxk_9tYWg5xU2pS6N0KEwOm2HhXbVD62O03SDEQ/exec?ui=mobile) |
+| Web App | [SatuVokasi (Desktop)](https://script.google.com/macros/s/AKfycbx_yOwPeEtxrHMaE3H0wcl2vJ5JjM5Yy9QV7h4ADoLLzgmdLO7Dowtc8hhV64uhWkp6lw/exec) · [Mobile](https://script.google.com/macros/s/AKfycbx_yOwPeEtxrHMaE3H0wcl2vJ5JjM5Yy9QV7h4ADoLLzgmdLO7Dowtc8hhV64uhWkp6lw/exec?ui=mobile) |
 | Repository | [GitHub SatuVokasi](https://github.com/snnnpd/SatuVokasi) |
 | Lisensi | [MIT](LICENSE) |
 
@@ -422,6 +422,17 @@ Fitur yang tersedia meliputi:
 - Memperbarui materi yang telah tersimpan.
 - Menghapus riwayat dan materi terkait.
 
+### Impor Materi KB Otomatis
+
+Materi dalam jumlah banyak, misalnya hasil ekstraksi dari dokumen akademik, dapat dimasukkan tanpa mengisi formulir satu per satu. Setiap materi melewati jalur yang sama dengan **Latih Model AI**: variasi pertanyaan, embedding, dan Riwayat Pelatihan (atas nama `Impor Otomatis (Claude Code)`) ikut dibuat.
+
+1. Buat token acak minimal 32 karakter, lalu simpan sebagai Script Property `KB_IMPORT_TOKEN`. Simpan token yang sama di komputer pada file `~/.satuvokasi/kb_import_token`. Jangan simpan token di repository.
+2. Siapkan file JSON berisi daftar materi: `[{ "category", "question", "answer", "keywords", "display", "links", "source" }]`. `display` boleh kosong, `faq`, atau `info_penting`. `source` adalah nama dokumen asal.
+3. Jalankan `node tools/kb-import.js list` untuk melihat pertanyaan yang sudah ada di KB, agar materi baru tidak tumpang-tindih.
+4. Jalankan `node tools/kb-import.js import materi.json`. Materi dikirim 5 per permintaan.
+
+Pertanyaan yang sama persis dengan materi KB yang sudah ada otomatis dilewati. Setiap materi dicatat di sheet `Import_KB` beserta statusnya. Materi yang sudah masuk dapat diubah atau dihapus melalui **Riwayat Pelatihan**.
+
 ### DIVA Testing
 
 Administrator dapat menguji respons DIVA melalui chatbot pada Dashboard Admin untuk memastikan informasi yang baru ditambahkan telah tersedia dan menghasilkan jawaban yang sesuai. Chatbot ini memakai mesin yang sama dengan DIVA untuk mahasiswa, termasuk pemahaman pertanyaan lanjutan.
@@ -511,8 +522,9 @@ Sheet yang dipakai pada Google Spreadsheet:
 | `Admin_Knowledge_Files` | Riwayat pelatihan model AI. |
 | `Chat_Logs` | Log setiap pertanyaan, jawaban, materi yang dipakai, penilaian 👍/👎, dan pertanyaan lengkap hasil pemahaman pertanyaan lanjutan. |
 | `Unmatched_Queries` | Pertanyaan yang belum dapat dijawab DIVA. |
+| `Import_KB` | Catatan setiap materi yang dikirim lewat [impor otomatis](#impor-materi-kb-otomatis), beserta status `Masuk`, `Dilewati`, atau `Gagal`. |
 
-Sheet `Admin_Knowledge_Files`, `Chat_Logs`, dan `Unmatched_Queries` dibuat otomatis bila belum ada. Kolom baru pada `Chat_Logs` juga ditambahkan otomatis.
+Sheet `Admin_Knowledge_Files`, `Chat_Logs`, `Unmatched_Queries`, dan `Import_KB` dibuat otomatis bila belum ada. Kolom baru pada `Chat_Logs` juga ditambahkan otomatis.
 
 ### Skema Tabel Supabase
 
@@ -637,6 +649,7 @@ Semua file kode berada di folder utama karena Google Apps Script tidak mendukung
 | `KnowledgeBase.js`, `SupabaseClient.js`, `SupabaseKnowledgeBase.js` | Pembacaan dan penulisan Knowledge Base di Supabase serta file di Google Drive. |
 | `ChatLog.js`, `UnmatchedQueries.js`, `TrainingHistory.js` | Data untuk Dashboard Admin: log, penilaian, pertanyaan tidak terjawab, dan riwayat pelatihan. |
 | `DesktopBridge.js`, `Formatters.js` | Penghubung tampilan desktop ke mesin DIVA dan format jawaban. |
+| `KbImport.js` | Endpoint impor materi KB otomatis bertoken (lihat [Impor Materi KB Otomatis](#impor-materi-kb-otomatis)). |
 | `Evaluation.js`, `Diagnostics.js`, `SupabaseMigration.js`, `Triggers.js` | Alat yang dijalankan manual dari editor Apps Script: uji akurasi, diagnosis embedding, migrasi data, dan pemasangan trigger. |
 
 ### File Pendukung
@@ -645,6 +658,7 @@ Semua file kode berada di folder utama karena Google Apps Script tidak mendukung
 | :--- | :--- |
 | `appsscript.json` | Manifest Apps Script: zona waktu, izin akses (OAuth scope), dan pengaturan Web App. |
 | `.clasp.json`, `.claspignore` | Pengaturan clasp. `.clasp.json` tidak disimpan di repository (lihat [Memulai Pengembangan dengan clasp](#memulai-pengembangan-dengan-clasp)). `.claspignore` hanya meneruskan file `.js`, `.html`, dan `appsscript.json` ke Apps Script. |
+| `tools/kb-import.js` | Alat di komputer pengembang untuk mengirim materi ke endpoint impor. Tidak ikut di-push ke Apps Script. |
 | `tests/` | Tes otomatis (lihat [Pengujian Otomatis](#pengujian-otomatis)). |
 | `assets/readme/` | Gambar untuk README. |
 | `README_*.md` | Catatan perubahan per tahap pengembangan. |
@@ -714,6 +728,7 @@ Meskipun endpoint Web App dapat diakses secara publik, seluruh fungsi administra
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Script Properties | Wajib. Akses Knowledge Base di Supabase dari backend. |
 | `SUPABASE_PUBLISHABLE_KEY` | Script Properties | Opsional, hanya sebagai referensi. |
 | `GOOGLE_SEARCH_API_KEY`, `GOOGLE_SEARCH_ENGINE_ID` | Script Properties | Opsional. |
+| `KB_IMPORT_TOKEN` | Script Properties | Opsional. Token rahasia minimal 32 karakter untuk [impor materi KB otomatis](#impor-materi-kb-otomatis). Bila kosong, impor selalu ditolak. |
 
 Script Properties diisi melalui **Project Settings** → **Script properties** pada editor Apps Script. Jalankan `checkSecretsConfigured()` dari editor untuk memeriksa kunci yang sudah terisi, tanpa menampilkan isinya.
 

@@ -333,3 +333,64 @@ test('askChatbot mencatat durasi per tahap tanpa isi pertanyaan', () => {
   g.ctx.askChatbot('', null);
   assert.equal(lines.length, 2, 'pesan kosong tidak dicatat');
 });
+
+// ------------------------------------------------------------- Impor KB
+function importSandbox(token) {
+  const g = loadGas(['Config.js', 'Auth.js', 'KbImport.js']);
+  g.ctx.getSecret_ = n => (n === 'KB_IMPORT_TOKEN' ? token : '');
+  g.rows = [];
+  g.added = [];
+  g.ctx.SpreadsheetApp = { openById: () => ({ getSheetByName: () => ({ appendRow: r => g.rows.push(r) }) }) };
+  g.ctx.getCachedKnowledgeBase_ = () => [{ id: 'KB_1', category: 'Cuti', question: 'Bagaimana cara cuti akademik?', answer: 'RAHASIA' }];
+  g.ctx.addKnowledgeItemAs_ = (session, category, keywords, question, answer, file, options) => {
+    g.added.push({ session, category, question, options });
+    return { success: true, message: 'ok', kbId: 'KB_NEW' };
+  };
+  return g;
+}
+
+test('impor KB: ditolak tanpa token yang benar, tanpa menyentuh KB', () => {
+  const T = 'a'.repeat(40);
+  let g = importSandbox(T);
+  for (const body of ['', 'bukan json', JSON.stringify({ action: 'list' }), JSON.stringify({ token: 'salah', action: 'list' })]) {
+    assert.equal(g.ctx.handleKbImportPost_(body).success, false, body);
+  }
+  g = importSandbox('pendek');   // token di Script Properties terlalu pendek: fitur tetap mati
+  assert.equal(g.ctx.handleKbImportPost_(JSON.stringify({ token: 'pendek', action: 'list' })).success, false);
+  assert.equal(g.added.length, 0);
+});
+
+test('impor KB: daftar tanpa isi jawaban; materi baru masuk, duplikat dan data tidak valid dilewati, semua tercatat', () => {
+  const T = 'b'.repeat(40);
+  const g = importSandbox(T);
+  const list = g.ctx.handleKbImportPost_(JSON.stringify({ token: T, action: 'list' }));
+  assert.deepEqual(JSON.parse(JSON.stringify(list.items)), [{ id: 'KB_1', category: 'Cuti', question: 'Bagaimana cara cuti akademik?' }]);
+
+  const r = g.ctx.handleKbImportPost_(JSON.stringify({ token: T, action: 'import', items: [
+    { category: 'UKT', question: 'Kapan batas bayar UKT?', answer: 'Sesuai kalender.', display: 'faq', links: ['https://sv.ipb.ac.id'], source: 'kalender.pdf' },
+    { category: 'Cuti', question: 'bagaimana cara CUTI akademik', answer: 'x' },
+    { category: 'UKT', question: 'Kapan batas bayar UKT?', answer: 'dobel di batch yang sama' },
+    { question: '', answer: 'tanpa pertanyaan' },
+    { question: 'Tampil?', answer: 'y', display: 'beranda' },
+    { question: '=HYPERLINK("x")', answer: 'rumus' }
+  ] }));
+  assert.equal(r.success, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(r.results.map(x => x.status))), ['Masuk', 'Dilewati', 'Dilewati', 'Gagal', 'Gagal', 'Masuk']);
+  assert.equal(g.added.length, 2);
+  assert.equal(g.added[0].session.role, 'Impor Otomatis');
+  assert.equal(g.added[0].options.display, 'faq');
+  assert.equal(g.rows.length, 6, 'setiap materi dicatat di Import_KB');
+  assert.equal(g.rows[5][4], '\'=HYPERLINK("x")', 'teks berawalan = tidak menjadi rumus Sheets');
+
+  const tooMany = Array.from({ length: 11 }, (_, i) => ({ question: 'q' + i, answer: 'a' }));
+  assert.equal(g.ctx.handleKbImportPost_(JSON.stringify({ token: T, action: 'import', items: tooMany })).success, false);
+});
+
+test('addNewKnowledgeItem tetap menolak sesi admin yang tidak valid', () => {
+  const g = loadGas(['Config.js', 'Auth.js', 'KnowledgeBase.js']);
+  let called = false;
+  g.ctx.addKnowledgeItemAs_ = () => { called = true; return { success: true }; };
+  const r = g.ctx.addNewKnowledgeItem('Cuti', '', 'q', 'a', null, { token: 'bukan-token' }, { importSession_: { role: 'x' } });
+  assert.equal(r.code, 'SESSION_EXPIRED');
+  assert.equal(called, false);
+});

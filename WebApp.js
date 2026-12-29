@@ -81,6 +81,12 @@ function includeDesk(name) {
 // sebagai navigasi top-level dari aksi klik pengguna. Token tidak ditempatkan
 // pada URL; token dikirim melalui body POST dan langsung dicabut di server.
 function doPost(e) {
+  // Impor materi KB dari alat tools/kb-import.js (JSON + token rahasia).
+  if (e && e.postData && /json/i.test(String(e.postData.type || ""))) {
+    return ContentService.createTextOutput(JSON.stringify(handleKbImportPost_(e.postData.contents)))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   const p = (e && e.parameter) || {};
   const action = String(p.svAction || "").toLowerCase();
 

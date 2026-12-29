@@ -442,10 +442,18 @@ function appendAdminTrainingHistoryRecord_(ss, record) {
 }
 
 function addNewKnowledgeItem(category, keywords, question, answer, fileData, adminInfo, options) {
+  let session;
+  try { session = requireAdminSession_(adminInfo && adminInfo.token); }
+  catch (e) { return { success: false, message: "Gagal menambahkan KB: " + e.message }; }
+  if (!session) return sessionExpiredResponse_();
+  return addKnowledgeItemAs_(session, category, keywords, question, answer, fileData, options);
+}
+
+// Inti penambahan materi. session hanya berasal dari kode server (sesi admin atau impor bertoken),
+// tidak pernah dari parameter browser.
+function addKnowledgeItemAs_(session, category, keywords, question, answer, fileData, options) {
   const progressId = String((options && options.progressId) || "");
   try {
-    const session = requireAdminSession_(adminInfo && adminInfo.token);
-    if (!session) return sessionExpiredResponse_();
     setAdminTrainingProgress_(progressId, 5, "Memvalidasi materi...", "Memeriksa sesi admin, pertanyaan, jawaban, dan tautan pendukung.", "running");
 
     const cleanCategory = String(category || "Umum").trim() || "Umum";
@@ -563,7 +571,7 @@ function addNewKnowledgeItem(category, keywords, question, answer, fileData, adm
     let message = "Materi berhasil ditambahkan ke Knowledge Base Supabase dan Riwayat Pelatihan!";
     if (warnings.length) message += " Catatan: " + warnings.join("; ") + ".";
     if (VAR_CONFIG.ENABLED && !variationsText) message += " Variasi pertanyaan otomatis belum berhasil dibuat; materi tetap tersimpan.";
-    return { success: true, message: message };
+    return { success: true, message: message, kbId: kbId };
   } catch (e) {
     setAdminTrainingProgress_(progressId, 100, "Pelatihan gagal.", e.message || "Terjadi kesalahan saat memproses materi.", "failed");
     return { success: false, message: "Gagal menambahkan KB: " + e.message };
