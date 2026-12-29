@@ -511,6 +511,72 @@ Sheet yang dipakai pada Google Spreadsheet:
 
 Sheet `Admin_Knowledge_Files`, `Chat_Logs`, dan `Unmatched_Queries` dibuat otomatis bila belum ada. Kolom baru pada `Chat_Logs` juga ditambahkan otomatis.
 
+### Skema Tabel Supabase
+
+Materi Knowledge Base disimpan pada tabel `public.knowledge_base`. Kolom yang dibaca dan ditulis oleh kode:
+
+| Kolom | Tipe | Isi |
+| :--- | :--- | :--- |
+| `id` | `text`, primary key | ID materi, misalnya `KB_1735000000000_1234`. Dibuat oleh backend saat materi ditambahkan. |
+| `source_sheet` | `text` | Asal materi, misalnya nama sheet lama saat migrasi. |
+| `category` | `text` | Kategori materi, dipakai untuk pengelompokan FAQ dan dasbor. |
+| `intent` | `text` | Maksud pertanyaan (opsional). |
+| `keywords` | `text` | Kata kunci untuk lexical search. |
+| `question` | `text`, wajib | Pertanyaan utama. |
+| `answer` | `text`, wajib | Jawaban yang menjadi sumber jawaban DIVA. |
+| `variations` | `text` | Variasi pertanyaan, termasuk yang dibuat otomatis oleh Gemini. |
+| `display` | `text` | Penanda tampilan: `faq` dan/atau `info_penting` (kolom `tampil_di` pada sheet lama). |
+| `file_url`, `file_name` | `text` | Dokumen pendukung di Google Drive. |
+| `links` | `text` | Tautan pendukung. |
+| `embedding` | `vector(768)` | Embedding `gemini-embedding-001` dengan 768 dimensi. |
+| `embedding_model` | `text` | Nama model yang membuat embedding. |
+| `embedding_hash` | `text` | Hash MD5 teks materi, untuk mendeteksi materi yang embedding-nya perlu dibuat ulang. |
+| `created_at`, `updated_at` | `timestamptz` | Waktu dibuat dan diperbarui. Kode tidak mengisinya, jadi keduanya perlu nilai bawaan dari database. |
+
+Semantic search memanggil fungsi RPC `match_knowledge_base(query_embedding, match_count)`. Fungsi ini mengembalikan `id` dan `similarity` (semakin besar semakin mirip), paling banyak 100 baris.
+
+Kode SQL berikut **disusun dari cara kode memakai tabel**, bukan disalin dari database yang berjalan. Gunakan sebagai titik awal bila membangun ulang proyek Supabase, lalu bandingkan dengan definisi aslinya di **SQL Editor** Supabase.
+
+```sql
+create extension if not exists vector;
+
+create table public.knowledge_base (
+  id              text primary key,
+  source_sheet    text,
+  category        text,
+  intent          text,
+  keywords        text,
+  question        text not null,
+  answer          text not null,
+  variations      text,
+  display         text,
+  file_url        text,
+  file_name       text,
+  links           text,
+  embedding       vector(768),
+  embedding_model text,
+  embedding_hash  text,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);
+
+create or replace function public.match_knowledge_base(
+  query_embedding vector(768),
+  match_count     int default 20
+)
+returns table (id text, similarity float)
+language sql stable
+as $$
+  select kb.id, 1 - (kb.embedding <=> query_embedding) as similarity
+  from public.knowledge_base kb
+  where kb.embedding is not null
+  order by kb.embedding <=> query_embedding
+  limit least(match_count, 100);
+$$;
+```
+
+Backend mengakses tabel dengan `SUPABASE_SECRET_KEY`. Jangan membuka akses tabel ini untuk kunci publik (`anon`/publishable).
+
 <p align="center">
   <img src="assets/readme/11supabase.png" width="800">
   <br>
