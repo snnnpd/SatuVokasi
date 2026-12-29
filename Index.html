@@ -171,6 +171,11 @@
           errEl.innerText = res ? res.message : 'Gagal login.';
           errEl.style.display = 'block';
         }
+      }).withFailureHandler(function() {
+        btn.disabled = false;
+        btn.innerText = 'Masuk Dashboard';
+        errEl.innerText = 'Gagal terhubung ke server. Silakan coba lagi.';
+        errEl.style.display = 'block';
       }).adminLogin(email, pass);
     }
   </script>

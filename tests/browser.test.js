@@ -238,3 +238,30 @@ for (const [page, overlay] of [['Index', 'admin-modal-overlay'], ['DeskIndex', '
     assert.equal(r.width, '2px');
   });
 }
+
+test('mobile: chat tidak macet saat server gagal dan menolak kiriman ganda saat DIVA menjawab', { skip }, () => {
+  const r = runPage('Index', `addEventListener('load', () => setTimeout(() => {
+    const calls = [];
+    // google.script.run tiruan: kegagalan dipicu manual agar status sibuk bisa diperiksa.
+    window.google = { script: { get run() {
+      const h = {};
+      const chain = { withSuccessHandler(f) { h.ok = f; return chain; }, withFailureHandler(f) { h.fail = f; return chain; },
+        askChatbot(q) { calls.push({ q, h }); } };
+      return chain;
+    } } };
+    const send = t => { document.getElementById('user-input').value = t; handleSendMessage(); };
+    send('pertanyaan satu');
+    send('pertanyaan dua');
+    const busy = document.getElementById('btn-send').disabled;
+    calls[0].h.fail(new Error('timeout'));
+    const bots = [...document.querySelectorAll('#chat-messages .bot .bubble-box')].map(b => b.textContent);
+    const idle = document.getElementById('btn-send').disabled;
+    send('pertanyaan dua');
+    document.title = JSON.stringify({ n: calls.length, busy, idle, bots, hasFail: typeof calls[0].h.fail });
+  }, 500));`);
+  assert.equal(r.hasFail, 'function', 'askChatbot dipanggil dengan withFailureHandler');
+  assert.equal(r.busy, true, 'tombol kirim mati saat menunggu jawaban');
+  assert.equal(r.idle, false, 'tombol kirim aktif lagi setelah gagal');
+  assert.ok(r.bots.some(t => /kendala/.test(t)), 'pengguna melihat pesan kendala');
+  assert.equal(r.n, 2, 'kiriman kedua saat sibuk ditolak; setelah gagal boleh kirim lagi');
+});

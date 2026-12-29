@@ -132,10 +132,17 @@
               if (!button) return;
               feedback.querySelectorAll('button').forEach(function(b) { b.classList.remove('selected'); });
               button.classList.add('selected');
-              google.script.run.submitChatFeedback(
-                result.interactionId,
-                button.getAttribute('data-admin-chat-vote')
-              );
+              const failed = function() {
+                button.classList.remove('selected');
+                alert('Penilaian gagal disimpan. Silakan coba lagi.');
+              };
+              google.script.run
+                .withSuccessHandler(function(res) { if (!res || !res.success) failed(); })
+                .withFailureHandler(failed)
+                .submitChatFeedback(
+                  result.interactionId,
+                  button.getAttribute('data-admin-chat-vote')
+                );
             });
           }
         } else {

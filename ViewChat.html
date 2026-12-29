@@ -515,6 +515,7 @@
     flex-shrink: 0;
   }
   .btn-submit-send svg { display: block; }
+  .btn-submit-send:disabled { opacity: 0.5; cursor: default; }
 </style>
 
 <div class="view-section" id="view-chat">
@@ -783,23 +784,33 @@
 
   }
 
+  // Satu pertanyaan sekali jalan, seperti desktop: jawaban tidak tertukar dan riwayat lanjutan tetap urut.
+  let chatBusy = false;
+  function setChatBusy(b) { chatBusy = b; document.getElementById('btn-send').disabled = b; }
+
   function handleSendMessage() {
     const input = document.getElementById('user-input');
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || chatBusy) return;
 
     enterActiveChatState();
     appendUserMessage(text);
     input.value = '';
 
     if (typeof google !== 'undefined' && google.script) {
+      setChatBusy(true);
       google.script.run
         .withSuccessHandler(function(result) {
+          setChatBusy(false);
           if (result && result.success) {
             appendBotMessage(result.answer, result.interactionId);
           } else {
             appendBotMessage('Mohon maaf, terjadi kendala saat memproses pertanyaan.');
           }
+        })
+        .withFailureHandler(function() {
+          setChatBusy(false);
+          appendBotMessage('Mohon maaf, terjadi kendala saat memproses pertanyaan. Silakan coba lagi.');
         })
         .askChatbot(text, chatHistoryForServer());
     }
