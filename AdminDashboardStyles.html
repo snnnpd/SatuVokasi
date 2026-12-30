@@ -1012,7 +1012,8 @@
     backdrop-filter: blur(7px);
   }
   #admin-chatbot-overlay .admin-chatbot-panel {
-    width: min(760px, calc(100vw - 44px));
+    /* Jarak kiri-kanan sama dengan jarak atas-bawah (22px). */
+    width: calc(100vw - 44px);
     height: min(760px, calc(100dvh - 44px));
     display: flex;
     flex-direction: column;
