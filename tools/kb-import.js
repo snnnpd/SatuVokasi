@@ -22,9 +22,18 @@ function webAppUrl() {
   return m[0];
 }
 
-async function call(body) {
+async function call(body, tries = 4) {
   // Apps Script menjawab POST dengan redirect 302; fetch mengikutinya sebagai GET, seperti yang diharapkan.
-  const res = await fetch(webAppUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token(), ...body }) });
+  let res;
+  try {
+    res = await fetch(webAppUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token(), ...body }) });
+  } catch (e) {
+    // Aman diulang: server melewati materi yang sudah masuk.
+    if (tries <= 1) throw e;
+    console.error('Koneksi terputus (' + e.message + '), mencoba lagi...');
+    await new Promise(r => setTimeout(r, 5000));
+    return call(body, tries - 1);
+  }
   const text = await res.text();
   try { return JSON.parse(text); } catch (e) { throw new Error('Respons bukan JSON (HTTP ' + res.status + '): ' + text.slice(0, 200)); }
 }
