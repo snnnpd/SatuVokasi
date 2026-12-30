@@ -501,9 +501,10 @@
 
   #lowrated-edit-modal .lowrated-edit-modal-card {
     position: relative;
-    flex: 0 1 1120px;
-    width: min(1120px, calc(100vw - 48px)) !important;
-    max-width: 1120px !important;
+    flex: 0 1 auto;
+    /* Jarak kiri-kanan sama dengan jarak atas-bawah (24px). */
+    width: calc(100vw - 48px) !important;
+    max-width: none !important;
     max-height: calc(100dvh - 48px);
     margin: auto !important;
     overflow-x: hidden;
@@ -616,9 +617,10 @@
 
   #direct-reply-modal .direct-reply-card {
     position: relative;
-    flex: 0 1 1120px;
-    width: min(1120px, calc(100vw - 64px)) !important;
-    max-width: 1120px !important;
+    flex: 0 1 auto;
+    /* Jarak kiri-kanan sama dengan jarak atas-bawah (24px). */
+    width: calc(100vw - 48px) !important;
+    max-width: none !important;
     max-height: calc(100dvh - 48px);
     margin: auto !important;
     overflow-x: hidden;
@@ -832,8 +834,9 @@
 
   /* MODAL RIWAYAT PELATIHAN: Log Record dan Edit Record dibuat lebih lebar */
   .history-modal-card {
-    width: min(1000px, calc(100vw - 64px)) !important;
-    max-width: 1000px !important;
+    /* Jarak kiri-kanan sama dengan jarak atas-bawah (24px). */
+    width: calc(100vw - 48px) !important;
+    max-width: none !important;
     max-height: calc(100dvh - 48px);
     margin: auto !important;
     box-sizing: border-box;
